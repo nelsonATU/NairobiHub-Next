@@ -13,3 +13,36 @@
 .profile-grid.view-two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .profile-grid.view-one{grid-template-columns:minmax(0,1fr)}
 @media(max-width:560px){.agency-grid{grid-template-columns:1fr}.profile-grid.view-two{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-grid.view-one{grid-template-columns:minmax(0,1fr)}}
+
+/* Eros-inspired compact, image-led profile cards and display density controls. */
+.profile-grid.view-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile-grid.view-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.profile-grid.view-6{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.profile-grid.view-list{grid-template-columns:1fr;gap:12px}
+.eros-card{border-radius:3px;background:#111;border:1px solid #343434;transition:border-color .18s}
+.eros-card:hover{transform:none;border-color:#8c741d}
+.eros-card-art{height:auto;aspect-ratio:4/5;min-height:0;border-radius:0}
+.eros-card-art img{transition:transform .25s}
+.eros-card:hover .eros-card-art img{transform:scale(1.025)}
+.tier-tag{z-index:1;top:9px;left:9px;padding:5px 9px;font-size:10px}
+.tier-vip{background:#f4d21f;color:#090909}.tier-premium{background:#d7d7d7;color:#111}.tier-regular{background:#333;color:#fff}
+.media-count{position:absolute;right:8px;bottom:8px;display:flex;gap:8px;padding:5px 7px;background:#050505d9;color:#fff;font-size:10px}
+.eros-card-info{padding:11px 12px 12px}
+.eros-card .profile-name h3{font-size:15px;font-weight:800}
+.eros-card .card-location{margin:6px 0;font-size:11px;color:#d0b84b}
+.eros-card .card-summary{font-size:11px;line-height:1.45;margin:6px 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-highlights{display:flex;flex-wrap:wrap;gap:5px}
+.card-highlights span{font-size:9px;padding:4px 6px;background:#202020;border:1px solid #383838;color:#c7c1b1}
+.eros-card .profile-bottom{margin-top:10px;padding-top:8px;border-top:1px solid #303030;font-size:10px}
+.listing-tools{align-items:center;justify-content:space-between}
+.view-switch{gap:3px;padding:3px}
+.view-switch button{min-width:34px;height:30px;font-size:11px;font-weight:800}
+.view-symbol{font-size:11px;line-height:1}
+.profile-grid.view-list .eros-card{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:190px}
+.profile-grid.view-list .eros-card-art{height:100%;aspect-ratio:auto;min-height:190px}
+.profile-grid.view-list .eros-card-info{padding:17px}
+.profile-grid.view-list .eros-card .profile-name h3{font-size:19px}
+.profile-grid.view-list .eros-card .card-summary{-webkit-line-clamp:3;font-size:13px}
+.profile-grid.view-list .card-highlights span{font-size:10px}
+@media(max-width:900px){.profile-grid.view-6{grid-template-columns:repeat(4,minmax(0,1fr))}.profile-grid.view-4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.profile-grid.view-6,.profile-grid.view-4{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-grid.view-2{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-grid.view-list .eros-card{grid-template-columns:118px minmax(0,1fr);min-height:150px}.profile-grid.view-list .eros-card-art{min-height:150px}.profile-grid.view-list .eros-card-info{padding:10px}.profile-grid.view-list .eros-card .profile-name h3{font-size:15px}}
