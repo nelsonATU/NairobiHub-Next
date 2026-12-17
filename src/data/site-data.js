@@ -1152,3 +1152,10 @@ export const navItems = [
   { label: "Videos", href: "/videos", icon: "▶" },
   { label: "Trending", href: "/trending-short-nudes-and-sexy-videos-in-kenya", icon: "▦" }
 ];
+
+
+// Agency names and locations recovered from the original NairobiHub homepage.
+export const agencies = [
+  { id: "hamida-spa", name: "Hamida Spa", area: "Westlands", county: "Nairobi", href: "/agency/hamida-spa" },
+  { id: "nairobi-elite", name: "Nairobi Elite Agency", area: "Kilimani", county: "Nairobi", href: "/agency/nairobi-elite" }
+];
