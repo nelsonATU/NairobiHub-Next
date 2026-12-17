@@ -1,1 +1,4 @@
-export default function Videos(){return <div className="page-wrap"><section className="page-heading"><span className="eyebrow">WATCH</span><h1>Videos</h1><p>Video listings and previews will appear here. This page currently uses placeholder content.</p></section><div className="empty-state"><div className="play-mark">▶</div><h2>Videos are coming into focus</h2><p>Connect your media API to populate this page with approved content.</p></div></div>}
+import {profiles} from "../../data/site-data";
+import ProfileGrid from "../../components/ProfileGrid";
+export const metadata={title:"Videos | NairobiHub"};
+export default function Videos(){return <main className="page-content"><div className="eyebrow">VIDEO DIRECTORY</div><h1>Videos</h1><p className="lead">Explore profiles that may include video posts. Open a profile to view available media and details.</p><ProfileGrid profiles={profiles}/></main>}
