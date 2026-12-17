@@ -1,0 +1,1 @@
+export default function Trending(){return <div className="page-wrap"><section className="page-heading"><span className="eyebrow">WHAT'S POPULAR</span><h1>Trending in Kenya</h1><p>Discover currently popular profiles and videos.</p></section><div className="empty-state"><h2>Trending content</h2><p>Connect the content service to display live trending items.</p></div></div>}
