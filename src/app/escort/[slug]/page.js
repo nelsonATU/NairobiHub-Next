@@ -62,6 +62,7 @@ export default async function ProfileDetail({params}) {
       <DetailRow label="Nationality" value={p.nationality}/>
       <DetailRow label="County" value={p.county}/>
       <DetailRow label="City / Town" value={p.area}/>
+      <DetailRow label="Working hours" value={p.workingHours}/>
       <TagSection title="Services" items={p.services} emptyText="Service details have not been provided."/>
       <TagSection title="Nearby areas" items={p.nearbyAreas} emptyText="Nearby areas have not been provided."/>
       <TagSection title="Working days" items={p.availableDays} emptyText="Working days have not been provided."/>
