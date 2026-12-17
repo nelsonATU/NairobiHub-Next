@@ -8,8 +8,9 @@ function DetailValue({label,value}) {
   return <div className="detail-fact"><span>{label}</span><strong>{value || "Not provided"}</strong></div>;
 }
 
-export default function ProfileDetail({params}) {
-  const p=profiles.find(item=>item.id===params.slug);
+export default async function ProfileDetail({params}) {
+  const {slug}=await params;
+  const p=profiles.find(item=>item.id===slug);
   if(!p)notFound();
 
   const gallery=Array.isArray(p.gallery)&&p.gallery.length ? p.gallery : [p.image].filter(Boolean);
