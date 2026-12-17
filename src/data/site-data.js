@@ -1055,6 +1055,9 @@ export const profiles = [
     "tier": "VIP",
     "image": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85",
     "description": "Independent listing in Kileleshwa.",
+    "photoCount": 8,
+    "videoCount": 2,
+    "highlights": ["Independent", "Photo gallery"],
     "phone": "",
     "height": "",
     "gender": "Female"
@@ -1069,6 +1072,9 @@ export const profiles = [
     "tier": "VIP",
     "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1000&q=85",
     "description": "Independent listing in Nyali.",
+    "photoCount": 6,
+    "videoCount": 1,
+    "highlights": ["Available", "Profile details"],
     "phone": "",
     "height": "",
     "gender": ""
@@ -1083,6 +1089,9 @@ export const profiles = [
     "tier": "PREMIUM",
     "image": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1000&q=85",
     "description": "Independent listing in CBD.",
+    "photoCount": 5,
+    "videoCount": 0,
+    "highlights": ["Independent", "Profile details"],
     "phone": "",
     "height": "",
     "gender": "Male"
@@ -1097,6 +1106,9 @@ export const profiles = [
     "tier": "PREMIUM",
     "image": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=85",
     "description": "Independent listing in Thika.",
+    "photoCount": 7,
+    "videoCount": 1,
+    "highlights": ["Available", "Photo gallery"],
     "phone": "",
     "height": "",
     "gender": "Female"
@@ -1111,6 +1123,9 @@ export const profiles = [
     "tier": "REGULAR",
     "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1000&q=85",
     "description": "Independent listing in Karen.",
+    "photoCount": 4,
+    "videoCount": 0,
+    "highlights": ["Independent", "Profile details"],
     "phone": "",
     "height": "",
     "gender": "Female"
@@ -1125,6 +1140,9 @@ export const profiles = [
     "tier": "REGULAR",
     "image": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1000&q=85",
     "description": "Independent listing in Bamburi.",
+    "photoCount": 6,
+    "videoCount": 2,
+    "highlights": ["Available", "Profile details"],
     "phone": "",
     "height": "",
     "gender": "Female"
@@ -1139,6 +1157,9 @@ export const profiles = [
     "tier": "REGULAR",
     "image": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85",
     "description": "Independent listing in Nakuru Town.",
+    "photoCount": 3,
+    "videoCount": 0,
+    "highlights": ["Independent", "Photo gallery"],
     "phone": "",
     "height": "",
     "gender": "Male"
