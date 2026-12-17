@@ -1061,6 +1061,9 @@ export const profiles = [
     "phone": "",
     "height": "",
     "gender": "Female"
+    "services": ["Dinner date","Social companionship","Travel companion","Event companion","Massage"],
+    "availableDays": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    "workingHours": "10:00 AM – 10:00 PM"
   },
   {
     "id": "sky",
@@ -1078,6 +1081,9 @@ export const profiles = [
     "phone": "",
     "height": "",
     "gender": ""
+    "services": ["Social companionship","Dinner date","Event companion","Travel companion"],
+    "availableDays": ["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+    "workingHours": "12:00 PM – 11:00 PM"
   },
   {
     "id": "alex",
@@ -1095,6 +1101,9 @@ export const profiles = [
     "phone": "",
     "height": "",
     "gender": "Male"
+    "services": ["Event companion","Dinner date","City tours","Social companionship"],
+    "availableDays": ["Monday","Wednesday","Friday","Saturday","Sunday"],
+    "workingHours": "2:00 PM – 11:00 PM"
   },
   {
     "id": "ruby",
@@ -1112,6 +1121,9 @@ export const profiles = [
     "phone": "",
     "height": "",
     "gender": "Female"
+    "services": ["Dinner date","Travel companion","Event companion","Social companionship","Massage"],
+    "availableDays": ["Monday","Tuesday","Thursday","Friday","Saturday"],
+    "workingHours": "11:00 AM – 10:00 PM"
   },
   {
     "id": "imani",
@@ -1129,6 +1141,9 @@ export const profiles = [
     "phone": "",
     "height": "",
     "gender": "Female"
+    "services": ["Social companionship","Dinner date","Event companion"],
+    "availableDays": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    "workingHours": "9:00 AM – 8:00 PM"
   },
   {
     "id": "ella",
@@ -1146,6 +1161,9 @@ export const profiles = [
     "phone": "",
     "height": "",
     "gender": "Female"
+    "services": ["Dinner date","Travel companion","City tours","Event companion"],
+    "availableDays": ["Wednesday","Thursday","Friday","Saturday","Sunday"],
+    "workingHours": "12:00 PM – 10:00 PM"
   },
   {
     "id": "sam",
@@ -1163,6 +1181,9 @@ export const profiles = [
     "phone": "",
     "height": "",
     "gender": "Male"
+    "services": ["Social companionship","Event companion","Dinner date","City tours"],
+    "availableDays": ["Monday","Tuesday","Wednesday","Friday","Saturday"],
+    "workingHours": "1:00 PM – 10:00 PM"
   }
 ];
 
