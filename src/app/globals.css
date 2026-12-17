@@ -234,3 +234,17 @@
   .nh-information-card-heading{padding:17px 4px 13px}
   .nh-reference-information .nh-detail-row{padding:15px 4px}
 }
+
+/* County landing pages */
+.county-breadcrumb{display:flex;gap:10px;align-items:center;color:#999;font-size:13px;padding:18px 0}
+.county-breadcrumb a{color:#e7c928;text-decoration:none}
+.county-directory-hero{padding:28px 0 36px;border-bottom:1px solid #302b1b}
+.county-directory-hero h1{font-size:clamp(32px,5vw,54px);margin:10px 0;color:#f6f3eb}
+.county-directory-hero h1 em{color:#f4d21f;font-style:normal}
+.county-directory-hero p{color:#bdb8a9;max-width:650px;line-height:1.7}
+.county-directory-page .directory-section{padding-top:32px;padding-bottom:32px}
+.county-directory-page .section-heading{margin-bottom:20px}
+.county-empty-state{padding:20px;border:1px solid #51451f;background:#111;color:#aaa}
+.county-directory-page .area-grid{display:flex;flex-wrap:wrap;gap:10px}
+.county-directory-page .area-chip{border:1px solid #5c4c17;background:#17150d;color:#e9d47a;padding:10px 14px;border-radius:4px;text-decoration:none}
+.county-directory-page .area-chip:hover{border-color:#f4d21f;color:#f4d21f}
