@@ -135,3 +135,50 @@
 .nh-site-disclaimer h2{font-size:16px;color:#f4d21f;margin:0 0 9px}
 .nh-site-disclaimer p{color:#aaa;font-size:12px;line-height:1.8;margin:0}
 @media(max-width:760px){.nh-profile-intro{grid-template-columns:1fr;gap:18px;padding:13px}.nh-profile-photo{height:min(112vw,440px)}.nh-profile-intro-copy{padding:0 5px 8px}.nh-profile-intro-copy h1{font-size:31px}.nh-media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nh-information-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nh-profile-section{padding:23px 0}}
+
+
+/* NairobiHot-style profile details: media first, contact block, ruled information rows */
+.nh-reference-profile{max-width:980px}
+.nh-reference-media{display:grid;gap:12px;margin:0 auto 26px;max-width:760px}
+.nh-reference-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nh-reference-photo-grid figure{margin:0;aspect-ratio:4/5;background:#171717;overflow:hidden}
+.nh-reference-photo-grid img{display:block;width:100%;height:100%;object-fit:cover}
+.nh-reference-photo-grid figure:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;min-height:280px}
+.nh-reference-video-box{min-height:72px;padding:17px 20px;background:#fff;color:#777;border:1px solid #ddd;border-radius:4px;text-align:center}
+.nh-reference-video-box p{margin:0;font-size:15px}
+.nh-reference-video-box video{width:min(100%,420px);max-height:360px;background:#000}
+.nh-reference-contact{max-width:760px;margin:0 auto;padding:8px 0 20px}
+.nh-reference-contact h1{font-size:clamp(25px,4vw,36px);font-weight:400;color:#ddd;margin:8px 0 22px}
+.nh-reference-contact h1 span{color:#f6f3eb}
+.nh-reference-phone{font-size:clamp(20px,3vw,28px);color:#79bd78;margin:0 0 16px}
+.nh-reference-phone a{color:#79bd78}
+.nh-reference-description,.nh-reference-location{color:#b9b9b9;font-size:14px;line-height:1.7;margin:10px 0}
+.nh-reference-actions{display:grid;gap:12px;margin:24px 0 8px}
+.nh-reference-actions a{display:flex;min-height:56px;align-items:center;justify-content:center;border-radius:6px;color:#fff;font-size:17px;font-weight:500}
+.nh-call-button{background:#df272d;border:1px solid #f04449}
+.nh-chat-button{background:#707b83;border:1px solid #849098}
+.nh-reference-information{max-width:760px;margin:0 auto}
+.nh-detail-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:74px;padding:15px 4px;border-bottom:1px dotted #555}
+.nh-detail-row strong{font-size:15px;color:#dedede;font-weight:700}
+.nh-detail-row span{font-size:15px;color:#c5c5c5;text-align:right}
+.nh-detail-tag-section{padding:20px 4px 24px;border-bottom:1px dotted #555}
+.nh-detail-tag-section h3{font-size:16px;color:#dedede;margin:0 0 20px}
+.nh-detail-tags{display:flex;flex-wrap:wrap;gap:8px}
+.nh-detail-tags span{display:inline-flex;padding:8px 12px;background:#707b83;border:1px solid #879098;border-radius:7px;color:#fff;font-size:13px;line-height:1.2;text-transform:uppercase}
+.nh-detail-empty{font-size:13px;color:#999;margin:0}
+.nh-reference-profile .nh-site-disclaimer{max-width:760px;margin:28px auto 0;padding:18px;background:#111;border:1px solid #51451f}
+@media(max-width:620px){
+ .nh-reference-profile{padding:18px 12px 110px}
+ .nh-reference-media{gap:9px;margin-bottom:20px}
+ .nh-reference-photo-grid{gap:5px}
+ .nh-reference-photo-grid figure:first-child{min-height:230px}
+ .nh-reference-video-box{min-height:68px;padding:16px 12px}
+ .nh-reference-contact{padding:4px 0 15px}
+ .nh-reference-contact h1{font-size:26px;margin:8px 0 20px}
+ .nh-reference-phone{font-size:21px}
+ .nh-reference-actions a{min-height:54px;font-size:16px}
+ .nh-detail-row{min-height:72px;padding:14px 4px}
+ .nh-detail-row strong,.nh-detail-row span{font-size:14px}
+ .nh-detail-tag-section{padding:19px 4px 22px}
+ .nh-detail-tags span{font-size:12px;padding:8px 10px}
+}
