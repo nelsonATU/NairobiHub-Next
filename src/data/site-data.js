@@ -1,1045 +1,1045 @@
 export const counties = [
   {
-    "href": "/baringo-escorts-and-call-girls-from-baringo/",
+    "href": "/escorts-in-baringo",
     "name": "Baringo"
   },
   {
-    "href": "/bomet-escorts-and-call-girls-from-bomet/",
+    "href": "/escorts-in-bomet",
     "name": "Bomet"
   },
   {
-    "href": "/bungoma-escorts-and-call-girls-from-bungoma/",
+    "href": "/escorts-in-bungoma",
     "name": "Bungoma"
   },
   {
-    "href": "/busia-escorts-and-call-girls-from-busia/",
+    "href": "/escorts-in-busia",
     "name": "Busia"
   },
   {
-    "href": "/elgeyo-marakwet-escorts-and-call-girls-from-elgeyo-marakwet/",
+    "href": "/escorts-in-elgeyo-marakwet",
     "name": "Elgeyo-Marakwet"
   },
   {
-    "href": "/embu-escorts-and-call-girls-from-embu/",
+    "href": "/escorts-in-embu",
     "name": "Embu"
   },
   {
-    "href": "/garissa-escorts-and-call-girls-from-garissa/",
+    "href": "/escorts-in-garissa",
     "name": "Garissa"
   },
   {
-    "href": "/homa-bay-escorts-and-call-girls-from-homa-bay/",
+    "href": "/escorts-in-homa-bay",
     "name": "Homa Bay"
   },
   {
-    "href": "/isiolo-escorts-and-call-girls-from-isiolo/",
+    "href": "/escorts-in-isiolo",
     "name": "Isiolo"
   },
   {
-    "href": "/kajiado-escorts-and-call-girls-from-kajiado/",
+    "href": "/escorts-in-kajiado",
     "name": "Kajiado"
   },
   {
-    "href": "/kakamega-escorts-and-call-girls-from-kakamega/",
+    "href": "/escorts-in-kakamega",
     "name": "Kakamega"
   },
   {
-    "href": "/kericho-escorts-and-call-girls-from-kericho/",
+    "href": "/escorts-in-kericho",
     "name": "Kericho"
   },
   {
-    "href": "/kiambu-escorts-and-call-girls-from-kiambu/",
+    "href": "/escorts-in-kiambu",
     "name": "Kiambu"
   },
   {
-    "href": "/kilifi-escorts-and-call-girls-from-kilifi/",
+    "href": "/escorts-in-kilifi",
     "name": "Kilifi"
   },
   {
-    "href": "/kirinyaga-escorts-and-call-girls-from-kirinyaga/",
+    "href": "/escorts-in-kirinyaga",
     "name": "Kirinyaga"
   },
   {
-    "href": "/kisii-escorts-and-call-girls-from-kisii/",
+    "href": "/escorts-in-kisii",
     "name": "Kisii"
   },
   {
-    "href": "/kisumu-escorts-and-call-girls-from-kisumu/",
+    "href": "/escorts-in-kisumu",
     "name": "Kisumu"
   },
   {
-    "href": "/kitui-escorts-and-call-girls-from-kitui/",
+    "href": "/escorts-in-kitui",
     "name": "Kitui"
   },
   {
-    "href": "/kwale-escorts-and-call-girls-from-kwale/",
+    "href": "/escorts-in-kwale",
     "name": "Kwale"
   },
   {
-    "href": "/laikipia-escorts-and-call-girls-from-laikipia/",
+    "href": "/escorts-in-laikipia",
     "name": "Laikipia"
   },
   {
-    "href": "/lamu-escorts-and-call-girls-from-lamu/",
+    "href": "/escorts-in-lamu",
     "name": "Lamu"
   },
   {
-    "href": "/machakos-escorts-and-call-girls-from-machakos/",
+    "href": "/escorts-in-machakos",
     "name": "Machakos"
   },
   {
-    "href": "/makueni-escorts-and-call-girls-from-makueni/",
+    "href": "/escorts-in-makueni",
     "name": "Makueni"
   },
   {
-    "href": "/mandera-escorts-and-call-girls-from-mandera/",
+    "href": "/escorts-in-mandera",
     "name": "Mandera"
   },
   {
-    "href": "/marsabit-escorts-and-call-girls-from-marsabit/",
+    "href": "/escorts-in-marsabit",
     "name": "Marsabit"
   },
   {
-    "href": "/meru-escorts-and-call-girls-from-meru/",
+    "href": "/escorts-in-meru",
     "name": "Meru"
   },
   {
-    "href": "/migori-escorts-and-call-girls-from-migori/",
+    "href": "/escorts-in-migori",
     "name": "Migori"
   },
   {
-    "href": "/mombasa-escorts-and-call-girls-from-mombasa/",
+    "href": "/escorts-in-mombasa",
     "name": "Mombasa"
   },
   {
-    "href": "/muranga-escorts-and-call-girls-from-muranga/",
+    "href": "/escorts-in-murang-a",
     "name": "Murang'a"
   },
   {
-    "href": "/nairobi-escorts-and-call-girls-from-nairobi/",
+    "href": "/escorts-in-nairobi",
     "name": "Nairobi"
   },
   {
-    "href": "/nakuru-escorts-and-call-girls-from-nakuru/",
+    "href": "/escorts-in-nakuru",
     "name": "Nakuru"
   },
   {
-    "href": "/nandi-escorts-and-call-girls-from-nandi/",
+    "href": "/escorts-in-nandi",
     "name": "Nandi"
   },
   {
-    "href": "/narok-escorts-and-call-girls-from-narok/",
+    "href": "/escorts-in-narok",
     "name": "Narok"
   },
   {
-    "href": "/nyamira-escorts-and-call-girls-from-nyamira/",
+    "href": "/escorts-in-nyamira",
     "name": "Nyamira"
   },
   {
-    "href": "/nyandarua-escorts-and-call-girls-from-nyandarua/",
+    "href": "/escorts-in-nyandarua",
     "name": "Nyandarua"
   },
   {
-    "href": "/nyeri-escorts-and-call-girls-from-nyeri/",
+    "href": "/escorts-in-nyeri",
     "name": "Nyeri"
   },
   {
-    "href": "/samburu-escorts-and-call-girls-from-samburu/",
+    "href": "/escorts-in-samburu",
     "name": "Samburu"
   },
   {
-    "href": "/siaya-escorts-and-call-girls-from-siaya/",
+    "href": "/escorts-in-siaya",
     "name": "Siaya"
   },
   {
-    "href": "/taita-taveta-escorts-and-call-girls-from-taita-taveta/",
+    "href": "/escorts-in-taita-taveta",
     "name": "Taita-Taveta"
   },
   {
-    "href": "/tana-river-escorts-and-call-girls-from-tana-river/",
+    "href": "/escorts-in-tana-river",
     "name": "Tana River"
   },
   {
-    "href": "/tharaka-nithi-escorts-and-call-girls-from-tharaka-nithi/",
+    "href": "/escorts-in-tharaka-nithi",
     "name": "Tharaka-Nithi"
   },
   {
-    "href": "/trans-nzoia-escorts-and-call-girls-from-trans-nzoia/",
+    "href": "/escorts-in-trans-nzoia",
     "name": "Trans Nzoia"
   },
   {
-    "href": "/turkana-escorts-and-call-girls-from-turkana/",
+    "href": "/escorts-in-turkana",
     "name": "Turkana"
   },
   {
-    "href": "/uasin-gishu-escorts-and-call-girls-from-uasin-gishu/",
+    "href": "/escorts-in-uasin-gishu",
     "name": "Uasin Gishu"
   },
   {
-    "href": "/vihiga-escorts-and-call-girls-from-vihiga/",
+    "href": "/escorts-in-vihiga",
     "name": "Vihiga"
   },
   {
-    "href": "/wajir-escorts-and-call-girls-from-wajir/",
+    "href": "/escorts-in-wajir",
     "name": "Wajir"
   },
   {
-    "href": "/west-pokot-escorts-and-call-girls-from-west-pokot/",
+    "href": "/escorts-in-west-pokot",
     "name": "West Pokot"
   }
 ];
 
 export const areas = [
   {
-    "href": "/ahero-escorts-and-call-girls-from-ahero/",
+    "href": "/escorts-in-ahero",
     "name": "Ahero"
   },
   {
-    "href": "/athi-river-escorts-and-call-girls-from-athi-river/",
+    "href": "/escorts-in-athi-river",
     "name": "Athi River"
   },
   {
-    "href": "/awendo-escorts-and-call-girls-from-awendo/",
+    "href": "/escorts-in-awendo",
     "name": "Awendo"
   },
   {
-    "href": "/bamburi-escorts-and-call-girls-from-bamburi/",
+    "href": "/escorts-in-bamburi",
     "name": "Bamburi"
   },
   {
-    "href": "/baragoi-escorts-and-call-girls-from-baragoi/",
+    "href": "/escorts-in-baragoi",
     "name": "Baragoi"
   },
   {
-    "href": "/bomet-town-escorts-and-call-girls-from-bomet-town/",
+    "href": "/escorts-in-bomet-town",
     "name": "Bomet Town"
   },
   {
-    "href": "/bondo-escorts-and-call-girls-from-bondo/",
+    "href": "/escorts-in-bondo",
     "name": "Bondo"
   },
   {
-    "href": "/bungoma-town-escorts-and-call-girls-from-bungoma-town/",
+    "href": "/escorts-in-bungoma-town",
     "name": "Bungoma Town"
   },
   {
-    "href": "/bura-escorts-and-call-girls-from-bura/",
+    "href": "/escorts-in-bura",
     "name": "Bura"
   },
   {
-    "href": "/burnt-forest-escorts-and-call-girls-from-burnt-forest/",
+    "href": "/escorts-in-burnt-forest",
     "name": "Burnt Forest"
   },
   {
-    "href": "/buruburu-escorts-and-call-girls-from-buruburu/",
+    "href": "/escorts-in-buruburu",
     "name": "Buruburu"
   },
   {
-    "href": "/busia-town-escorts-and-call-girls-from-busia-town/",
+    "href": "/escorts-in-busia-town",
     "name": "Busia Town"
   },
   {
-    "href": "/cbd-escorts-and-call-girls-from-cbd/",
+    "href": "/escorts-in-cbd",
     "name": "CBD"
   },
   {
-    "href": "/chavakali-escorts-and-call-girls-from-chavakali/",
+    "href": "/escorts-in-chavakali",
     "name": "Chavakali"
   },
   {
-    "href": "/chepareria-escorts-and-call-girls-from-chepareria/",
+    "href": "/escorts-in-chepareria",
     "name": "Chepareria"
   },
   {
-    "href": "/chogoria-escorts-and-call-girls-from-chogoria/",
+    "href": "/escorts-in-chogoria",
     "name": "Chogoria"
   },
   {
-    "href": "/chuka-escorts-and-call-girls-from-chuka/",
+    "href": "/escorts-in-chuka",
     "name": "Chuka"
   },
   {
-    "href": "/chwele-escorts-and-call-girls-from-chwele/",
+    "href": "/escorts-in-chwele",
     "name": "Chwele"
   },
   {
-    "href": "/dadaab-escorts-and-call-girls-from-dadaab/",
+    "href": "/escorts-in-dadaab",
     "name": "Dadaab"
   },
   {
-    "href": "/dagoretti-escorts-and-call-girls-from-dagoretti/",
+    "href": "/escorts-in-dagoretti",
     "name": "Dagoretti"
   },
   {
-    "href": "/diani-escorts-and-call-girls-from-diani/",
+    "href": "/escorts-in-diani",
     "name": "Diani"
   },
   {
-    "href": "/donholm-escorts-and-call-girls-from-donholm/",
+    "href": "/escorts-in-donholm",
     "name": "Donholm"
   },
   {
-    "href": "/eastleigh-escorts-and-call-girls-from-eastleigh/",
+    "href": "/escorts-in-eastleigh",
     "name": "Eastleigh"
   },
   {
-    "href": "/el-wak-escorts-and-call-girls-from-el-wak/",
+    "href": "/escorts-in-el-wak",
     "name": "El Wak"
   },
   {
-    "href": "/eldama-ravine-escorts-and-call-girls-from-eldama-ravine/",
+    "href": "/escorts-in-eldama-ravine",
     "name": "Eldama Ravine"
   },
   {
-    "href": "/eldoret-escorts-and-call-girls-from-eldoret/",
+    "href": "/escorts-in-eldoret",
     "name": "Eldoret"
   },
   {
-    "href": "/emali-escorts-and-call-girls-from-emali/",
+    "href": "/escorts-in-emali",
     "name": "Emali"
   },
   {
-    "href": "/embakasi-escorts-and-call-girls-from-embakasi/",
+    "href": "/escorts-in-embakasi",
     "name": "Embakasi"
   },
   {
-    "href": "/embu-town-escorts-and-call-girls-from-embu-town/",
+    "href": "/escorts-in-embu-town",
     "name": "Embu Town"
   },
   {
-    "href": "/endebess-escorts-and-call-girls-from-endebess/",
+    "href": "/escorts-in-endebess",
     "name": "Endebess"
   },
   {
-    "href": "/engineer-escorts-and-call-girls-from-engineer/",
+    "href": "/escorts-in-engineer",
     "name": "Engineer"
   },
   {
-    "href": "/funyula-escorts-and-call-girls-from-funyula/",
+    "href": "/escorts-in-funyula",
     "name": "Funyula"
   },
   {
-    "href": "/garbatulla-escorts-and-call-girls-from-garbatulla/",
+    "href": "/escorts-in-garbatulla",
     "name": "Garbatulla"
   },
   {
-    "href": "/garissa-town-escorts-and-call-girls-from-garissa-town/",
+    "href": "/escorts-in-garissa-town",
     "name": "Garissa Town"
   },
   {
-    "href": "/garsen-escorts-and-call-girls-from-garsen/",
+    "href": "/escorts-in-garsen",
     "name": "Garsen"
   },
   {
-    "href": "/gigiri-escorts-and-call-girls-from-gigiri/",
+    "href": "/escorts-in-gigiri",
     "name": "Gigiri"
   },
   {
-    "href": "/gilgil-escorts-and-call-girls-from-gilgil/",
+    "href": "/escorts-in-gilgil",
     "name": "Gilgil"
   },
   {
-    "href": "/githunguri-escorts-and-call-girls-from-githunguri/",
+    "href": "/escorts-in-githunguri",
     "name": "Githunguri"
   },
   {
-    "href": "/griftu-escorts-and-call-girls-from-griftu/",
+    "href": "/escorts-in-griftu",
     "name": "Griftu"
   },
   {
-    "href": "/habaswein-escorts-and-call-girls-from-habaswein/",
+    "href": "/escorts-in-habaswein",
     "name": "Habaswein"
   },
   {
-    "href": "/hola-escorts-and-call-girls-from-hola/",
+    "href": "/escorts-in-hola",
     "name": "Hola"
   },
   {
-    "href": "/homa-bay-town-escorts-and-call-girls-from-homa-bay-town/",
+    "href": "/escorts-in-homa-bay-town",
     "name": "Homa Bay Town"
   },
   {
-    "href": "/hurlingham-escorts-and-call-girls-from-hurlingham/",
+    "href": "/escorts-in-hurlingham",
     "name": "Hurlingham"
   },
   {
-    "href": "/isiolo-town-escorts-and-call-girls-from-isiolo-town/",
+    "href": "/escorts-in-isiolo-town",
     "name": "Isiolo Town"
   },
   {
-    "href": "/iten-escorts-and-call-girls-from-iten/",
+    "href": "/escorts-in-iten",
     "name": "Iten"
   },
   {
-    "href": "/juja-escorts-and-call-girls-from-juja/",
+    "href": "/escorts-in-juja",
     "name": "Juja"
   },
   {
-    "href": "/kabarnet-escorts-and-call-girls-from-kabarnet/",
+    "href": "/escorts-in-kabarnet",
     "name": "Kabarnet"
   },
   {
-    "href": "/kabiyet-escorts-and-call-girls-from-kabiyet/",
+    "href": "/escorts-in-kabiyet",
     "name": "Kabiyet"
   },
   {
-    "href": "/kacheliba-escorts-and-call-girls-from-kacheliba/",
+    "href": "/escorts-in-kacheliba",
     "name": "Kacheliba"
   },
   {
-    "href": "/kajiado-town-escorts-and-call-girls-from-kajiado-town/",
+    "href": "/escorts-in-kajiado-town",
     "name": "Kajiado Town"
   },
   {
-    "href": "/kakamega-town-escorts-and-call-girls-from-kakamega-town/",
+    "href": "/escorts-in-kakamega-town",
     "name": "Kakamega Town"
   },
   {
-    "href": "/kakuma-escorts-and-call-girls-from-kakuma/",
+    "href": "/escorts-in-kakuma",
     "name": "Kakuma"
   },
   {
-    "href": "/kangema-escorts-and-call-girls-from-kangema/",
+    "href": "/escorts-in-kangema",
     "name": "Kangema"
   },
   {
-    "href": "/kangemi-escorts-and-call-girls-from-kangemi/",
+    "href": "/escorts-in-kangemi",
     "name": "Kangemi"
   },
   {
-    "href": "/kangundo-escorts-and-call-girls-from-kangundo/",
+    "href": "/escorts-in-kangundo",
     "name": "Kangundo"
   },
   {
-    "href": "/kapenguria-escorts-and-call-girls-from-kapenguria/",
+    "href": "/escorts-in-kapenguria",
     "name": "Kapenguria"
   },
   {
-    "href": "/kapsabet-escorts-and-call-girls-from-kapsabet/",
+    "href": "/escorts-in-kapsabet",
     "name": "Kapsabet"
   },
   {
-    "href": "/kapsowar-escorts-and-call-girls-from-kapsowar/",
+    "href": "/escorts-in-kapsowar",
     "name": "Kapsowar"
   },
   {
-    "href": "/kaptarakwa-escorts-and-call-girls-from-kaptarakwa/",
+    "href": "/escorts-in-kaptarakwa",
     "name": "Kaptarakwa"
   },
   {
-    "href": "/karatina-escorts-and-call-girls-from-karatina/",
+    "href": "/escorts-in-karatina",
     "name": "Karatina"
   },
   {
-    "href": "/karen-escorts-and-call-girls-from-karen/",
+    "href": "/escorts-in-karen",
     "name": "Karen"
   },
   {
-    "href": "/kasarani-escorts-and-call-girls-from-kasarani/",
+    "href": "/escorts-in-kasarani",
     "name": "Kasarani"
   },
   {
-    "href": "/kathwana-escorts-and-call-girls-from-kathwana/",
+    "href": "/escorts-in-kathwana",
     "name": "Kathwana"
   },
   {
-    "href": "/kehancha-escorts-and-call-girls-from-kehancha/",
+    "href": "/escorts-in-kehancha",
     "name": "Kehancha"
   },
   {
-    "href": "/kendu-bay-escorts-and-call-girls-from-kendu-bay/",
+    "href": "/escorts-in-kendu-bay",
     "name": "Kendu Bay"
   },
   {
-    "href": "/kenol-escorts-and-call-girls-from-kenol/",
+    "href": "/escorts-in-kenol",
     "name": "Kenol"
   },
   {
-    "href": "/kericho-town-escorts-and-call-girls-from-kericho-town/",
+    "href": "/escorts-in-kericho-town",
     "name": "Kericho Town"
   },
   {
-    "href": "/keroka-escorts-and-call-girls-from-keroka/",
+    "href": "/escorts-in-keroka",
     "name": "Keroka"
   },
   {
-    "href": "/kerugoya-escorts-and-call-girls-from-kerugoya/",
+    "href": "/escorts-in-kerugoya",
     "name": "Kerugoya"
   },
   {
-    "href": "/kiambu-town-escorts-and-call-girls-from-kiambu-town/",
+    "href": "/escorts-in-kiambu-town",
     "name": "Kiambu Town"
   },
   {
-    "href": "/kibwezi-escorts-and-call-girls-from-kibwezi/",
+    "href": "/escorts-in-kibwezi",
     "name": "Kibwezi"
   },
   {
-    "href": "/kikuyu-escorts-and-call-girls-from-kikuyu/",
+    "href": "/escorts-in-kikuyu",
     "name": "Kikuyu"
   },
   {
-    "href": "/kileleshwa-escorts-and-call-girls-from-kileleshwa/",
+    "href": "/escorts-in-kileleshwa",
     "name": "Kileleshwa"
   },
   {
-    "href": "/kilgoris-escorts-and-call-girls-from-kilgoris/",
+    "href": "/escorts-in-kilgoris",
     "name": "Kilgoris"
   },
   {
-    "href": "/kilifi-town-escorts-and-call-girls-from-kilifi-town/",
+    "href": "/escorts-in-kilifi-town",
     "name": "Kilifi Town"
   },
   {
-    "href": "/kilimani-escorts-and-call-girls-from-kilimani/",
+    "href": "/escorts-in-kilimani",
     "name": "Kilimani"
   },
   {
-    "href": "/kimilili-escorts-and-call-girls-from-kimilili/",
+    "href": "/escorts-in-kimilili",
     "name": "Kimilili"
   },
   {
-    "href": "/kiminini-escorts-and-call-girls-from-kiminini/",
+    "href": "/escorts-in-kiminini",
     "name": "Kiminini"
   },
   {
-    "href": "/kinamba-escorts-and-call-girls-from-kinamba/",
+    "href": "/escorts-in-kinamba",
     "name": "Kinamba"
   },
   {
-    "href": "/kinangop-escorts-and-call-girls-from-kinangop/",
+    "href": "/escorts-in-kinangop",
     "name": "Kinangop"
   },
   {
-    "href": "/kipkelion-escorts-and-call-girls-from-kipkelion/",
+    "href": "/escorts-in-kipkelion",
     "name": "Kipkelion"
   },
   {
-    "href": "/kisauni-escorts-and-call-girls-from-kisauni/",
+    "href": "/escorts-in-kisauni",
     "name": "Kisauni"
   },
   {
-    "href": "/kiserian-escorts-and-call-girls-from-kiserian/",
+    "href": "/escorts-in-kiserian",
     "name": "Kiserian"
   },
   {
-    "href": "/kisii-town-escorts-and-call-girls-from-kisii-town/",
+    "href": "/escorts-in-kisii-town",
     "name": "Kisii Town"
   },
   {
-    "href": "/kisumu-cbd-escorts-and-call-girls-from-kisumu-cbd/",
+    "href": "/escorts-in-kisumu-cbd",
     "name": "Kisumu CBD"
   },
   {
-    "href": "/kitale-escorts-and-call-girls-from-kitale/",
+    "href": "/escorts-in-kitale",
     "name": "Kitale"
   },
   {
-    "href": "/kitengela-escorts-and-call-girls-from-kitengela/",
+    "href": "/escorts-in-kitengela",
     "name": "Kitengela"
   },
   {
-    "href": "/kitui-town-escorts-and-call-girls-from-kitui-town/",
+    "href": "/escorts-in-kitui-town",
     "name": "Kitui Town"
   },
   {
-    "href": "/kondele-escorts-and-call-girls-from-kondele/",
+    "href": "/escorts-in-kondele",
     "name": "Kondele"
   },
   {
-    "href": "/kutus-escorts-and-call-girls-from-kutus/",
+    "href": "/escorts-in-kutus",
     "name": "Kutus"
   },
   {
-    "href": "/kwale-town-escorts-and-call-girls-from-kwale-town/",
+    "href": "/escorts-in-kwale-town",
     "name": "Kwale Town"
   },
   {
-    "href": "/laisamis-escorts-and-call-girls-from-laisamis/",
+    "href": "/escorts-in-laisamis",
     "name": "Laisamis"
   },
   {
-    "href": "/lamu-town-escorts-and-call-girls-from-lamu-town/",
+    "href": "/escorts-in-lamu-town",
     "name": "Lamu Town"
   },
   {
-    "href": "/langata-escorts-and-call-girls-from-langata/",
+    "href": "/escorts-in-lang-ata",
     "name": "Lang'ata"
   },
   {
-    "href": "/lavington-escorts-and-call-girls-from-lavington/",
+    "href": "/escorts-in-lavington",
     "name": "Lavington"
   },
   {
-    "href": "/likoni-escorts-and-call-girls-from-likoni/",
+    "href": "/escorts-in-likoni",
     "name": "Likoni"
   },
   {
-    "href": "/limuru-escorts-and-call-girls-from-limuru/",
+    "href": "/escorts-in-limuru",
     "name": "Limuru"
   },
   {
-    "href": "/litein-escorts-and-call-girls-from-litein/",
+    "href": "/escorts-in-litein",
     "name": "Litein"
   },
   {
-    "href": "/lodwar-escorts-and-call-girls-from-lodwar/",
+    "href": "/escorts-in-lodwar",
     "name": "Lodwar"
   },
   {
-    "href": "/lokichar-escorts-and-call-girls-from-lokichar/",
+    "href": "/escorts-in-lokichar",
     "name": "Lokichar"
   },
   {
-    "href": "/lokitaung-escorts-and-call-girls-from-lokitaung/",
+    "href": "/escorts-in-lokitaung",
     "name": "Lokitaung"
   },
   {
-    "href": "/londiani-escorts-and-call-girls-from-londiani/",
+    "href": "/escorts-in-londiani",
     "name": "Londiani"
   },
   {
-    "href": "/longisa-escorts-and-call-girls-from-longisa/",
+    "href": "/escorts-in-longisa",
     "name": "Longisa"
   },
   {
-    "href": "/luanda-escorts-and-call-girls-from-luanda/",
+    "href": "/escorts-in-luanda",
     "name": "Luanda"
   },
   {
-    "href": "/lurambi-escorts-and-call-girls-from-lurambi/",
+    "href": "/escorts-in-lurambi",
     "name": "Lurambi"
   },
   {
-    "href": "/machakos-town-escorts-and-call-girls-from-machakos-town/",
+    "href": "/escorts-in-machakos-town",
     "name": "Machakos Town"
   },
   {
-    "href": "/mai-mahiu-escorts-and-call-girls-from-mai-mahiu/",
+    "href": "/escorts-in-mai-mahiu",
     "name": "Mai Mahiu"
   },
   {
-    "href": "/maili-saba-escorts-and-call-girls-from-maili-saba/",
+    "href": "/escorts-in-maili-saba",
     "name": "Maili Saba"
   },
   {
-    "href": "/majengo-escorts-and-call-girls-from-majengo/",
+    "href": "/escorts-in-majengo",
     "name": "Majengo"
   },
   {
-    "href": "/makutano-escorts-and-call-girls-from-makutano/",
+    "href": "/escorts-in-makutano",
     "name": "Makutano"
   },
   {
-    "href": "/malaba-escorts-and-call-girls-from-malaba/",
+    "href": "/escorts-in-malaba",
     "name": "Malaba"
   },
   {
-    "href": "/malava-escorts-and-call-girls-from-malava/",
+    "href": "/escorts-in-malava",
     "name": "Malava"
   },
   {
-    "href": "/malindi-escorts-and-call-girls-from-malindi/",
+    "href": "/escorts-in-malindi",
     "name": "Malindi"
   },
   {
-    "href": "/mamboleo-escorts-and-call-girls-from-mamboleo/",
+    "href": "/escorts-in-mamboleo",
     "name": "Mamboleo"
   },
   {
-    "href": "/mandera-town-escorts-and-call-girls-from-mandera-town/",
+    "href": "/escorts-in-mandera-town",
     "name": "Mandera Town"
   },
   {
-    "href": "/manyatta-escorts-and-call-girls-from-manyatta/",
+    "href": "/escorts-in-manyatta",
     "name": "Manyatta"
   },
   {
-    "href": "/maragua-escorts-and-call-girls-from-maragua/",
+    "href": "/escorts-in-maragua",
     "name": "Maragua"
   },
   {
-    "href": "/maralal-escorts-and-call-girls-from-maralal/",
+    "href": "/escorts-in-maralal",
     "name": "Maralal"
   },
   {
-    "href": "/mariakani-escorts-and-call-girls-from-mariakani/",
+    "href": "/escorts-in-mariakani",
     "name": "Mariakani"
   },
   {
-    "href": "/marigat-escorts-and-call-girls-from-marigat/",
+    "href": "/escorts-in-marigat",
     "name": "Marigat"
   },
   {
-    "href": "/marimanti-escorts-and-call-girls-from-marimanti/",
+    "href": "/escorts-in-marimanti",
     "name": "Marimanti"
   },
   {
-    "href": "/marsabit-town-escorts-and-call-girls-from-marsabit-town/",
+    "href": "/escorts-in-marsabit-town",
     "name": "Marsabit Town"
   },
   {
-    "href": "/maua-escorts-and-call-girls-from-maua/",
+    "href": "/escorts-in-maua",
     "name": "Maua"
   },
   {
-    "href": "/mbale-escorts-and-call-girls-from-mbale/",
+    "href": "/escorts-in-mbale",
     "name": "Mbale"
   },
   {
-    "href": "/mbita-escorts-and-call-girls-from-mbita/",
+    "href": "/escorts-in-mbita",
     "name": "Mbita"
   },
   {
-    "href": "/merti-escorts-and-call-girls-from-merti/",
+    "href": "/escorts-in-merti",
     "name": "Merti"
   },
   {
-    "href": "/meru-town-escorts-and-call-girls-from-meru-town/",
+    "href": "/escorts-in-meru-town",
     "name": "Meru Town"
   },
   {
-    "href": "/migori-town-escorts-and-call-girls-from-migori-town/",
+    "href": "/escorts-in-migori-town",
     "name": "Migori Town"
   },
   {
-    "href": "/milimani-escorts-and-call-girls-from-milimani/",
+    "href": "/escorts-in-milimani",
     "name": "Milimani"
   },
   {
-    "href": "/mlolongo-escorts-and-call-girls-from-mlolongo/",
+    "href": "/escorts-in-mlolongo",
     "name": "Mlolongo"
   },
   {
-    "href": "/modogashe-escorts-and-call-girls-from-modogashe/",
+    "href": "/escorts-in-modogashe",
     "name": "Modogashe"
   },
   {
-    "href": "/mogotio-escorts-and-call-girls-from-mogotio/",
+    "href": "/escorts-in-mogotio",
     "name": "Mogotio"
   },
   {
-    "href": "/moiben-escorts-and-call-girls-from-moiben/",
+    "href": "/escorts-in-moiben",
     "name": "Moiben"
   },
   {
-    "href": "/molo-escorts-and-call-girls-from-molo/",
+    "href": "/escorts-in-molo",
     "name": "Molo"
   },
   {
-    "href": "/mombasa-cbd-escorts-and-call-girls-from-mombasa-cbd/",
+    "href": "/escorts-in-mombasa-cbd",
     "name": "Mombasa CBD"
   },
   {
-    "href": "/mombasa-road-escorts-and-call-girls-from-mombasa-road/",
+    "href": "/escorts-in-mombasa-road",
     "name": "Mombasa Road"
   },
   {
-    "href": "/mosoriot-escorts-and-call-girls-from-mosoriot/",
+    "href": "/escorts-in-mosoriot",
     "name": "Mosoriot"
   },
   {
-    "href": "/moyale-escorts-and-call-girls-from-moyale/",
+    "href": "/escorts-in-moyale",
     "name": "Moyale"
   },
   {
-    "href": "/mpeketoni-escorts-and-call-girls-from-mpeketoni/",
+    "href": "/escorts-in-mpeketoni",
     "name": "Mpeketoni"
   },
   {
-    "href": "/msambweni-escorts-and-call-girls-from-msambweni/",
+    "href": "/escorts-in-msambweni",
     "name": "Msambweni"
   },
   {
-    "href": "/mtito-andei-escorts-and-call-girls-from-mtito-andei/",
+    "href": "/escorts-in-mtito-andei",
     "name": "Mtito Andei"
   },
   {
-    "href": "/mtwapa-escorts-and-call-girls-from-mtwapa/",
+    "href": "/escorts-in-mtwapa",
     "name": "Mtwapa"
   },
   {
-    "href": "/mukurwe-ini-escorts-and-call-girls-from-mukurwe-ini/",
+    "href": "/escorts-in-mukurwe-ini",
     "name": "Mukurwe-ini"
   },
   {
-    "href": "/mumias-escorts-and-call-girls-from-mumias/",
+    "href": "/escorts-in-mumias",
     "name": "Mumias"
   },
   {
-    "href": "/muranga-town-escorts-and-call-girls-from-muranga-town/",
+    "href": "/escorts-in-murang-a-town",
     "name": "Murang'a Town"
   },
   {
-    "href": "/mutomo-escorts-and-call-girls-from-mutomo/",
+    "href": "/escorts-in-mutomo",
     "name": "Mutomo"
   },
   {
-    "href": "/mwatate-escorts-and-call-girls-from-mwatate/",
+    "href": "/escorts-in-mwatate",
     "name": "Mwatate"
   },
   {
-    "href": "/mwingi-escorts-and-call-girls-from-mwingi/",
+    "href": "/escorts-in-mwingi",
     "name": "Mwingi"
   },
   {
-    "href": "/naivasha-escorts-and-call-girls-from-naivasha/",
+    "href": "/escorts-in-naivasha",
     "name": "Naivasha"
   },
   {
-    "href": "/nakuru-town-escorts-and-call-girls-from-nakuru-town/",
+    "href": "/escorts-in-nakuru-town",
     "name": "Nakuru Town"
   },
   {
-    "href": "/namanga-escorts-and-call-girls-from-namanga/",
+    "href": "/escorts-in-namanga",
     "name": "Namanga"
   },
   {
-    "href": "/nambale-escorts-and-call-girls-from-nambale/",
+    "href": "/escorts-in-nambale",
     "name": "Nambale"
   },
   {
-    "href": "/nandi-hills-escorts-and-call-girls-from-nandi-hills/",
+    "href": "/escorts-in-nandi-hills",
     "name": "Nandi Hills"
   },
   {
-    "href": "/nanyuki-escorts-and-call-girls-from-nanyuki/",
+    "href": "/escorts-in-nanyuki",
     "name": "Nanyuki"
   },
   {
-    "href": "/narok-town-escorts-and-call-girls-from-narok-town/",
+    "href": "/escorts-in-narok-town",
     "name": "Narok Town"
   },
   {
-    "href": "/ngong-escorts-and-call-girls-from-ngong/",
+    "href": "/escorts-in-ngong",
     "name": "Ngong"
   },
   {
-    "href": "/ngong-road-escorts-and-call-girls-from-ngong-road/",
+    "href": "/escorts-in-ngong-road",
     "name": "Ngong Road"
   },
   {
-    "href": "/njabini-escorts-and-call-girls-from-njabini/",
+    "href": "/escorts-in-njabini",
     "name": "Njabini"
   },
   {
-    "href": "/njoro-escorts-and-call-girls-from-njoro/",
+    "href": "/escorts-in-njoro",
     "name": "Njoro"
   },
   {
-    "href": "/nkubu-escorts-and-call-girls-from-nkubu/",
+    "href": "/escorts-in-nkubu",
     "name": "Nkubu"
   },
   {
-    "href": "/nyahururu-escorts-and-call-girls-from-nyahururu/",
+    "href": "/escorts-in-nyahururu",
     "name": "Nyahururu"
   },
   {
-    "href": "/nyali-escorts-and-call-girls-from-nyali/",
+    "href": "/escorts-in-nyali",
     "name": "Nyali"
   },
   {
-    "href": "/nyamache-escorts-and-call-girls-from-nyamache/",
+    "href": "/escorts-in-nyamache",
     "name": "Nyamache"
   },
   {
-    "href": "/nyamira-town-escorts-and-call-girls-from-nyamira-town/",
+    "href": "/escorts-in-nyamira-town",
     "name": "Nyamira Town"
   },
   {
-    "href": "/nyansiongo-escorts-and-call-girls-from-nyansiongo/",
+    "href": "/escorts-in-nyansiongo",
     "name": "Nyansiongo"
   },
   {
-    "href": "/nyeri-town-escorts-and-call-girls-from-nyeri-town/",
+    "href": "/escorts-in-nyeri-town",
     "name": "Nyeri Town"
   },
   {
-    "href": "/ogembo-escorts-and-call-girls-from-ogembo/",
+    "href": "/escorts-in-ogembo",
     "name": "Ogembo"
   },
   {
-    "href": "/ol-kalou-escorts-and-call-girls-from-ol-kalou/",
+    "href": "/escorts-in-ol-kalou",
     "name": "Ol Kalou"
   },
   {
-    "href": "/ongata-rongai-escorts-and-call-girls-from-ongata-rongai/",
+    "href": "/escorts-in-ongata-rongai",
     "name": "Ongata Rongai"
   },
   {
-    "href": "/othaya-escorts-and-call-girls-from-othaya/",
+    "href": "/escorts-in-othaya",
     "name": "Othaya"
   },
   {
-    "href": "/oyugis-escorts-and-call-girls-from-oyugis/",
+    "href": "/escorts-in-oyugis",
     "name": "Oyugis"
   },
   {
-    "href": "/parklands-escorts-and-call-girls-from-parklands/",
+    "href": "/escorts-in-parklands",
     "name": "Parklands"
   },
   {
-    "href": "/rhamu-escorts-and-call-girls-from-rhamu/",
+    "href": "/escorts-in-rhamu",
     "name": "Rhamu"
   },
   {
-    "href": "/rongai-escorts-and-call-girls-from-rongai/",
+    "href": "/escorts-in-rongai",
     "name": "Rongai"
   },
   {
-    "href": "/rongo-escorts-and-call-girls-from-rongo/",
+    "href": "/escorts-in-rongo",
     "name": "Rongo"
   },
   {
-    "href": "/roysambu-escorts-and-call-girls-from-roysambu/",
+    "href": "/escorts-in-roysambu",
     "name": "Roysambu"
   },
   {
-    "href": "/ruaka-escorts-and-call-girls-from-ruaka/",
+    "href": "/escorts-in-ruaka",
     "name": "Ruaka"
   },
   {
-    "href": "/ruiru-escorts-and-call-girls-from-ruiru/",
+    "href": "/escorts-in-ruiru",
     "name": "Ruiru"
   },
   {
-    "href": "/rumuruti-escorts-and-call-girls-from-rumuruti/",
+    "href": "/escorts-in-rumuruti",
     "name": "Rumuruti"
   },
   {
-    "href": "/runda-escorts-and-call-girls-from-runda/",
+    "href": "/escorts-in-runda",
     "name": "Runda"
   },
   {
-    "href": "/runyenjes-escorts-and-call-girls-from-runyenjes/",
+    "href": "/escorts-in-runyenjes",
     "name": "Runyenjes"
   },
   {
-    "href": "/sagana-escorts-and-call-girls-from-sagana/",
+    "href": "/escorts-in-sagana",
     "name": "Sagana"
   },
   {
-    "href": "/shanzu-escorts-and-call-girls-from-shanzu/",
+    "href": "/escorts-in-shanzu",
     "name": "Shanzu"
   },
   {
-    "href": "/siakago-escorts-and-call-girls-from-siakago/",
+    "href": "/escorts-in-siakago",
     "name": "Siakago"
   },
   {
-    "href": "/siaya-town-escorts-and-call-girls-from-siaya-town/",
+    "href": "/escorts-in-siaya-town",
     "name": "Siaya Town"
   },
   {
-    "href": "/sololo-escorts-and-call-girls-from-sololo/",
+    "href": "/escorts-in-sololo",
     "name": "Sololo"
   },
   {
-    "href": "/sotik-escorts-and-call-girls-from-sotik/",
+    "href": "/escorts-in-sotik",
     "name": "Sotik"
   },
   {
-    "href": "/south-b-escorts-and-call-girls-from-south-b/",
+    "href": "/escorts-in-south-b",
     "name": "South B"
   },
   {
-    "href": "/south-c-escorts-and-call-girls-from-south-c/",
+    "href": "/escorts-in-south-c",
     "name": "South C"
   },
   {
-    "href": "/suneka-escorts-and-call-girls-from-suneka/",
+    "href": "/escorts-in-suneka",
     "name": "Suneka"
   },
   {
-    "href": "/suswa-escorts-and-call-girls-from-suswa/",
+    "href": "/escorts-in-suswa",
     "name": "Suswa"
   },
   {
-    "href": "/tambach-escorts-and-call-girls-from-tambach/",
+    "href": "/escorts-in-tambach",
     "name": "Tambach"
   },
   {
-    "href": "/taveta-escorts-and-call-girls-from-taveta/",
+    "href": "/escorts-in-taveta",
     "name": "Taveta"
   },
   {
-    "href": "/thika-escorts-and-call-girls-from-thika/",
+    "href": "/escorts-in-thika",
     "name": "Thika"
   },
   {
-    "href": "/thika-road-escorts-and-call-girls-from-thika-road/",
+    "href": "/escorts-in-thika-road",
     "name": "Thika Road"
   },
   {
-    "href": "/timau-escorts-and-call-girls-from-timau/",
+    "href": "/escorts-in-timau",
     "name": "Timau"
   },
   {
-    "href": "/turbo-escorts-and-call-girls-from-turbo/",
+    "href": "/escorts-in-turbo",
     "name": "Turbo"
   },
   {
-    "href": "/ugunja-escorts-and-call-girls-from-ugunja/",
+    "href": "/escorts-in-ugunja",
     "name": "Ugunja"
   },
   {
-    "href": "/ukunda-escorts-and-call-girls-from-ukunda/",
+    "href": "/escorts-in-ukunda",
     "name": "Ukunda"
   },
   {
-    "href": "/umoja-escorts-and-call-girls-from-umoja/",
+    "href": "/escorts-in-umoja",
     "name": "Umoja"
   },
   {
-    "href": "/upper-hill-escorts-and-call-girls-from-upper-hill/",
+    "href": "/escorts-in-upper-hill",
     "name": "Upper Hill"
   },
   {
-    "href": "/voi-escorts-and-call-girls-from-voi/",
+    "href": "/escorts-in-voi",
     "name": "Voi"
   },
   {
-    "href": "/wajir-town-escorts-and-call-girls-from-wajir-town/",
+    "href": "/escorts-in-wajir-town",
     "name": "Wajir Town"
   },
   {
-    "href": "/wamba-escorts-and-call-girls-from-wamba/",
+    "href": "/escorts-in-wamba",
     "name": "Wamba"
   },
   {
-    "href": "/wanguru-escorts-and-call-girls-from-wanguru/",
+    "href": "/escorts-in-wanguru",
     "name": "Wanguru"
   },
   {
-    "href": "/watamu-escorts-and-call-girls-from-watamu/",
+    "href": "/escorts-in-watamu",
     "name": "Watamu"
   },
   {
-    "href": "/webuye-escorts-and-call-girls-from-webuye/",
+    "href": "/escorts-in-webuye",
     "name": "Webuye"
   },
   {
-    "href": "/westlands-escorts-and-call-girls-from-westlands/",
+    "href": "/escorts-in-westlands",
     "name": "Westlands"
   },
   {
-    "href": "/witu-escorts-and-call-girls-from-witu/",
+    "href": "/escorts-in-witu",
     "name": "Witu"
   },
   {
-    "href": "/wote-escorts-and-call-girls-from-wote/",
+    "href": "/escorts-in-wote",
     "name": "Wote"
   },
   {
-    "href": "/wundanyi-escorts-and-call-girls-from-wundanyi/",
+    "href": "/escorts-in-wundanyi",
     "name": "Wundanyi"
   },
   {
-    "href": "/yala-escorts-and-call-girls-from-yala/",
+    "href": "/escorts-in-yala",
     "name": "Yala"
   },
   {
-    "href": "/baba-dogo-escorts-and-call-girls-from-baba-dogo/",
+    "href": "/escorts-in-baba-dogo",
     "name": "Baba Dogo"
   }
 ];
