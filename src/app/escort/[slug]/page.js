@@ -17,8 +17,8 @@ export default function ProfileDetail({params}) {
   const days=Array.isArray(p.availableDays)?p.availableDays:[];
   const reviews=Array.isArray(p.reviews)?p.reviews:[];
   const agency=agencies.find(item=>item.id===p.agencyId);
-  const phone=String(p.phone||"").replace(/[^+\\d]/g,"");
-  const whatsapp=phone.replace(/\\D/g,"");
+  const phone=String(p.phone||"").replace(/[^+\d]/g,"");
+  const whatsapp=phone.replace(/\D/g,"");
 
   return <main className="detail-shell eros-detail">
     <div className="detail-breadcrumb"><Link href="/">Directory</Link><span>/</span><span>{p.county}</span><span>/</span><span>{p.name}</span></div>
