@@ -14,7 +14,7 @@ function matchesCategory(profile,category){
   if(category==="all")return true;
   if(category==="girls")return value==="women"||value==="girls"||value==="female";
   if(category==="trans")return value.includes("trans");
-  if(category==="gay")return value==="gay"||value==="gay men"||value==="men";
+  if(category==="gay")return value==="gay"||value==="gay men";
   return true;
 }
 export default function ProfileGrid({profiles}){
