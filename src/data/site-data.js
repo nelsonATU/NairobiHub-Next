@@ -1060,7 +1060,7 @@ export const profiles = [
     "highlights": ["Independent", "Photo gallery"],
     "phone": "",
     "height": "",
-    "gender": "Female"
+    "gender": "Female",
     "services": ["Dinner date","Social companionship","Travel companion","Event companion","Massage"],
     "availableDays": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
     "workingHours": "10:00 AM – 10:00 PM"
@@ -1080,7 +1080,7 @@ export const profiles = [
     "highlights": ["Available", "Profile details"],
     "phone": "",
     "height": "",
-    "gender": ""
+    "gender": "",
     "services": ["Social companionship","Dinner date","Event companion","Travel companion"],
     "availableDays": ["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
     "workingHours": "12:00 PM – 11:00 PM"
@@ -1100,7 +1100,7 @@ export const profiles = [
     "highlights": ["Independent", "Profile details"],
     "phone": "",
     "height": "",
-    "gender": "Male"
+    "gender": "Male",
     "services": ["Event companion","Dinner date","City tours","Social companionship"],
     "availableDays": ["Monday","Wednesday","Friday","Saturday","Sunday"],
     "workingHours": "2:00 PM – 11:00 PM"
@@ -1120,7 +1120,7 @@ export const profiles = [
     "highlights": ["Available", "Photo gallery"],
     "phone": "",
     "height": "",
-    "gender": "Female"
+    "gender": "Female",
     "services": ["Dinner date","Travel companion","Event companion","Social companionship","Massage"],
     "availableDays": ["Monday","Tuesday","Thursday","Friday","Saturday"],
     "workingHours": "11:00 AM – 10:00 PM"
@@ -1140,7 +1140,7 @@ export const profiles = [
     "highlights": ["Independent", "Profile details"],
     "phone": "",
     "height": "",
-    "gender": "Female"
+    "gender": "Female",
     "services": ["Social companionship","Dinner date","Event companion"],
     "availableDays": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
     "workingHours": "9:00 AM – 8:00 PM"
@@ -1160,7 +1160,7 @@ export const profiles = [
     "highlights": ["Available", "Profile details"],
     "phone": "",
     "height": "",
-    "gender": "Female"
+    "gender": "Female",
     "services": ["Dinner date","Travel companion","City tours","Event companion"],
     "availableDays": ["Wednesday","Thursday","Friday","Saturday","Sunday"],
     "workingHours": "12:00 PM – 10:00 PM"
@@ -1180,7 +1180,7 @@ export const profiles = [
     "highlights": ["Independent", "Photo gallery"],
     "phone": "",
     "height": "",
-    "gender": "Male"
+    "gender": "Male",
     "services": ["Social companionship","Event companion","Dinner date","City tours"],
     "availableDays": ["Monday","Tuesday","Wednesday","Friday","Saturday"],
     "workingHours": "1:00 PM – 10:00 PM"
