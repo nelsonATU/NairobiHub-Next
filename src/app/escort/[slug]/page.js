@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import {profiles, agencies} from "../../../data/site-data";
+import {profiles, agencies, counties} from "../../../data/site-data";
 
 export function generateStaticParams(){return profiles.map(profile=>({slug:profile.id}));}
 
@@ -18,6 +18,7 @@ export default async function ProfileDetail({params}) {
   const days=Array.isArray(p.availableDays)?p.availableDays:[];
   const reviews=Array.isArray(p.reviews)?p.reviews:[];
   const agency=agencies.find(item=>item.id===p.agencyId);
+  const countyLink=counties.find(item=>item.name.toLowerCase()===String(p.county||"").toLowerCase());
   const phone=String(p.phone||"").replace(/[^+\d]/g,"");
   const whatsapp=phone.replace(/\D/g,"");
 
@@ -55,12 +56,13 @@ export default async function ProfileDetail({params}) {
           <DetailValue label="Age" value={p.age?String(p.age):""}/><DetailValue label="Gender" value={p.gender}/><DetailValue label="Height" value={p.height}/><DetailValue label="Category" value={p.category}/><DetailValue label="Location" value={p.area+", "+p.county}/><DetailValue label="Profile type" value={p.agencyName||(agency?agency.name:"Independent")}/>
         </div></section>
         <section className="detail-section eros-detail-section"><div className="detail-section-heading"><div><span className="eyebrow">LISTED SERVICES</span><h2>Services and details</h2></div></div>{services.length?<div className="detail-service-list">{services.map((service,index)=><span key={index}>{service}</span>)}</div>:<p>Service information has not been provided.</p>}</section>
+        <section className="detail-section eros-detail-section"><div className="detail-section-heading"><div><span className="eyebrow">EXPLORE THE AREA</span><h2>Nearby areas</h2></div></div><p>Browse other listings and locations in {p.county}.</p>{countyLink&&<Link className="text-link" href={countyLink.href}>Explore {p.county} profiles →</Link>}</section>
         <section className="detail-section eros-detail-section"><div className="detail-section-heading"><div><span className="eyebrow">SCHEDULE</span><h2>Availability</h2></div></div>{days.length?<div className="detail-service-list">{days.map((day,index)=><span key={index}>{day}</span>)}</div>:<p>Availability details have not been provided.</p>}</section>
         <section className="detail-section eros-detail-section"><div className="detail-section-heading"><div><span className="eyebrow">COMMUNITY FEEDBACK</span><h2>Reviews</h2></div></div>{reviews.length?<div className="detail-reviews">{reviews.map((review,index)=><article className="detail-review" key={index}><strong>{review.author||"Visitor"}</strong><p>{review.comment||review.text}</p>{review.date&&<small>{review.date}</small>}</article>)}</div>:<p>No reviews have been published for this profile yet.</p>}</section>
       </div>
       <aside className="detail-sidebar">
         <section className="detail-contact-card"><span className="eyebrow">CONTACT</span><h2>Contact {p.name}</h2><p>Use the available contact options to reach this profile directly.</p>{phone?<><a className="button primary full-button" href={"tel:"+phone}>Call profile</a><a className="button whatsapp-button full-button" href={"https://wa.me/"+whatsapp} target="_blank" rel="noreferrer">Message on WhatsApp</a></>:<div className="contact-unavailable">No public phone number is listed.</div>}</section>
-        <section className="detail-safety-card"><h3>Stay safe</h3><p>Verify profile details independently, protect personal information, and report suspicious or misleading listings.</p><a href="mailto:support@nairobihub.vercel.app?subject=Profile%20report">Report this profile</a></section>
+        <section className="detail-safety-card"><h3>Stay safe</h3><p>Verify profile details independently, protect personal information, and report suspicious or misleading listings.</p><span className="report-note">Report this profile if its information appears misleading or unsafe.</span></section>
         {agency&&<section className="detail-agency-card"><span className="eyebrow">AGENCY PROFILE</span><h3>{agency.name}</h3><p>{agency.area}, {agency.county}</p><Link href={agency.href}>View agency profiles →</Link></section>}
       </aside>
     </div>
