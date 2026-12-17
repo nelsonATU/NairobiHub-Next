@@ -4,8 +4,16 @@ import {profiles} from "../../../data/site-data";
 
 export function generateStaticParams(){return profiles.map(profile=>({slug:profile.id}));}
 
-function InfoItem({label,value}) {
-  return <div className="nh-info-item"><span>{label}</span><strong>{value || "Not provided"}</strong></div>;
+function DetailRow({label,value}) {
+  return <div className="nh-detail-row"><strong>{label}</strong><span>{value || "Not provided"}</span></div>;
+}
+
+function TagSection({title,items,emptyText}) {
+  const values=Array.isArray(items)?items.filter(Boolean):[];
+  return <div className="nh-detail-tag-section">
+    <h3>{title}</h3>
+    {values.length ? <div className="nh-detail-tags">{values.map((item,index)=><span key={index}>{item}</span>)}</div> : <p className="nh-detail-empty">{emptyText || "Not provided"}</p>}
+  </div>;
 }
 
 export default async function ProfileDetail({params}) {
@@ -13,70 +21,50 @@ export default async function ProfileDetail({params}) {
   const p=profiles.find(item=>item.id===slug);
   if(!p)notFound();
 
-  const images=Array.isArray(p.gallery)&&p.gallery.length ? p.gallery : [p.image].filter(Boolean);
+  const photos=Array.isArray(p.gallery)&&p.gallery.length?[...p.gallery]:[p.image].filter(Boolean);
   const videos=Array.isArray(p.videos)?p.videos:[];
-  const phone=String(p.phone||"").replace(/[^+\d]/g,"");
-  const nearby=Array.isArray(p.nearbyAreas)?p.nearbyAreas:[];
-  const services=Array.isArray(p.services)?p.services:[];
-  const days=Array.isArray(p.availableDays)?p.availableDays:[];
+  const phone=String(p.phone||"").replace(/[^+\\d]/g,"");
+  const whatsapp=phone?phone.replace(/^0/,"254").replace(/^\\+/,""):"";
+  const location=[p.area,p.county].filter(Boolean).join(", ");
 
-  return <main className="detail-shell nh-profile-page">
+  return <main className="detail-shell nh-reference-profile">
     <Link className="back" href="/">← Back to directory</Link>
 
-    <section className="nh-profile-intro">
-      <div className="nh-profile-photo">
-        {p.image ? <img src={p.image} alt={p.name + " profile"}/> : <div className="nh-no-profile-photo">Profile image not available</div>}
+    <section className="nh-reference-media" aria-label="Profile photos and videos">
+      <div className="nh-reference-photo-grid">
+        {photos.length?photos.map((src,index)=><figure key={"photo-"+index}><img src={src} alt={p.name+" profile photo "+(index+1)} loading={index?"lazy":"eager"}/></figure>):<p>No photos uploaded yet.</p>}
       </div>
-      <div className="nh-profile-intro-copy">
-        <span className="eyebrow">ESCORT PROFILE</span>
-        <h1>{p.name}{p.age ? ", "+p.age : ""}</h1>
-        {phone ? <a className="nh-profile-phone" href={"tel:"+phone}>{p.phone}</a> : <span className="nh-profile-phone nh-no-phone">Phone number not provided</span>}
-        <p>{p.description || "No short description has been provided for this profile."}</p>
-        <div className="nh-profile-location">{[p.area,p.county].filter(Boolean).join(", ")}</div>
-      </div>
-    </section>
-
-    <section className="nh-profile-section nh-media-section">
-      <div className="nh-section-title"><span className="eyebrow">PHOTOS & VIDEOS</span><h2>Media</h2></div>
-      {images.length || videos.length ? <div className="nh-media-grid">
-        {images.map((src,index)=><figure className="nh-media-item nh-photo-item" key={"photo-"+index}>
-          <img src={src} alt={p.name+" photo "+(index+1)} loading={index>0?"lazy":"eager"}/>
-        </figure>)}
-        {videos.map((video,index)=>{
+      <div className="nh-reference-video-box">
+        {videos.length?videos.map((video,index)=>{
           const src=typeof video==="string"?video:video.url;
-          const poster=typeof video==="string"?"":video.thumbnail;
-          return src ? <figure className="nh-media-item nh-video-item" key={"video-"+index}>
-            <video controls playsInline preload="metadata" poster={poster||undefined}><source src={src}/></video>
-            <figcaption>{(typeof video==="object"&&video.title)||"Video "+(index+1)}</figcaption>
-          </figure> : null;
-        })}
-      </div> : <p className="nh-empty-media">No photos or videos have been added to this profile yet.</p>}
+          return src?<video key={"video-"+index} controls playsInline preload="metadata" poster={typeof video==="object"?video.thumbnail:undefined}><source src={src}/></video>:null;
+        }):<p>No videos uploaded yet.</p>}
+      </div>
     </section>
 
-    <section className="nh-profile-section nh-information-section">
-      <div className="nh-section-title"><span className="eyebrow">PROFILE INFORMATION</span><h2>Information</h2></div>
-      <div className="nh-information-grid">
-        <InfoItem label="Gender" value={p.gender}/>
-        <InfoItem label="Age" value={p.age ? String(p.age) : ""}/>
-        <InfoItem label="Height" value={p.height}/>
-        <InfoItem label="Weight" value={p.weight}/>
-        <InfoItem label="Nationality" value={p.nationality}/>
-      </div>
+    <section className="nh-reference-contact">
+      <h1>Name: <span>{p.name}</span></h1>
+      <p className="nh-reference-phone">Phone: {p.phone?<a href={"tel:"+phone}>{p.phone}</a>:"Not provided"}</p>
+      {p.description&&<p className="nh-reference-description">{p.description}</p>}
+      {location&&<p className="nh-reference-location">{location}</p>}
+      {phone&&<div className="nh-reference-actions">
+        <a className="nh-call-button" href={"tel:"+phone}>CALL {p.name.toUpperCase()}</a>
+        <a className="nh-chat-button" href={"https://wa.me/"+whatsapp} target="_blank" rel="noreferrer">▣　Chat with {p.name}</a>
+      </div>}
+    </section>
 
-      <div className="nh-information-block">
-        <h3>Services</h3>
-        {services.length ? <div className="nh-tag-list">{services.map((item,index)=><span key={index}>{item}</span>)}</div> : <p>Service information has not been provided.</p>}
-      </div>
-
-      <div className="nh-information-block">
-        <h3>Nearby areas</h3>
-        {nearby.length ? <div className="nh-tag-list">{nearby.map((item,index)=><span key={index}>{item}</span>)}</div> : <p>Nearby areas have not been provided.</p>}
-      </div>
-
-      <div className="nh-information-block">
-        <h3>Working days</h3>
-        {days.length ? <div className="nh-tag-list">{days.map((item,index)=><span key={index}>{item}</span>)}</div> : <p>Working days have not been provided.</p>}
-      </div>
+    <section className="nh-reference-information" aria-label="Profile information">
+      <DetailRow label="Gender" value={p.gender}/>
+      <DetailRow label="Sexual Orientation" value={p.sexualOrientation}/>
+      <DetailRow label="Age" value={p.age}/>
+      <DetailRow label="Height" value={p.height}/>
+      <DetailRow label="Weight" value={p.weight}/>
+      <DetailRow label="Nationality" value={p.nationality}/>
+      <DetailRow label="County" value={p.county}/>
+      <DetailRow label="City / Town" value={p.area}/>
+      <TagSection title="Services" items={p.services} emptyText="Service details have not been provided."/>
+      <TagSection title="Nearby areas" items={p.nearbyAreas} emptyText="Nearby areas have not been provided."/>
+      <TagSection title="Working days" items={p.availableDays} emptyText="Working days have not been provided."/>
     </section>
 
     <section className="nh-site-disclaimer">
