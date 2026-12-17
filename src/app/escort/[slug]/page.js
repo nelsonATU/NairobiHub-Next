@@ -54,6 +54,7 @@ export default async function ProfileDetail({params}) {
     </section>
 
     <section className="nh-reference-information" aria-label="Profile information">
+      <div className="nh-information-card-heading"><span>PROFILE DETAILS</span><h2>Information</h2></div>
       <DetailRow label="Gender" value={p.gender}/>
       <DetailRow label="Sexual Orientation" value={p.sexualOrientation}/>
       <DetailRow label="Age" value={p.age}/>
