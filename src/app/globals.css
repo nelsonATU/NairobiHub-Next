@@ -182,3 +182,55 @@
  .nh-detail-tag-section{padding:19px 4px 22px}
  .nh-detail-tags span{font-size:12px;padding:8px 10px}
 }
+
+
+/* Eros-inspired grouped profile information panel */
+.nh-reference-information{
+  max-width:760px;
+  margin:22px auto 0;
+  padding:0 22px 8px;
+  background:#111;
+  border:1px solid #51451f;
+  border-top:3px solid #f4d21f;
+  box-shadow:0 8px 24px #0005;
+}
+.nh-information-card-heading{
+  padding:20px 4px 15px;
+  border-bottom:1px solid #51451f;
+}
+.nh-information-card-heading>span{
+  color:#f4d21f;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.8px;
+}
+.nh-information-card-heading h2{
+  color:#f6f3eb;
+  font-size:22px;
+  margin:7px 0 0;
+}
+.nh-reference-information .nh-detail-row{
+  border-bottom:1px solid #34302a;
+  padding:16px 4px;
+}
+.nh-reference-information .nh-detail-row strong{color:#e8d58a}
+.nh-reference-information .nh-detail-row span{color:#f1eee5}
+.nh-reference-information .nh-detail-tag-section{
+  border-bottom:1px solid #34302a;
+  padding:21px 4px 23px;
+}
+.nh-reference-information .nh-detail-tag-section h3{color:#f4d21f}
+.nh-reference-information .nh-detail-tags span{
+  background:#211c0d;
+  border:1px solid #66531a;
+  border-radius:3px;
+  color:#f4d21f;
+  text-transform:none;
+  padding:8px 12px;
+}
+.nh-reference-information .nh-detail-empty{color:#aaa}
+@media(max-width:620px){
+  .nh-reference-information{padding:0 14px 6px;margin-top:18px}
+  .nh-information-card-heading{padding:17px 4px 13px}
+  .nh-reference-information .nh-detail-row{padding:15px 4px}
+}
