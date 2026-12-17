@@ -266,3 +266,7 @@
 .eros-filter-empty{padding:28px 16px;border:1px solid #503020;background:#100b09;color:#bca99e;font-size:13px}
 .eros-minimal-card .profile-art img{transform:none}
 @media(max-width:600px){.eros-category-filter button{padding:9px 14px}.eros-card-caption{padding:18px 8px 9px}.eros-card-caption strong{font-size:13px}.eros-card-caption span{font-size:10px}}
+
+
+/* Taller portrait images for the compact escort cards. */
+.eros-minimal-card-art{aspect-ratio:3/4}
