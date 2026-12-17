@@ -1,1 +1,4 @@
-export default function Trending(){return <div className="page-wrap"><section className="page-heading"><span className="eyebrow">WHAT'S POPULAR</span><h1>Trending in Kenya</h1><p>Discover currently popular profiles and videos.</p></section><div className="empty-state"><h2>Trending content</h2><p>Connect the content service to display live trending items.</p></div></div>}
+import {profiles} from "../../../data/site-data";
+import ProfileGrid from "../../../components/ProfileGrid";
+export const metadata={title:"Trending short videos in Kenya | NairobiHub"};
+export default function Trending(){return <main className="page-content"><div className="eyebrow">TRENDING DIRECTORY</div><h1>Trending in Kenya</h1><p className="lead">Discover popular profiles and recent posts from across Kenya.</p><ProfileGrid profiles={profiles.slice(0,6)}/></main>}
