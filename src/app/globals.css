@@ -98,3 +98,5 @@
 .detail-safety-card a,.detail-agency-card a{color:#f4d21f;font-size:12px;font-weight:700}
 @media(max-width:850px){.detail-hero{grid-template-columns:1fr 1fr}.detail-main-photo{height:370px}.detail-columns{grid-template-columns:minmax(0,1fr) 260px}.detail-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.detail-shell{padding:20px 12px 110px}.detail-hero{grid-template-columns:1fr;padding:10px;gap:6px}.detail-main-photo{height:390px}.detail-summary-panel{padding:18px 8px}.detail-summary-panel h1{font-size:30px}.detail-columns{grid-template-columns:1fr;gap:8px}.detail-sidebar{grid-row:1}.detail-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-thumbnails{grid-template-columns:repeat(4,minmax(0,1fr))}.detail-thumb{height:70px}}
+
+.report-note{display:block;color:#aaa;font-size:11px;line-height:1.6}
