@@ -1,6 +1,43 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import {counties,areas,profiles} from "../../data/site-data";
+import {counties,areas,profiles,agencies} from "../../data/site-data";
 import ProfileGrid from "../../components/ProfileGrid";
+
+const slugify=(value="")=>value.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const nairobiAreas=["CBD","Westlands","Parklands","Kilimani","Kileleshwa","Lavington","Karen","Lang'ata","Hurlingham","Eastleigh","South B","South C","Kasarani","Roysambu","Runda","Gigiri","Muthaiga","Spring Valley","Loresho","Ridgeways","Garden Estate","Embakasi","Donholm","Buruburu","Umoja","Kangemi","Dagoretti","Ngara","Pangani","Upper Hill"];
+
 export function generateStaticParams(){return [...counties,...areas].map(x=>({slug:x.href.split("/").filter(Boolean)[0]}))}
-export default function LocationPage({params}){const slug=params.slug;const loc=[...counties,...areas].find(x=>x.href.split("/").filter(Boolean)[0]===slug);if(!loc)notFound();const county=counties.some(x=>x.href===loc.href);const matches=profiles.filter(p=>p.area.toLowerCase()===loc.name.toLowerCase()||p.county.toLowerCase()===loc.name.toLowerCase());return <main className="page-content location-page"><div className="breadcrumbs"><Link href="/">Home</Link> / {loc.name}</div><div className="eyebrow">{county?"COUNTY DIRECTORY":"AREA DIRECTORY"}</div><h1>{loc.name}</h1><p className="lead">Explore adult profile listings in {loc.name}, Kenya. Listings are demonstration data until connected to the NairobiHub backend.</p><h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:<div className="empty-state"><h2>No listings available</h2><p>There are currently no demonstration profiles for this location.</p></div>}<section className="location-content"><h2>Explore more locations</h2><div className="area-grid">{(county?areas:counties).slice(0,80).map(a=><Link className="area-chip" href={a.href} key={a.href}>{a.name}</Link>)}</div></section></main>}
+
+export default function LocationPage({params}){
+  const slug=params.slug;
+  const loc=[...counties,...areas].find(x=>x.href.split("/").filter(Boolean)[0]===slug);
+  if(!loc)notFound();
+
+  const county=counties.find(x=>x.href===loc.href);
+  if(county){
+    const countySlug=slugify(county.name);
+    const countyProfiles=profiles.filter(p=>slugify(p.county||"")===countySlug);
+    const countyAgencies=agencies.filter(a=>slugify(a.county||"")===countySlug);
+    const profileAreas=[...new Set(countyProfiles.map(p=>p.area).filter(Boolean))];
+    const areaNames=county.name==="Nairobi"?nairobiAreas:(profileAreas.length?profileAreas:[county.name+" Town"]);
+    const countyAreaLinks=areaNames.map(name=>({name,match:areas.find(a=>a.name.toLowerCase()===name.toLowerCase())}));
+
+    return <main className="directory-wrap county-directory-page">
+      <section className="directory-section county-area-section">
+        <div className="section-heading"><div><div className="eyebrow">EXPLORE LOCATIONS</div><h1>Areas in {county.name}</h1></div></div>
+        <div className="area-grid">{countyAreaLinks.map(area=>area.match?<Link className="area-chip" href={area.match.href} key={area.name}>{area.name}</Link>:<span className="area-chip" key={area.name}>{area.name}</span>)}</div>
+      </section>
+      <section className="directory-section agency-section">
+        <div className="section-heading"><div><div className="eyebrow">LOCAL AGENCIES</div><h2>Agencies in {county.name}</h2></div></div>
+        {countyAgencies.length?<div className="agency-grid">{countyAgencies.map(agency=><Link className="agency-card" href={agency.href} key={agency.id}><div className="agency-mark">NH</div><div><h3>{agency.name}</h3><p>{agency.area}, {agency.county}</p><small>View agency profiles →</small></div></Link>)}</div>:<p className="county-empty-state">There are currently no agencies listed in {county.name}.</p>}
+      </section>
+      <section className="directory-section county-escorts-section">
+        <div className="section-heading"><div><div className="eyebrow">INDEPENDENT LISTINGS</div><h2>Escorts in {county.name}</h2></div></div>
+        {countyProfiles.length?<ProfileGrid profiles={countyProfiles}/>:<p className="county-empty-state">There are currently no independent profiles listed in {county.name}.</p>}
+      </section>
+    </main>;
+  }
+
+  const matches=profiles.filter(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase()||(p.county||"").toLowerCase()===loc.name.toLowerCase());
+  return <main className="page-content location-page"><div className="breadcrumbs"><Link href="/">Home</Link> / {loc.name}</div><div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p><h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:<div className="empty-state"><h2>No listings available</h2><p>There are currently no demonstration profiles for this location.</p></div>}<section className="location-content"><h2>Explore more locations</h2><div className="area-grid">{counties.slice(0,80).map(a=><Link className="area-chip" href={a.href} key={a.href}>{a.name}</Link>)}</div></section></main>;
+}
