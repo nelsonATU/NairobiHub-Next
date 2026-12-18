@@ -270,3 +270,9 @@
 
 /* Taller portrait images for the compact escort cards. */
 .eros-minimal-card-art{aspect-ratio:3/4}
+
+
+/* Borderless authentication forms */
+.auth-card{border:0!important;box-shadow:none}
+.auth-card input,.auth-card textarea{border:0!important;box-shadow:none;outline:none}
+.auth-card input:focus,.auth-card textarea:focus{border:0!important;box-shadow:none;outline:none}
