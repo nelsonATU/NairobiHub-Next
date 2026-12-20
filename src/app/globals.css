@@ -368,3 +368,25 @@
 .model-plan-card .model-plan-select{grid-row:3}
 .model-plan-description{min-height:48px;color:#aaa;font-size:12px;line-height:1.5}
 .model-plan-select{margin-top:auto;color:#d0a080;font-size:11px;font-weight:800}
+
+
+/* Shared Zod-validated model and agency forms */
+.nh-shared-form{gap:17px}
+.nh-shared-field{display:grid;gap:8px;align-content:start;color:#d0c5bc;font-size:12px}
+.nh-shared-field input,.nh-shared-field textarea,.nh-shared-field select{display:block;width:100%;margin-top:0;padding:12px 13px;background:#100e0c;color:#f6f3eb;border:1px solid #49372c!important;border-radius:3px;font:inherit;font-size:13px}
+.nh-shared-field select{min-height:43px}
+.nh-shared-field input:focus,.nh-shared-field textarea:focus,.nh-shared-field select:focus{border-color:#b07050!important;outline:1px solid #b07050!important}
+.nh-form-field-error{display:block;color:#e5a092;font-size:11px;line-height:1.5;margin-top:2px}
+.nh-image-picker{display:grid;gap:10px}
+.nh-image-picker-label{display:block;color:#d0c5bc;font-size:12px}
+.nh-image-picker-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}
+.nh-image-picker-row{display:flex;align-items:center;gap:15px;padding:13px;border:1px dashed #614633;background:#100e0c}
+.nh-image-picker-preview{width:112px;height:112px;flex:0 0 112px;padding:0;display:grid;place-items:center;overflow:hidden;border:1px solid #49372c;background:#19120e;color:#d0a080;cursor:pointer}
+.nh-image-picker-preview img{width:100%;height:100%;object-fit:cover}
+.nh-image-picker-preview>span{display:grid;justify-items:center;gap:7px}
+.nh-image-picker-preview small,.nh-image-picker-copy small{font-size:10px;color:#9f958c}
+.nh-image-picker-copy{display:grid;justify-items:start;gap:7px;min-width:0}
+.nh-image-picker-copy strong{max-width:100%;overflow-wrap:anywhere;color:#eee;font-size:12px}
+.nh-image-picker-browse,.nh-image-picker-remove{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:#d0a080;font-size:11px;font-weight:700;cursor:pointer}
+.nh-image-picker-remove{color:#c98d80}
+@media(max-width:620px){.nh-image-picker-row{align-items:flex-start;padding:10px;gap:11px}.nh-image-picker-preview{width:88px;height:88px;flex-basis:88px}.nh-shared-field{min-width:0}}
