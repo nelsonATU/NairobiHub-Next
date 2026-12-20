@@ -276,3 +276,26 @@
 .auth-card{border:0!important;box-shadow:none}
 .auth-card input,.auth-card textarea{border:0!important;box-shadow:none;outline:none}
 .auth-card input:focus,.auth-card textarea:focus{border:0!important;box-shadow:none;outline:none}
+
+
+/* Horizontal navigation for escort profile content tabs */
+.nh-detail-tabs{max-width:760px;margin:24px auto 0;display:flex;align-items:stretch;gap:0;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #38302a;scrollbar-width:none}
+.nh-detail-tabs::-webkit-scrollbar{display:none}
+.nh-detail-tabs button{flex:1 0 auto;min-width:0;padding:15px 18px;background:transparent;border:0;border-bottom:3px solid transparent;color:#aaa;font-size:13px;font-weight:750;cursor:pointer}
+.nh-detail-tabs button:hover{color:#d0a080}
+.nh-detail-tabs button.active{color:#d0a080;border-bottom-color:#b07050}
+.nh-detail-tab-content{max-width:760px;margin:0 auto}
+.nh-detail-tab-content>.nh-reference-information{max-width:none;margin:0;padding-top:0;border-top:0}
+.nh-detail-tab-content .nh-reference-information>.nh-information-card-heading{padding-top:20px}
+.nh-tab-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:20px 0}
+.nh-tab-image,.nh-tab-video{margin:0;min-width:0;overflow:hidden;background:#141414;border:1px solid #303030}
+.nh-tab-image{aspect-ratio:4/5}
+.nh-tab-image img{display:block;width:100%;height:100%;object-fit:cover}
+.nh-tab-video video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#050505}
+.nh-tab-empty{grid-column:1/-1;padding:26px 18px;background:#111;border:1px solid #303030;color:#aaa;font-size:13px;text-align:center}
+.nh-fun-club{margin-top:18px;padding:24px;background:#111;border:1px solid #38302a}
+.nh-fun-club-label{color:#b07050;font-size:10px;font-weight:800;letter-spacing:1.8px}
+.nh-fun-club h2{margin:10px 0;color:#f6f3eb;font-size:22px}
+.nh-fun-club>p{color:#aaa;font-size:13px;line-height:1.7}
+.nh-fun-club .nh-tab-empty{margin-top:18px}
+@media(max-width:620px){.nh-detail-tabs{margin-top:18px}.nh-detail-tabs button{padding:14px 13px;font-size:12px}.nh-tab-media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 0}}
