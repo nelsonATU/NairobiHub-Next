@@ -2,7 +2,7 @@
 
 import {useState} from "react";
 
-const tabs = ["Profile", "Videos", "Images", "Fun Club"];
+const tabs = ["Profile", "Videos", "Images", "Fun Club", "Disclaimer"];
 
 function DetailRow({label, value}) {
   return <div className="nh-detail-row"><strong>{label}</strong><span>{value || "Not provided"}</span></div>;
@@ -34,11 +34,11 @@ export default function ProfileDetailTabs({profile, photos, videos}) {
         <TagSection title="Services" items={profile.services} emptyText="Service details have not been provided."/>
         <TagSection title="Nearby areas" items={profile.nearbyAreas} emptyText="Nearby areas have not been provided."/>
         <TagSection title="Working days" items={profile.availableDays} emptyText="Working days have not been provided."/>
-        <section className="nh-site-disclaimer"><h2>Site disclaimer</h2><p>NairobiHub is an adults-only directory. Profile details, contact information and media are supplied by profile owners or advertisers and are not independently guaranteed by NairobiHub. Verify information before relying on it, respect consent and privacy, and comply with applicable laws. Do not send money or share sensitive personal information with unverified contacts. Report content that appears false, non-consensual or otherwise inappropriate.</p></section>
       </section>}
       {active === "Videos" && <section className="nh-tab-media-grid" aria-label="Videos">{videos.length ? videos.map((video, index) => { const src = typeof video === "string" ? video : video.url; return src ? <figure className="nh-tab-video" key={index}><video controls playsInline preload="metadata" poster={typeof video === "object" ? video.thumbnail : undefined}><source src={src}/></video></figure> : null; }) : <p className="nh-tab-empty">No videos uploaded yet.</p>}</section>}
       {active === "Images" && <section className="nh-tab-media-grid" aria-label="Images">{photos.length ? photos.map((src, index) => <figure className="nh-tab-image" key={index}><img src={src} alt={profile.name + " photo " + (index + 1)} loading="lazy"/></figure>) : <p className="nh-tab-empty">No images uploaded yet.</p>}</section>}
       {active === "Fun Club" && <section className="nh-fun-club"><span className="nh-fun-club-label">FUN CLUB</span><h2>Connect with {profile.name}</h2><p>Exclusive updates and new content from this profile will appear here when available.</p><p className="nh-tab-empty">No Fun Club posts yet.</p></section>}
+      {active === "Disclaimer" && <section className="nh-site-disclaimer" aria-label="Site disclaimer"><h2>Site disclaimer</h2><p>NairobiHub is an adults-only directory. Profile details, contact information and media are supplied by profile owners or advertisers and are not independently guaranteed by NairobiHub. Verify information before relying on it, respect consent and privacy, and comply with applicable laws. Do not send money or share sensitive personal information with unverified contacts. Report content that appears false, non-consensual or otherwise inappropriate.</p></section>}
     </div>
   </>;
 }
