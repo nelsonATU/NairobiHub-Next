@@ -159,7 +159,6 @@ export default function DirectoryEntityForm({ mode = "model" }) {
       <TextField label="Email address *" name="email" type="email" value={form.email} onChange={update} error={errors.email} placeholder="admin@example.com" />
       <CountyField value={form.county} onChange={update} error={errors.county} />
       <TextField label="Area / town *" name="area" value={form.area} onChange={update} error={errors.area} placeholder="Area or town" />
-        <label className="nh-shared-field">Body type *<select value={form.bodyType} onChange={(event) => update("bodyType", event.target.value)}><option value="">Select body type</option>{bodyTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select><FieldError>{errors.bodyType}</FieldError></label>
       <label className="nh-shared-field model-full-field">Agency description<textarea rows="4" value={form.description} onChange={(event) => update("description", event.target.value)} placeholder="A short description of your agency" /><FieldError>{errors.description}</FieldError></label>
       <div className="model-full-field"><ImagePicker label="Agency logo (optional)" value={form.logo} onChange={(file) => update("logo", file)} error={errors.logo} /></div>
     </div> : <>
@@ -170,6 +169,7 @@ export default function DirectoryEntityForm({ mode = "model" }) {
         <TextField label="Age *" name="age" type="number" min="18" value={form.age} onChange={update} error={errors.age} placeholder="18 or older" />
         <CountyField value={form.county} onChange={update} error={errors.county} />
         <TextField label="Area / town *" name="area" value={form.area} onChange={update} error={errors.area} placeholder="Area or town" />
+        <label className="nh-shared-field">Body type *<select value={form.bodyType} onChange={(event) => update("bodyType", event.target.value)}><option value="">Select body type</option>{bodyTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select><FieldError>{errors.bodyType}</FieldError></label>
         <label className="nh-shared-field">Gender *<select value={form.gender} onChange={(event) => update("gender", event.target.value)}><option value="">Select gender</option><option value="Female">Female</option><option value="Male">Male</option><option value="Trans">Trans</option></select><FieldError>{errors.gender}</FieldError></label>
         <label className="nh-shared-field model-full-field">Profile description<textarea rows="4" value={form.description} onChange={(event) => update("description", event.target.value)} placeholder="Write a short introduction for the profile" /><FieldError>{errors.description}</FieldError></label>
         <div className="model-full-field"><ImagePicker value={form.profileImage} onChange={(file) => update("profileImage", file)} required error={errors.profileImage} /></div>
