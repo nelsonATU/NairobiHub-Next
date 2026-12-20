@@ -11,10 +11,11 @@ export const escortProfileSchema = z.object({
   age: z.coerce.number().int().min(18, "You must be at least 18.").max(99),
   county: z.string().trim().min(2, "Enter a county."),
   area: z.string().trim().min(2, "Enter an area or town."),
+  bodyType: z.enum(["Skinny", "Medium build", "Athletic / muscular", "Curvy", "Big"], { required_error: "Select a body type." }),
   gender: z.string().trim().min(1, "Select a gender."),
   description: z.string().trim().max(600).optional().default(""),
   profileImage: imageFile,
-  interests: z.array(z.string()).min(1, "Choose at least one interest."),
+  interestedIn: z.array(z.enum(["Everyone", "Women", "Men", "Transgender"])).min(1, "Choose at least one option for who you are interested in."),
   services: z.array(z.string()).min(1, "Choose at least one service."),
   plan: z.enum(["basic", "featured", "premium"]),
   workingDays: z.array(z.string()).min(1, "Choose at least one working day."),
@@ -34,6 +35,6 @@ export const agencySchema = z.object({
 });
 
 export const escortStepFields = [
-  ["displayName", "phone", "age", "county", "area", "gender", "description", "profileImage", "adultConfirmed"],
-  ["interests"], ["services"], ["plan"], ["workingDays", "workingHours"],
+  ["displayName", "phone", "age", "county", "area", "gender", "bodyType", "description", "profileImage", "adultConfirmed"],
+  ["interestedIn"], ["services"], ["plan"], ["workingDays", "workingHours"],
 ];
