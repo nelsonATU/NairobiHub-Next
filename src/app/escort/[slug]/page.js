@@ -25,7 +25,7 @@ export default async function ProfileDetail({params}) {
       <div className="nh-profile-intro-copy">
         <h1>{p.name}</h1>
         {p.description&&<p className="nh-reference-description">{p.description}</p>}
-        <p className="nh-profile-favorites" aria-label={`${Number(p.favoritesCount ?? p.favouritesCount ?? p.favoriteCount ?? p.favouriteCount ?? 0)} people added this profile to favourites`}><span aria-hidden="true">♡</span> {Number(p.favoritesCount ?? p.favouritesCount ?? p.favoriteCount ?? p.favouriteCount ?? 0).toLocaleString()} people added to favourites</p>
+        <p className="nh-profile-favorites" aria-label={`${Number(p.favoritesCount ?? p.favouritesCount ?? p.favoriteCount ?? p.favouriteCount ?? 0).toLocaleString()} favourites`} title="Added to favourites"><span aria-hidden="true">♥</span><span>{Number(p.favoritesCount ?? p.favouritesCount ?? p.favoriteCount ?? p.favouriteCount ?? 0).toLocaleString()}</span></p>
         <p className="nh-reference-phone">{p.phone?<a href={"tel:"+phone}>{p.phone}</a>:"Phone not provided"}</p>
         {location&&<p className="nh-profile-location">⌖ {location}</p>}
         {phone&&<div className="nh-reference-actions">
