@@ -343,3 +343,28 @@
 .model-form-actions button:disabled{opacity:.35;cursor:not-allowed}
 .model-demo-note{text-align:center;margin:17px 0 0}
 @media(max-width:620px){.model-plan-grid{grid-template-columns:1fr}.model-plan-description{min-height:0}.model-choice-grid{gap:8px}.model-choice{padding:11px 9px;font-size:11px}.model-apply-card{padding:20px 15px}.model-form-actions .button{flex:1}}
+
+/* Accessible shadcn-style selection controls */
+.ui-checkbox{width:18px;height:18px;flex:0 0 18px;display:inline-grid;place-items:center;padding:0;border:1px solid #665044;border-radius:4px;background:#100e0c;color:#090706;cursor:pointer;transition:background .15s,border-color .15s}
+.ui-checkbox[data-state=checked]{background:#b07050;border-color:#b07050}
+.ui-checkbox:focus-visible,.ui-radio-item:focus-visible{outline:2px solid #d0a080;outline-offset:3px}
+.ui-checkbox-indicator{display:grid;place-items:center}
+.ui-checkbox-indicator svg{width:13px;height:13px;stroke-width:3}
+.ui-radio-group{min-width:0}
+.ui-radio-item{width:18px;height:18px;flex:0 0 18px;display:grid;place-items:center;padding:0;border:1px solid #665044;border-radius:50%;background:#100e0c;cursor:pointer}
+.ui-radio-item[data-state=checked]{border-color:#b07050}
+.ui-radio-indicator{width:9px;height:9px;border-radius:50%;background:#b07050}
+.model-choice{display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 14px;background:#12100e;border:1px solid #3b3029;border-radius:6px;cursor:pointer;transition:border-color .15s,background .15s}
+.model-choice:hover{border-color:#76513d}
+.model-choice.selected{border-color:#b07050;background:#1b120e;color:#e1b69e}
+.model-choice span{line-height:1.4}
+.model-consent{display:flex;align-items:flex-start;gap:11px}
+.model-consent span{line-height:1.55}
+.model-plan-card{display:grid;grid-template-columns:20px 1fr;align-items:start;column-gap:10px;row-gap:10px;padding:17px;background:#12100e;border:1px solid #3b3029;border-radius:7px;cursor:pointer;transition:border-color .15s,background .15s}
+.model-plan-card.selected{border-color:#b07050;background:#1b120e}
+.model-plan-card .model-plan-name,.model-plan-card .model-plan-description,.model-plan-card .model-plan-select{grid-column:2}
+.model-plan-card .model-plan-name{grid-row:1}
+.model-plan-card .model-plan-description{grid-row:2}
+.model-plan-card .model-plan-select{grid-row:3}
+.model-plan-description{min-height:48px;color:#aaa;font-size:12px;line-height:1.5}
+.model-plan-select{margin-top:auto;color:#d0a080;font-size:11px;font-weight:800}
