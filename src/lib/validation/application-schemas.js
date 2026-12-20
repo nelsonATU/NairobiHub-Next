@@ -30,7 +30,7 @@ export const agencySchema = z.object({
   county: z.string().trim().min(2, "Enter a county."),
   area: z.string().trim().min(2, "Enter an area or town."),
   description: z.string().trim().max(600).optional().default(""),
-  logo: imageFile.optional(),
+  logo: imageFile.nullable().optional(),
 });
 
 export const escortStepFields = [
