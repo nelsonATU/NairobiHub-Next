@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const steps = [
   { title: "Your details", subtitle: "Basic information for your profile" },
@@ -21,12 +23,13 @@ const plans = [
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 function ChoiceList({ options, selected, onToggle }) {
-  return <div className="model-choice-grid">{options.map((option) => (
-    <label className={`model-choice ${selected.includes(option) ? "selected" : ""}`} key={option}>
-      <input type="checkbox" checked={selected.includes(option)} onChange={() => onToggle(option)} />
+  return <div className="model-choice-grid">{options.map((option) => {
+    const id = `choice-${option.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    return <label className={`model-choice ${selected.includes(option) ? "selected" : ""}`} htmlFor={id} key={option}>
+      <Checkbox id={id} checked={selected.includes(option)} onCheckedChange={() => onToggle(option)} />
       <span>{option}</span>
-    </label>
-  ))}</div>;
+    </label>;
+  })}</div>;
 }
 
 export default function ModelApply() {
@@ -76,7 +79,7 @@ export default function ModelApply() {
       <p className="model-apply-intro">Complete your profile in a few steps. Your progress stays here while you move through the form.</p>
       <div className="model-stepper" aria-label={`Step ${step + 1} of ${steps.length}`}>
         <div className="model-stepper-track"><span style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>
-        <div className="model-stepper-meta"><span>STEP {step + 1} OF {steps.length}</span><span>{Math.round(((step + 1) / steps.length) * 100)}%</span></div>
+        <div className="model-stepper-meta"><span>STEP {step + 1} OF {steps.length}</span></div>
         <div className="model-stepper-dots">{steps.map((item, index) => <span key={item.title} className={index <= step ? "active" : ""} />)}</div>
       </div>
       <div className="model-step-heading"><h2>{steps[step].title}</h2><p>{steps[step].subtitle}</p></div>
@@ -89,16 +92,16 @@ export default function ModelApply() {
         <label>Area / town *<input value={form.area} onChange={(e) => update("area", e.target.value)} placeholder="Area or town" required /></label>
         <label>Gender<input value={form.gender} onChange={(e) => update("gender", e.target.value)} placeholder="Enter gender" /></label>
         <label className="model-full-field">Profile description<textarea rows="4" value={form.description} onChange={(e) => update("description", e.target.value)} placeholder="Write a short introduction for your profile" /></label>
-        <label className="checkline model-full-field"><input type="checkbox" checked={form.adultConfirmed} onChange={(e) => update("adultConfirmed", e.target.checked)} /> I confirm that I am at least 18 years old and consent to this application.</label>
+        <label className="checkline model-full-field model-consent" htmlFor="adult-confirmation"><Checkbox id="adult-confirmation" checked={form.adultConfirmed} onCheckedChange={(checked) => update("adultConfirmed", checked === true)} /> <span>I confirm that I am at least 18 years old and consent to this application.</span></label>
       </div>}
 
       {step === 1 && <><p className="model-field-hint">Select all that apply.</p><ChoiceList options={interestOptions} selected={form.interests} onToggle={(value) => toggle("interests", value)} /></>}
       {step === 2 && <><p className="model-field-hint">Select the services you want displayed on your profile.</p><ChoiceList options={serviceOptions} selected={form.services} onToggle={(value) => toggle("services", value)} /></>}
-      {step === 3 && <div className="model-plan-grid">{plans.map((plan) => <label className={`model-plan-card ${form.plan === plan.id ? "selected" : ""}`} key={plan.id}>
-        <input type="radio" name="subscription" value={plan.id} checked={form.plan === plan.id} onChange={() => update("plan", plan.id)} />
+      {step === 3 && <RadioGroup className="model-plan-grid" value={form.plan} onValueChange={(value) => update("plan", value)} aria-label="Subscription plan">{plans.map((plan) => <label className={`model-plan-card ${form.plan === plan.id ? "selected" : ""}`} key={plan.id} htmlFor={`plan-${plan.id}`}>
+        <RadioGroupItem id={`plan-${plan.id}`} value={plan.id} />
         <span className="model-plan-name">{plan.name}</span><span className="model-plan-description">{plan.description}</span>
         <span className="model-plan-select">{form.plan === plan.id ? "Selected" : "Choose plan"}</span>
-      </label>)}</div>}
+      </label>)}</RadioGroup>}
       {step === 4 && <><p className="model-field-hint">Choose the days you are available and optionally add your working hours.</p><ChoiceList options={weekdays} selected={form.workingDays} onToggle={(value) => toggle("workingDays", value)} /><label className="model-hours-field">Working hours (optional)<input value={form.workingHours} onChange={(e) => update("workingHours", e.target.value)} placeholder="e.g. 10:00 AM – 8:00 PM" /></label></>}
       {step === 5 && <div className="model-review">
         <div><h3>Profile details</h3><p>{form.displayName} · {form.age} years · {form.phone}</p><p>{form.area}, {form.county}{form.gender ? ` · ${form.gender}` : ""}</p><p>{form.description || "No description added."}</p></div>
