@@ -6,6 +6,16 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ImagePicker } from "@/components/forms/ImagePicker";
 import { agencySchema, escortProfileSchema, escortStepFields } from "@/lib/validation/application-schemas";
 
+const kenyaCounties = [
+  "Baringo", "Bomet", "Bungoma", "Busia", "Elgeyo-Marakwet", "Embu", "Garissa", "Homa Bay",
+  "Isiolo", "Kajiado", "Kakamega", "Kericho", "Kiambu", "Kilifi", "Kirinyaga", "Kisii",
+  "Kisumu", "Kitui", "Kwale", "Laikipia", "Lamu", "Machakos", "Makueni", "Mandera",
+  "Marsabit", "Meru", "Migori", "Mombasa", "Murang'a", "Nairobi", "Nakuru", "Nandi",
+  "Narok", "Nyamira", "Nyandarua", "Nyeri", "Samburu", "Siaya", "Taita-Taveta",
+  "Tana River", "Tharaka-Nithi", "Trans Nzoia", "Turkana", "Uasin Gishu", "Vihiga",
+  "Wajir", "West Pokot",
+];
+
 const interests = ["Casual dating", "Companionship", "Travel", "Dinner dates", "Events", "Conversation"];
 const services = ["In-call", "Out-call", "Overnight", "Massage", "Travel companion", "Video call"];
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -34,6 +44,14 @@ function FieldError({ children }) {
 
 function TextField({ label, name, value, onChange, error, ...props }) {
   return <label className="nh-shared-field">{label}<input name={name} value={value} onChange={(event) => onChange(name, event.target.value)} {...props} /><FieldError>{error}</FieldError></label>;
+}
+
+function CountyField({ value, onChange, error }) {
+  return <label className="nh-shared-field">County *
+    <input list="nh-kenya-counties" value={value} onChange={(event) => onChange("county", event.target.value)} placeholder="Choose or search a county" autoComplete="off" />
+    <datalist id="nh-kenya-counties">{kenyaCounties.map((county) => <option key={county} value={county} />)}</datalist>
+    <FieldError>{error}</FieldError>
+  </label>;
 }
 
 function MultiChoice({ options, value, onChange }) {
@@ -138,7 +156,7 @@ export default function DirectoryEntityForm({ mode = "model" }) {
       <TextField label="Administrator name *" name="contactName" value={form.contactName} onChange={update} error={errors.contactName} placeholder="Full name" />
       <TextField label="Phone number *" name="phone" value={form.phone} onChange={update} error={errors.phone} placeholder="+254 7XX XXX XXX" />
       <TextField label="Email address *" name="email" type="email" value={form.email} onChange={update} error={errors.email} placeholder="admin@example.com" />
-      <TextField label="County *" name="county" value={form.county} onChange={update} error={errors.county} placeholder="County" />
+      <CountyField value={form.county} onChange={update} error={errors.county} />
       <TextField label="Area / town *" name="area" value={form.area} onChange={update} error={errors.area} placeholder="Area or town" />
       <label className="nh-shared-field model-full-field">Agency description<textarea rows="4" value={form.description} onChange={(event) => update("description", event.target.value)} placeholder="A short description of your agency" /><FieldError>{errors.description}</FieldError></label>
       <div className="model-full-field"><ImagePicker label="Agency logo (optional)" value={form.logo} onChange={(file) => update("logo", file)} error={errors.logo} /></div>
@@ -148,7 +166,7 @@ export default function DirectoryEntityForm({ mode = "model" }) {
         <TextField label="Display name *" name="displayName" value={form.displayName} onChange={update} error={errors.displayName} placeholder="Name shown on profile" />
         <TextField label="Phone number *" name="phone" value={form.phone} onChange={update} error={errors.phone} placeholder="+254 7XX XXX XXX" />
         <TextField label="Age *" name="age" type="number" min="18" value={form.age} onChange={update} error={errors.age} placeholder="18 or older" />
-        <TextField label="County *" name="county" value={form.county} onChange={update} error={errors.county} placeholder="County" />
+        <CountyField value={form.county} onChange={update} error={errors.county} />
         <TextField label="Area / town *" name="area" value={form.area} onChange={update} error={errors.area} placeholder="Area or town" />
         <label className="nh-shared-field">Gender *<select value={form.gender} onChange={(event) => update("gender", event.target.value)}><option value="">Select gender</option><option value="Female">Female</option><option value="Male">Male</option><option value="Trans">Trans</option></select><FieldError>{errors.gender}</FieldError></label>
         <label className="nh-shared-field model-full-field">Profile description<textarea rows="4" value={form.description} onChange={(event) => update("description", event.target.value)} placeholder="Write a short introduction for the profile" /><FieldError>{errors.description}</FieldError></label>
