@@ -48,12 +48,13 @@ function MultiChoice({ options, value, onChange }) {
 }
 
 export default function DirectoryEntityForm({ mode = "model" }) {
-  const isAgency = mode === "agency";
+  const [applicantType, setApplicantType] = useState("independent");
+  const isAgency = mode === "agency" || (mode === "model" && applicantType === "agency");
   const isAgencyEscort = mode === "agency-escort";
   const title = isAgency ? "Create an agency" : isAgencyEscort ? "Add an agency escort" : "Apply to join";
   const eyebrow = isAgency ? "AGENCY REGISTRATION" : isAgencyEscort ? "AGENCY MANAGEMENT" : "MODEL PROGRAM";
   const schema = isAgency ? agencySchema : escortProfileSchema;
-  const [form, setForm] = useState(isAgency ? initialAgency : initialEscort);
+  const [form, setForm] = useState(mode === "agency" ? initialAgency : initialEscort);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -103,6 +104,27 @@ export default function DirectoryEntityForm({ mode = "model" }) {
 
   return <main className="auth-wrap"><form className="auth-card wide model-apply-card nh-shared-form" onSubmit={(event) => event.preventDefault()} noValidate>
     <div className="eyebrow">{eyebrow}</div>
+    {mode === "model" && <section className="nh-applicant-type">
+      <h2>How would you like to advertise?</h2>
+      <p>Choose whether you are registering an advertising agency or an independent profile. The relevant form will appear below.</p>
+      <RadioGroup className="nh-applicant-type-options" value={applicantType} onValueChange={(value) => {
+        setApplicantType(value);
+        setForm(value === "agency" ? initialAgency : initialEscort);
+        setErrors({});
+        setGeneralError("");
+        setStep(0);
+        setSubmitted(false);
+      }} aria-label="Advertiser type">
+        <label className={"nh-applicant-type-option " + (applicantType === "agency" ? "selected" : "")} htmlFor="applicant-agency">
+          <RadioGroupItem id="applicant-agency" value="agency" />
+          <span><strong>Advert agency</strong><small>Register an agency and manage escort profiles under its account.</small></span>
+        </label>
+        <label className={"nh-applicant-type-option " + (applicantType === "independent" ? "selected" : "")} htmlFor="applicant-independent">
+          <RadioGroupItem id="applicant-independent" value="independent" />
+          <span><strong>Independent</strong><small>Register and manage your own individual profile.</small></span>
+        </label>
+      </RadioGroup>
+    </section>}
     <h1>{title}</h1>
     <p className="model-apply-intro">{isAgency ? "Register your agency and its primary administrator." : isAgencyEscort ? "Create an escort profile under your agency account." : "Complete your profile in a few steps."}</p>
     {!isAgency && <div className="model-stepper" aria-label={"Step " + (step + 1) + " of " + stepCount}>
