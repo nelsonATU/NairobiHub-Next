@@ -1,0 +1,44 @@
+"use client";
+
+import {useState} from "react";
+
+const tabs = ["Profile", "Videos", "Images", "Fun Club"];
+
+function DetailRow({label, value}) {
+  return <div className="nh-detail-row"><strong>{label}</strong><span>{value || "Not provided"}</span></div>;
+}
+
+function TagSection({title, items, emptyText}) {
+  const values = Array.isArray(items) ? items.filter(Boolean) : [];
+  return <div className="nh-detail-tag-section"><h3>{title}</h3>{values.length ? <div className="nh-detail-tags">{values.map((item, index) => <span key={index}>{item}</span>)}</div> : <p className="nh-detail-empty">{emptyText || "Not provided"}</p>}</div>;
+}
+
+export default function ProfileDetailTabs({profile, photos, videos}) {
+  const [active, setActive] = useState("Profile");
+  return <>
+    <nav className="nh-detail-tabs" aria-label="Escort details sections">
+      {tabs.map(tab => <button key={tab} type="button" className={active === tab ? "active" : ""} aria-current={active === tab ? "page" : undefined} onClick={() => setActive(tab)}>{tab}</button>)}
+    </nav>
+    <div className="nh-detail-tab-content">
+      {active === "Profile" && <section className="nh-reference-information" aria-label="Profile information">
+        <div className="nh-information-card-heading"><span>PROFILE DETAILS</span><h2>Information</h2></div>
+        <DetailRow label="Gender" value={profile.gender}/>
+        <DetailRow label="Sexual Orientation" value={profile.sexualOrientation}/>
+        <DetailRow label="Age" value={profile.age}/>
+        <DetailRow label="Height" value={profile.height}/>
+        <DetailRow label="Weight" value={profile.weight}/>
+        <DetailRow label="Nationality" value={profile.nationality}/>
+        <DetailRow label="County" value={profile.county}/>
+        <DetailRow label="City / Town" value={profile.area}/>
+        <DetailRow label="Working hours" value={profile.workingHours}/>
+        <TagSection title="Services" items={profile.services} emptyText="Service details have not been provided."/>
+        <TagSection title="Nearby areas" items={profile.nearbyAreas} emptyText="Nearby areas have not been provided."/>
+        <TagSection title="Working days" items={profile.availableDays} emptyText="Working days have not been provided."/>
+        <section className="nh-site-disclaimer"><h2>Site disclaimer</h2><p>NairobiHub is an adults-only directory. Profile details, contact information and media are supplied by profile owners or advertisers and are not independently guaranteed by NairobiHub. Verify information before relying on it, respect consent and privacy, and comply with applicable laws. Do not send money or share sensitive personal information with unverified contacts. Report content that appears false, non-consensual or otherwise inappropriate.</p></section>
+      </section>}
+      {active === "Videos" && <section className="nh-tab-media-grid" aria-label="Videos">{videos.length ? videos.map((video, index) => { const src = typeof video === "string" ? video : video.url; return src ? <figure className="nh-tab-video" key={index}><video controls playsInline preload="metadata" poster={typeof video === "object" ? video.thumbnail : undefined}><source src={src}/></video></figure> : null; }) : <p className="nh-tab-empty">No videos uploaded yet.</p>}</section>}
+      {active === "Images" && <section className="nh-tab-media-grid" aria-label="Images">{photos.length ? photos.map((src, index) => <figure className="nh-tab-image" key={index}><img src={src} alt={profile.name + " photo " + (index + 1)} loading="lazy"/></figure>) : <p className="nh-tab-empty">No images uploaded yet.</p>}</section>}
+      {active === "Fun Club" && <section className="nh-fun-club"><span className="nh-fun-club-label">FUN CLUB</span><h2>Connect with {profile.name}</h2><p>Exclusive updates and new content from this profile will appear here when available.</p><p className="nh-tab-empty">No Fun Club posts yet.</p></section>}
+    </div>
+  </>;
+}
