@@ -16,7 +16,8 @@ const kenyaCounties = [
   "Wajir", "West Pokot",
 ];
 
-const interests = ["Casual dating", "Companionship", "Travel", "Dinner dates", "Events", "Conversation"];
+const interestedInOptions = ["Everyone", "Women", "Men", "Transgender"];
+const bodyTypes = ["Skinny", "Medium build", "Athletic / muscular", "Curvy", "Big"];
 const services = ["In-call", "Out-call", "Overnight", "Massage", "Travel companion", "Video call"];
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const plans = [
@@ -26,7 +27,7 @@ const plans = [
 ];
 const steps = [
   { title: "Profile details", subtitle: "Add the information displayed on your profile." },
-  { title: "Interests", subtitle: "Choose all interests that apply." },
+  { title: "Interested in", subtitle: "Select who you are interested in." },
   { title: "Services", subtitle: "Select the services you offer." },
   { title: "Subscription", subtitle: "Choose how the profile will be listed." },
   { title: "Availability", subtitle: "Set your working days and hours." },
@@ -34,7 +35,7 @@ const steps = [
 ];
 const initialEscort = {
   displayName: "", phone: "", age: "", county: "", area: "", gender: "", description: "",
-  profileImage: null, interests: [], services: [], plan: "basic", workingDays: [], workingHours: "", adultConfirmed: false,
+  profileImage: null, interestedIn: [], bodyType: "", services: [], plan: "basic", workingDays: [], workingHours: "", adultConfirmed: false,
 };
 const initialAgency = { agencyName: "", contactName: "", phone: "", email: "", county: "", area: "", description: "", logo: null };
 
@@ -158,6 +159,7 @@ export default function DirectoryEntityForm({ mode = "model" }) {
       <TextField label="Email address *" name="email" type="email" value={form.email} onChange={update} error={errors.email} placeholder="admin@example.com" />
       <CountyField value={form.county} onChange={update} error={errors.county} />
       <TextField label="Area / town *" name="area" value={form.area} onChange={update} error={errors.area} placeholder="Area or town" />
+        <label className="nh-shared-field">Body type *<select value={form.bodyType} onChange={(event) => update("bodyType", event.target.value)}><option value="">Select body type</option>{bodyTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select><FieldError>{errors.bodyType}</FieldError></label>
       <label className="nh-shared-field model-full-field">Agency description<textarea rows="4" value={form.description} onChange={(event) => update("description", event.target.value)} placeholder="A short description of your agency" /><FieldError>{errors.description}</FieldError></label>
       <div className="model-full-field"><ImagePicker label="Agency logo (optional)" value={form.logo} onChange={(file) => update("logo", file)} error={errors.logo} /></div>
     </div> : <>
@@ -174,13 +176,13 @@ export default function DirectoryEntityForm({ mode = "model" }) {
         <label className="checkline model-full-field model-consent"><Checkbox checked={form.adultConfirmed} onCheckedChange={(checked) => update("adultConfirmed", checked === true)} /><span>I confirm that this profile belongs to an adult aged 18 or over and that I am authorised to submit it.</span></label>
         <div className="model-full-field"><FieldError>{errors.adultConfirmed}</FieldError></div>
       </div>}
-      {step === 1 && <><p className="model-field-hint">Select all that apply.</p><MultiChoice options={interests} value={form.interests} onChange={(value) => update("interests", value)} /><FieldError>{errors.interests}</FieldError></>}
+      {step === 1 && <><p className="model-field-hint">Select all that apply.</p><MultiChoice options={interestedInOptions} value={form.interestedIn} onChange={(value) => update("interestedIn", value)} /><FieldError>{errors.interestedIn}</FieldError></>}
       {step === 2 && <><p className="model-field-hint">Select the services to display on the profile.</p><MultiChoice options={services} value={form.services} onChange={(value) => update("services", value)} /><FieldError>{errors.services}</FieldError></>}
       {step === 3 && <RadioGroup className="model-plan-grid" value={form.plan} onValueChange={(value) => update("plan", value)} aria-label="Subscription plan">{plans.map((plan) => <label className={"model-plan-card " + (form.plan === plan.id ? "selected" : "")} key={plan.id} htmlFor={"plan-" + plan.id}><RadioGroupItem id={"plan-" + plan.id} value={plan.id} /><span className="model-plan-name">{plan.name}</span><span className="model-plan-description">{plan.description}</span><span className="model-plan-select">{form.plan === plan.id ? "Selected" : "Choose plan"}</span></label>)}</RadioGroup>}
       {step === 4 && <><p className="model-field-hint">Choose the days available and optionally add working hours.</p><MultiChoice options={weekdays} value={form.workingDays} onChange={(value) => update("workingDays", value)} /><FieldError>{errors.workingDays}</FieldError><label className="nh-shared-field model-hours-field">Working hours (optional)<input value={form.workingHours} onChange={(event) => update("workingHours", event.target.value)} placeholder="e.g. 10:00 AM – 8:00 PM" /></label></>}
       {step === 5 && <div className="model-review">
-        <div><h3>Profile</h3><p>{form.displayName} · {form.age} years · {form.phone}</p><p>{form.area}, {form.county} · {form.gender}</p><p>{form.description || "No description added."}</p>{form.profileImage && <p>Profile image: {form.profileImage.name}</p>}</div>
-        <div><h3>Interests</h3><p>{form.interests.join(", ")}</p></div><div><h3>Services</h3><p>{form.services.join(", ")}</p></div>
+        <div><h3>Profile</h3><p>{form.displayName} · {form.age} years · {form.phone}</p><p>{form.area}, {form.county} · {form.gender} · {form.bodyType}</p><p>{form.description || "No description added."}</p>{form.profileImage && <p>Profile image: {form.profileImage.name}</p>}</div>
+        <div><h3>Interested in</h3><p>{form.interestedIn.join(", ")}</p></div><div><h3>Services</h3><p>{form.services.join(", ")}</p></div>
         <div><h3>Subscription</h3><p>{plans.find((plan) => plan.id === form.plan)?.name}</p></div><div><h3>Working days</h3><p>{form.workingDays.join(", ")}{form.workingHours ? " · " + form.workingHours : ""}</p></div>
       </div>}
     </>}
