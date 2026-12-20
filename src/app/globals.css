@@ -390,3 +390,15 @@
 .nh-image-picker-browse,.nh-image-picker-remove{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:#d0a080;font-size:11px;font-weight:700;cursor:pointer}
 .nh-image-picker-remove{color:#c98d80}
 @media(max-width:620px){.nh-image-picker-row{align-items:flex-start;padding:10px;gap:11px}.nh-image-picker-preview{width:88px;height:88px;flex-basis:88px}.nh-shared-field{min-width:0}}
+
+/* Advertiser type selector on the shared registration entry */
+.nh-applicant-type{display:grid;gap:10px;padding:16px;border:1px solid #49372c;background:#100e0c}
+.nh-applicant-type h2{margin:0;color:#f4eee8;font-size:15px;font-weight:700}
+.nh-applicant-type>p{margin:0;color:#a99c91;font-size:12px;line-height:1.55}
+.nh-applicant-type-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nh-applicant-type-option{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #49372c;background:#17120f;cursor:pointer}
+.nh-applicant-type-option.selected{border-color:#b07050;background:#21160f}
+.nh-applicant-type-option>span:last-child{display:grid;gap:5px}
+.nh-applicant-type-option strong{color:#f5eee8;font-size:13px}
+.nh-applicant-type-option small{color:#a99c91;font-size:11px;line-height:1.45}
+@media(max-width:620px){.nh-applicant-type-options{grid-template-columns:1fr}}
