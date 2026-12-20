@@ -9,12 +9,14 @@ function DetailRow({label, value}) {
 }
 
 function TagSection({title, items, emptyText}) {
-  const values = Array.isArray(items) ? items.filter(Boolean) : [];
+  const values = Array.isArray(items) ? items.filter(Boolean) : typeof items === "string" ? items.split(/[,•]/).map(value => value.trim()).filter(Boolean) : [];
   return <div className="nh-detail-tag-section"><h3>{title}</h3>{values.length ? <div className="nh-detail-tags">{values.map((item, index) => <span key={index}>{item}</span>)}</div> : <p className="nh-detail-empty">{emptyText || "Not provided"}</p>}</div>;
 }
 
 export default function ProfileDetailTabs({profile, photos, videos}) {
   const [active, setActive] = useState("Profile");
+  const rating = profile.rating || profile.ratings;
+  const ratingText = typeof rating === "object" && rating !== null ? [rating.score, rating.count ? `(${rating.count} ratings)` : ""].filter(Boolean).join(" ") : rating;
   return <>
     <nav className="nh-detail-tabs" aria-label="Escort details sections">
       {tabs.map(tab => <button key={tab} type="button" className={active === tab ? "active" : ""} aria-current={active === tab ? "page" : undefined} onClick={() => setActive(tab)}>{tab}</button>)}
@@ -22,18 +24,32 @@ export default function ProfileDetailTabs({profile, photos, videos}) {
     <div className="nh-detail-tab-content">
       {active === "Profile" && <section className="nh-reference-information" aria-label="Profile information">
         <div className="nh-information-card-heading"><span>PROFILE DETAILS</span><h2>Information</h2></div>
+        <DetailRow label="Profile name" value={profile.name}/>
+        <DetailRow label="Rank" value={profile.rank}/>
+        <DetailRow label="Rating" value={ratingText}/>
+        <DetailRow label="Age" value={profile.age ? `${profile.age} years old` : ""}/>
+        <DetailRow label="From" value={profile.from || profile.nationality}/>
+        <DetailRow label="Languages" value={Array.isArray(profile.languages) ? profile.languages.join(", ") : profile.languages}/>
+        <DetailRow label="Interested in" value={profile.interestedIn || profile.interested_in}/>
         <DetailRow label="Gender" value={profile.gender}/>
-        <DetailRow label="Sexual Orientation" value={profile.sexualOrientation}/>
-        <DetailRow label="Age" value={profile.age}/>
+        <DetailRow label="Sexual orientation" value={profile.sexualOrientation || profile.orientation}/>
+        <DetailRow label="Body type" value={profile.bodyType || profile.body_type}/>
         <DetailRow label="Height" value={profile.height}/>
         <DetailRow label="Weight" value={profile.weight}/>
-        <DetailRow label="Nationality" value={profile.nationality}/>
+        <DetailRow label="Ethnicity" value={profile.ethnicity}/>
+        <DetailRow label="Hair" value={profile.hair}/>
+        <DetailRow label="Eye color" value={profile.eyeColor || profile.eye_color}/>
+        <DetailRow label="Subculture" value={profile.subculture}/>
         <DetailRow label="County" value={profile.county}/>
         <DetailRow label="City / Town" value={profile.area}/>
         <DetailRow label="Working hours" value={profile.workingHours}/>
+        <TagSection title="Specifics" items={profile.specifics}/>
+        <TagSection title="Interests" items={profile.interests}/>
         <TagSection title="Services" items={profile.services} emptyText="Service details have not been provided."/>
         <TagSection title="Nearby areas" items={profile.nearbyAreas} emptyText="Nearby areas have not been provided."/>
         <TagSection title="Working days" items={profile.availableDays} emptyText="Working days have not been provided."/>
+        {(profile.liveStatus || profile.liveViewers || profile.roomTokens || profile.privateRate) && <div className="nh-detail-tag-section"><h3>Live room</h3><DetailRow label="Status" value={profile.liveStatus}/><DetailRow label="Viewers" value={profile.liveViewers}/><DetailRow label="Room tokens" value={profile.roomTokens}/><DetailRow label="Private rate" value={profile.privateRate}/></div>}
+        <TagSection title="Tip menu" items={profile.tipMenu}/>
       </section>}
       {active === "Videos" && <section className="nh-tab-media-grid" aria-label="Videos">{videos.length ? videos.map((video, index) => { const src = typeof video === "string" ? video : video.url; return src ? <figure className="nh-tab-video" key={index}><video controls playsInline preload="metadata" poster={typeof video === "object" ? video.thumbnail : undefined}><source src={src}/></video></figure> : null; }) : <p className="nh-tab-empty">No videos uploaded yet.</p>}</section>}
       {active === "Images" && <section className="nh-tab-media-grid" aria-label="Images">{photos.length ? photos.map((src, index) => <figure className="nh-tab-image" key={index}><img src={src} alt={profile.name + " photo " + (index + 1)} loading="lazy"/></figure>) : <p className="nh-tab-empty">No images uploaded yet.</p>}</section>}
