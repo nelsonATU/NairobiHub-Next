@@ -420,3 +420,47 @@
 .nh-auth-error{background:#281512;border-left:3px solid #c16d5b;color:#f0b6a9}
 .nh-auth-notice{background:#142017;border-left:3px solid #679879;color:#b9d9c2}
 .nh-auth-privacy{font-size:10px!important;text-align:center;margin:0;color:#82776e!important}
+
+
+/* Full-screen, scroll-snapping reels feed. */
+.reels-page{max-width:1160px;margin:0 auto;padding:28px 22px 110px}
+.reels-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 auto 22px;max-width:920px}
+.reels-heading h1{font-size:clamp(30px,4vw,42px);margin:7px 0}
+.reels-heading p{color:#999;margin:0;font-size:13px}
+.reels-tabs{display:flex;gap:22px;color:#888;font-size:13px;padding-bottom:8px}
+.reels-tabs span{padding-bottom:9px}
+.reels-tabs .active{color:#fff;border-bottom:2px solid #b07050}
+.reels-feed{display:grid;justify-items:center;gap:24px}
+.reel-card{position:relative;width:min(100%,520px);height:min(76svh,790px);min-height:520px;overflow:hidden;background:#080808;border:1px solid #303030;border-radius:5px;isolation:isolate}
+.reel-media,.reel-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-position:center;background-size:cover;background-color:#111}
+.reel-poster{display:grid;place-items:center}
+.reel-preview-state{display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;text-shadow:0 2px 12px #000;font-size:12px;font-weight:700}
+.reel-preview-state svg{width:66px;height:66px;padding:20px;border-radius:50%;background:#0008}
+.reel-shade{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.88));pointer-events:none}
+.reel-caption{position:absolute;left:18px;right:82px;bottom:22px;color:#fff}
+.reel-creator{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:10px}
+.reel-avatar{width:38px;height:38px;border-radius:50%;overflow:hidden;border:1px solid #ddd;flex:none}
+.reel-avatar img{width:100%;height:100%;object-fit:cover}
+.reel-creator strong{font-size:14px}
+.reel-view-profile{font-size:10px;color:#fff;border:1px solid #aaa;padding:5px 8px;margin-left:4px}
+.reel-caption p{font-size:13px;line-height:1.5;margin:0 0 8px;color:#eee}
+.reel-location{display:flex;align-items:center;gap:4px;font-size:11px;color:#ddd}
+.reel-actions{position:absolute;right:13px;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:19px}
+.reel-actions button,.reel-actions a{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:#fff;cursor:pointer;padding:3px;text-shadow:0 1px 5px #000}
+.reel-actions button.is-liked{color:#f06b83}
+.reel-actions small{font-size:9px;color:#fff}
+.reels-note{text-align:center;color:#777;font-size:11px;margin:18px 0 0}
+.reels-empty{max-width:700px;margin:60px auto;padding:50px 20px;text-align:center;color:#aaa;background:#111;border:1px solid #333}
+@media(max-width:600px){
+ .reels-page{padding:17px 0 100px}
+ .reels-heading{padding:0 14px;margin-bottom:14px;align-items:flex-end}
+ .reels-heading h1{font-size:29px}
+ .reels-heading p{font-size:11px}
+ .reels-tabs{gap:13px;font-size:11px}
+ .reels-feed{gap:10px}
+ .reel-card{width:100%;height:calc(100svh - 142px);min-height:510px;border-left:0;border-right:0;border-radius:0}
+ .reel-caption{left:14px;right:72px;bottom:18px}
+ .reel-actions{right:9px;bottom:20px;gap:17px}
+ .reel-actions svg{width:23px;height:23px}
+ .reels-note{padding:0 14px}
+}
