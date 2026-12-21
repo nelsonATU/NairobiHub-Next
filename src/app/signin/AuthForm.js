@@ -30,7 +30,6 @@ export default function AuthForm({ mode }) {
         {isSignup && <label>Full name<input type="text" autoComplete="name" required value={name} onChange={e => setName(e.target.value)} placeholder="Your full name"/></label>}
         <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/></label>
         <label>Password<span className="nh-password-wrap"><input type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder={isSignup ? "At least 8 characters" : "Your password"}/><button type="button" className="nh-password-toggle" onClick={() => setShowPassword(v => !v)}>{showPassword ? "Hide" : "Show"}</button></span></label>
-        {!isSignup && <div className="nh-auth-forgot"><a href="/forgot-password">Forgot password?</a></div>}
         {message && <p className="nh-auth-notice" role="status">{message}</p>}
         <button className="button primary nh-auth-submit" type="submit">{isSignup ? "Create account" : "Sign in"}</button>
       </form>
