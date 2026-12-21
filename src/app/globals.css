@@ -464,3 +464,13 @@
  .reel-actions svg{width:23px;height:23px}
  .reels-note{padding:0 14px}
 }
+
+
+/* Minimal creator identity overlay for reels. */
+.reel-caption{left:18px;right:82px;bottom:22px}
+.reel-creator{display:flex;align-items:center;gap:10px;color:#fff;margin:0 0 7px}
+.reel-creator strong{font-size:14px;font-weight:700}
+.reel-location{display:flex;align-items:center;gap:4px;font-size:11px;color:#eee;text-shadow:0 1px 5px #000}
+.reel-avatar-fallback{width:100%;height:100%;display:grid;place-items:center;background:#333;color:#fff;font-weight:700}
+.reel-demo-tag{position:absolute;top:14px;left:14px;padding:5px 8px;border-radius:2px;background:#0009;color:#fff;font-size:9px;letter-spacing:.08em}
+@media(max-width:600px){.reel-caption{left:14px;right:72px;bottom:18px}}
