@@ -20,22 +20,14 @@ Open http://localhost:3000.
 - /model/apply — Model application
 - /[slug] — Listing detail route
 
-The current UI uses demonstration data. Connect the backend and authentication before production use.
+The current UI uses demonstration data. Authentication screens are frontend-only until the NestJS API is connected. Google and email/password controls currently show an integration notice and do not create sessions.
 
-## Authentication setup (Google + email/password)
+## Planned NestJS authentication integration
 
-NairobiHub uses Supabase Auth for persistent user accounts. The app supports Google OAuth and email/password registration and sign-in.
+The frontend is intentionally not coupled to an authentication vendor. When the NestJS backend is ready, connect the UI to its API and implement:
+- Email/password registration and sign-in
+- Google OAuth start and callback
+- Session/token refresh and sign-out
+- Password reset request and completion
 
-1. Create a Supabase project.
-2. In Supabase, open **Authentication → Providers → Google** and enable Google. Add your Google OAuth client ID and secret from Google Cloud Console.
-3. In **Authentication → URL Configuration**, set the Site URL to your production NairobiHub domain and add these redirect URLs:
-   - `http://localhost:3000/auth/callback`
-   - `https://YOUR_NAIROBIHUB_DOMAIN/auth/callback`
-   - Any Vercel preview callback URLs you intend to use.
-4. Copy the Supabase Project URL and anon/publishable key into the Vercel project and local `.env.local`:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   The names and format are shown in `.env.example`.
-5. Redeploy the Vercel project after adding the environment variables.
-
-Email/password accounts use Supabase email confirmation settings. Configure the Supabase email templates and SMTP settings before production launch. Never expose the Supabase service-role key in browser code or a `NEXT_PUBLIC_` variable.
+Configure the API base URL as a deployment environment variable when integration begins. Do not put private API secrets in `NEXT_PUBLIC_*` variables.
