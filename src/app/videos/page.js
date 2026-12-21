@@ -1,4 +1,11 @@
-import {profiles} from "../../data/site-data";
-import ProfileGrid from "../../components/ProfileGrid";
-export const metadata={title:"Videos | NairobiHub"};
-export default function Videos(){return <main className="page-content"><div className="eyebrow">VIDEO DIRECTORY</div><h1>Videos</h1><p className="lead">Explore profiles that may include video posts. Open a profile to view available media and details.</p><ProfileGrid profiles={profiles}/></main>}
+import { profiles } from "../../data/site-data";
+import ReelsFeed from "../../components/ReelsFeed";
+
+export const metadata = {
+  title: "Reels | NairobiHub",
+  description: "Watch short profile videos and reels from across Kenya.",
+};
+
+export default function Videos() {
+  return <ReelsFeed profiles={profiles} />;
+}
