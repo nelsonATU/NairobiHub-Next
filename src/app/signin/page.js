@@ -1,2 +1,16 @@
 import Link from "next/link";
-export default function SignIn(){return <main className="auth-wrap"><form className="auth-card"><div className="eyebrow">WELCOME BACK</div><h1>Sign in</h1><p>Access your NairobiHub account.</p><label>Phone number<input type="tel" placeholder="+254 7XX XXX XXX"/></label><label>Password<input type="password" placeholder="Your password"/></label><button className="button primary" type="button">Sign in</button><p className="auth-foot">New to NairobiHub? <Link href="/create-account">Create an account</Link></p></form></main>}
+import AuthForm from "./AuthForm";
+
+export default function SignIn() {
+  return (
+    <main className="auth-wrap">
+      <section className="auth-card">
+        <div className="eyebrow">WELCOME BACK</div>
+        <h1>Sign in</h1>
+        <p>Access your NairobiHub account.</p>
+        <AuthForm mode="signin" />
+        <p className="auth-foot">New to NairobiHub? <Link href="/create-account">Create an account</Link></p>
+      </section>
+    </main>
+  );
+}
