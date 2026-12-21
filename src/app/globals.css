@@ -402,3 +402,21 @@
 .nh-applicant-type-option strong{color:#f5eee8;font-size:13px}
 .nh-applicant-type-option small{color:#a99c91;font-size:11px;line-height:1.45}
 @media(max-width:620px){.nh-applicant-type-options{grid-template-columns:1fr}}
+
+/* NairobiHub authentication: Google OAuth and email/password */
+.nh-auth-methods{display:grid;gap:16px;margin-top:4px}
+.nh-google-button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:11px;background:#f7f7f7;color:#171717;border:0;border-radius:4px;font-size:13px;font-weight:750;cursor:pointer}
+.nh-google-button:hover{background:#e9e9e9}
+.nh-google-button:disabled,.nh-auth-submit:disabled{opacity:.65;cursor:wait}
+.nh-google-button svg{width:18px;height:18px}
+.nh-auth-divider{display:flex;align-items:center;gap:12px;color:#82776e;font-size:9px;font-weight:800;letter-spacing:1.3px}
+.nh-auth-divider:before,.nh-auth-divider:after{content:"";height:1px;flex:1;background:#332b25}
+.nh-auth-form{display:grid;gap:15px}
+.nh-auth-form label{display:grid;gap:8px;color:#d0c5bc;font-size:12px}
+.nh-auth-form input{width:100%;padding:13px;background:#090909;color:#fff;border:1px solid #49372c!important;border-radius:3px}
+.nh-auth-form input:focus{outline:1px solid #b07050;border-color:#b07050!important}
+.nh-auth-submit{width:100%;min-height:47px}
+.nh-auth-error,.nh-auth-notice{padding:11px 12px;margin:0;font-size:12px;line-height:1.5}
+.nh-auth-error{background:#281512;border-left:3px solid #c16d5b;color:#f0b6a9}
+.nh-auth-notice{background:#142017;border-left:3px solid #679879;color:#b9d9c2}
+.nh-auth-privacy{font-size:10px!important;text-align:center;margin:0;color:#82776e!important}
