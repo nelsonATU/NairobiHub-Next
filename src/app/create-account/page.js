@@ -1,2 +1,16 @@
 import Link from "next/link";
-export default function CreateAccount(){return <main className="auth-wrap"><form className="auth-card"><div className="eyebrow">JOIN NAIROBIHUB</div><h1>Create account</h1><p>Create a standard account to save profiles and manage your activity.</p><label>Full name<input placeholder="Your name"/></label><label>Phone number<input type="tel" placeholder="+254 7XX XXX XXX"/></label><label>Password<input type="password" placeholder="Create a password"/></label><button className="button primary" type="button">Create account</button><p className="auth-foot">Already registered? <Link href="/signin">Sign in</Link></p></form></main>}
+import AuthForm from "../signin/AuthForm";
+
+export default function CreateAccount() {
+  return (
+    <main className="auth-wrap">
+      <section className="auth-card">
+        <div className="eyebrow">JOIN NAIROBIHUB</div>
+        <h1>Create account</h1>
+        <p>Create an account to save profiles and manage your activity.</p>
+        <AuthForm mode="signup" />
+        <p className="auth-foot">Already registered? <Link href="/signin">Sign in</Link></p>
+      </section>
+    </main>
+  );
+}
