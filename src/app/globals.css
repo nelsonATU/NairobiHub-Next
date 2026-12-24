@@ -578,3 +578,17 @@
 .nh-area-results button:last-child { border-bottom: 0; }
 .nh-area-results button:hover, .nh-area-results button:focus-visible { background: #f5f5f5; outline: none; }
 .nh-area-results button span { color: #777; font-size: .85em; white-space: nowrap; }
+
+
+/* Model application service catalogue picker */
+.model-services-picker { margin-top: 18px; }
+.model-services-label { display: block; font-weight: 700; margin-bottom: 5px; }
+.model-services-hint { color: var(--muted, #777); font-size: 13px; margin: 0 0 12px; }
+.model-services-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.model-services-options label { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border, #333); border-radius: 8px; cursor: pointer; }
+.model-services-options label.selected { border-color: var(--accent, #d7a928); background: rgba(215,169,40,.08); }
+.model-services-options input { margin-top: 3px; accent-color: var(--accent, #d7a928); }
+.model-services-options label span { display: grid; gap: 3px; }
+.model-services-options label strong { font-size: 14px; }
+.model-services-options label small { color: var(--muted, #888); font-size: 12px; }
+@media (max-width: 600px) { .model-services-options { grid-template-columns: 1fr; } }
