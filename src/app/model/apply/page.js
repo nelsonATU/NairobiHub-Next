@@ -31,8 +31,7 @@ export default function JoinAsModelPage() {
     try {
       const result = await apiRequest("/auth/become-model", { method: "POST" });
       setUser(result.user);
-      router.push("/model/dashboard");
-      router.refresh();
+      window.location.assign("/model/dashboard");
     } catch (err) {
       setError(err.message || "Unable to upgrade this account. Please try again.");
       setJoining(false);
