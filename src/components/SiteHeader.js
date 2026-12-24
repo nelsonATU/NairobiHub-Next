@@ -57,11 +57,11 @@ export default function SiteHeader() {
           </div>
           <div className="sidebar-links">
             <Link href="/favourites" onClick={close}><Heart size={17}/> Saved favourites</Link>
-            {user.role === "USER" && <Link href="/model/apply" onClick={close}><Sparkles size={17}/> Join as a model</Link>}
-            {user.role === "MODEL" && <Link href="/model/dashboard" onClick={close}><LayoutDashboard size={17}/> Model dashboard</Link>}
             {user.role === "AGENCY_ADMIN" && <Link href="/agency/dashboard" onClick={close}><LayoutDashboard size={17}/> Agency dashboard</Link>}
             {user.role === "SUPER_ADMIN" && <Link href="/admin/users" onClick={close}><ShieldCheck size={17}/> Manage users and roles</Link>}
           </div>
+          {user.role === "USER" && <Link className="side-action" href="/model/apply" onClick={close}><Sparkles size={17}/> Join as a model</Link>}
+          {user.role === "MODEL" && <Link className="side-action" href="/model/dashboard" onClick={close}><LayoutDashboard size={17}/> Model dashboard</Link>}
           <button className="side-action muted" type="button" onClick={signOut} disabled={signingOut}><LogOut size={17}/> {signingOut ? "Signing out..." : "Sign out"}</button>
         </> : <>
           <p className="side-muted">Sign in to manage your account, save profiles and submit an application.</p>
