@@ -567,3 +567,14 @@
 .model-days input{accent-color:#b07050}
 .model-form-actions{justify-content:flex-start}
 @media(max-width:620px){.model-form-section{padding:15px}.model-form-grid,.model-type-options{grid-template-columns:1fr}.model-type-options>label{grid-template-columns:18px 1fr}.model-form-actions .button,.model-form-actions button{width:100%}}
+
+
+/* Searchable area directory */
+.nh-area-search { position: relative; width: 100%; }
+.nh-area-search > input { width: 100%; }
+.nh-area-search > small { display: block; margin-top: 6px; color: var(--muted, #777); }
+.nh-area-results { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; max-height: 240px; overflow-y: auto; background: #fff; border: 1px solid #dedede; border-radius: 10px; box-shadow: 0 12px 28px rgba(0,0,0,.14); }
+.nh-area-results button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; text-align: left; border: 0; border-bottom: 1px solid #eee; background: transparent; color: #171717; cursor: pointer; }
+.nh-area-results button:last-child { border-bottom: 0; }
+.nh-area-results button:hover, .nh-area-results button:focus-visible { background: #f5f5f5; outline: none; }
+.nh-area-results button span { color: #777; font-size: .85em; white-space: nowrap; }
