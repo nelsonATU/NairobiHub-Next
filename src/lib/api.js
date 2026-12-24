@@ -1,9 +1,8 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "https://nairobihub-backend-git-main-nelsons-projects-9fe36c38.vercel.app/api/v1").replace(/\/$/, "");
-
 export async function apiRequest(path, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`/api${path}`, {
     ...options,
-    credentials: "include",
+    credentials: "same-origin",
+    cache: "no-store",
     headers: {
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
@@ -15,5 +14,3 @@ export async function apiRequest(path, options = {}) {
   }
   return payload;
 }
-
-export { API_BASE_URL };
