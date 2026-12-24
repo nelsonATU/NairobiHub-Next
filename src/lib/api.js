@@ -1,4 +1,4 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "https://nairobihub-backend.vercel.app/api/v1").replace(/\/$/, "");
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "https://nairobihub-backend-git-main-nelsons-projects-9fe36c38.vercel.app/api/v1").replace(/\/$/, "");
 
 export async function apiRequest(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
