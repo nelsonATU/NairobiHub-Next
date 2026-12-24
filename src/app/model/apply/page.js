@@ -12,7 +12,7 @@ const initial = {
   listingType: "INDEPENDENT", displayName: "", shortDescription: "", description: "",
   gender: "WOMAN", orientation: "STRAIGHT", interestedIn: "EVERYONE", age: "",
   heightCm: "", weightKg: "", bodyType: "Medium build", nationality: "Kenyan",
-  phone: "", whatsapp: "", county: "", area: "", areaId: "", services: "", workingDays: [],
+  phone: "", whatsapp: "", county: "", area: "", areaId: "", serviceIds: [], workingDays: [],
   workingHours: "", profilePhotoUrl: "", agencyName: "", agencyEmail: "", agencyDescription: "",
 };
 
@@ -29,6 +29,8 @@ export default function JoinAsModelPage() {
   const [form, setForm] = useState(initial);
   const [areaResults, setAreaResults] = useState([]);
   const [areaSearching, setAreaSearching] = useState(false);
+  const [serviceOptions, setServiceOptions] = useState([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -42,6 +44,23 @@ export default function JoinAsModelPage() {
   }, [router]);
 
   const set = (key, value) => setForm(current => ({ ...current, [key]: value }));
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/services").then(result => {
+      if (active) setServiceOptions(result.services || []);
+    }).catch(() => {
+      if (active) setError("Could not load the services list. Please refresh and try again.");
+    }).finally(() => { if (active) setServicesLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const toggleService = id => setForm(current => ({
+    ...current,
+    serviceIds: current.serviceIds.includes(id)
+      ? current.serviceIds.filter(item => item !== id)
+      : [...current.serviceIds, id],
+  }));
 
   useEffect(() => {
     const query = form.area.trim();
@@ -142,8 +161,22 @@ export default function JoinAsModelPage() {
           <div className="model-form-grid">
             <Field label="Area / estate" required><div className="nh-area-search"><input required autoComplete="off" value={form.area} onChange={e => { setForm(current => ({ ...current, area: e.target.value, areaId: "", county: "" })); setAreaResults([]); }} placeholder="Search an area, estate or town"/>{areaSearching && <small>Searching areas...</small>}{areaResults.length > 0 && <div className="nh-area-results" role="listbox">{areaResults.map(item => <button type="button" key={item.id} onClick={() => { setForm(current => ({ ...current, area: item.name, areaId: item.id, county: item.county.name })); setAreaResults([]); }}><strong>{item.name}</strong><span>{item.county.name} County</span></button>)}</div>}</div></Field>
             <Field label="County (automatically filled)"><input value={form.county} readOnly placeholder="Select an area first"/></Field>
-            <Field label="Services (comma separated)"><input value={form.services} onChange={e => set("services",e.target.value)} placeholder="Enter services separated by commas"/></Field>
+            
             <Field label="Working hours"><input value={form.workingHours} onChange={e => set("workingHours",e.target.value)} placeholder="e.g. 9:00 AM - 6:00 PM"/></Field>
+          </div>
+          <div className="model-services-picker">
+            <span className="model-services-label">Services offered</span>
+            <p className="model-services-hint">Select all services that apply to this profile.</p>
+            {servicesLoading ? <small>Loading services...</small> : serviceOptions.length ? (
+              <div className="model-services-options">
+                {serviceOptions.map(service => (
+                  <label key={service.id} className={form.serviceIds.includes(service.id) ? "selected" : ""}>
+                    <input type="checkbox" checked={form.serviceIds.includes(service.id)} onChange={() => toggleService(service.id)} />
+                    <span><strong>{service.name}</strong>{service.description && <small>{service.description}</small>}</span>
+                  </label>
+                ))}
+              </div>
+            ) : <p className="model-services-hint">No services are currently available. Please try again later.</p>}
           </div>
           <div className="model-days"><span>Working days</span><div>{days.map(day => <label key={day}><input type="checkbox" checked={form.workingDays.includes(day)} onChange={() => toggleDay(day)}/>{day}</label>)}</div></div>
         </div>
