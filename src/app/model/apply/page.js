@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 
-const counties = ["Baringo","Bomet","Bungoma","Busia","Elgeyo-Marakwet","Embu","Garissa","Homa Bay","Isiolo","Kajiado","Kakamega","Kericho","Kiambu","Kilifi","Kirinyaga","Kisii","Kisumu","Kitui","Kwale","Laikipia","Lamu","Machakos","Makueni","Mandera","Marsabit","Meru","Migori","Mombasa","Murang'a","Nairobi","Nakuru","Nandi","Narok","Nyamira","Nyandarua","Nyeri","Samburu","Siaya","Taita-Taveta","Tana River","Tharaka-Nithi","Trans Nzoia","Turkana","Uasin Gishu","Vihiga","Wajir","West Pokot"];
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const bodyTypes = ["Skinny","Medium build","Athletic / muscular","Curvy","Big"];
 
@@ -13,7 +12,7 @@ const initial = {
   listingType: "INDEPENDENT", displayName: "", shortDescription: "", description: "",
   gender: "WOMAN", orientation: "STRAIGHT", interestedIn: "EVERYONE", age: "",
   heightCm: "", weightKg: "", bodyType: "Medium build", nationality: "Kenyan",
-  phone: "", whatsapp: "", county: "Nairobi", area: "", services: "", workingDays: [],
+  phone: "", whatsapp: "", county: "", area: "", areaId: "", services: "", workingDays: [],
   workingHours: "", profilePhotoUrl: "", agencyName: "", agencyEmail: "", agencyDescription: "",
 };
 
@@ -28,6 +27,8 @@ export default function JoinAsModelPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState(initial);
+  const [areaResults, setAreaResults] = useState([]);
+  const [areaSearching, setAreaSearching] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -41,6 +42,24 @@ export default function JoinAsModelPage() {
   }, [router]);
 
   const set = (key, value) => setForm(current => ({ ...current, [key]: value }));
+
+  useEffect(() => {
+    const query = form.area.trim();
+    if (query.length < 2 || form.areaId) { setAreaResults([]); return; }
+    let active = true;
+    const timer = setTimeout(async () => {
+      setAreaSearching(true);
+      try {
+        const result = await apiRequest(`/locations/areas/search?q=${encodeURIComponent(query)}`);
+        if (active) setAreaResults(result.areas || []);
+      } catch {
+        if (active) setAreaResults([]);
+      } finally {
+        if (active) setAreaSearching(false);
+      }
+    }, 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [form.area, form.areaId]);
   const toggleDay = day => setForm(current => ({
     ...current, workingDays: current.workingDays.includes(day)
       ? current.workingDays.filter(item => item !== day) : [...current.workingDays, day],
@@ -51,6 +70,7 @@ export default function JoinAsModelPage() {
     setSubmitting(true);
     setError("");
     try {
+      if (!form.areaId) throw new Error("Search for and select an area so we can automatically identify its county.");
       const payload = {
         ...form,
         age: form.age ? Number(form.age) : undefined,
@@ -120,8 +140,8 @@ export default function JoinAsModelPage() {
         <div className="model-form-section">
           <h2>Location and availability</h2>
           <div className="model-form-grid">
-            <Field label="County" required><input list="kenya-counties" required value={form.county} onChange={e => set("county",e.target.value)} placeholder="Choose or type a county"/><datalist id="kenya-counties">{counties.map(item => <option key={item} value={item}/>)}</datalist></Field>
-            <Field label="Area / estate" required><input required value={form.area} onChange={e => set("area",e.target.value)} placeholder="e.g. Westlands"/></Field>
+            <Field label="Area / estate" required><div className="nh-area-search"><input required autoComplete="off" value={form.area} onChange={e => { setForm(current => ({ ...current, area: e.target.value, areaId: "", county: "" })); setAreaResults([]); }} placeholder="Search an area, estate or town"/>{areaSearching && <small>Searching areas...</small>}{areaResults.length > 0 && <div className="nh-area-results" role="listbox">{areaResults.map(item => <button type="button" key={item.id} onClick={() => { setForm(current => ({ ...current, area: item.name, areaId: item.id, county: item.county.name })); setAreaResults([]); }}><strong>{item.name}</strong><span>{item.county.name} County</span></button>)}</div>}</div></Field>
+            <Field label="County (automatically filled)"><input value={form.county} readOnly placeholder="Select an area first"/></Field>
             <Field label="Services (comma separated)"><input value={form.services} onChange={e => set("services",e.target.value)} placeholder="Enter services separated by commas"/></Field>
             <Field label="Working hours"><input value={form.workingHours} onChange={e => set("workingHours",e.target.value)} placeholder="e.g. 9:00 AM - 6:00 PM"/></Field>
           </div>
