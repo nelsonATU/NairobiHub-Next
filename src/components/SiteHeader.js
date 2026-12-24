@@ -1,11 +1,43 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { UserRound, X, LogIn, UserPlus } from "lucide-react";
+import { UserRound, X, LogIn, UserPlus, LogOut, Heart, ShieldCheck } from "lucide-react";
+import { apiRequest } from "@/lib/api";
+
+const roleLabels = {
+  USER: "Member",
+  MODEL: "Model",
+  AGENCY_ADMIN: "Agency administrator",
+  SUPER_ADMIN: "Super administrator",
+};
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [signingOut, setSigningOut] = useState(false);
   const close = () => setOpen(false);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/auth/me")
+      .then(data => { if (active) setUser(data.user); })
+      .catch(() => { if (active) setUser(null); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await apiRequest("/auth/logout", { method: "POST" });
+    } finally {
+      setUser(null);
+      close();
+      setSigningOut(false);
+      window.location.assign("/");
+    }
+  }
 
   return <>
     <header className="header">
@@ -18,10 +50,23 @@ export default function SiteHeader() {
     {open && <div className="scrim" onClick={close}>
       <aside className="sidebar" onClick={e => e.stopPropagation()}>
         <div className="sidebar-top"><strong>Account</strong><button className="icon-button" onClick={close} aria-label="Close menu"><X/></button></div>
-        <p className="side-muted">Sign in to manage your account, save profiles and submit an application.</p>
-        <Link className="side-action" href="/signin" onClick={close}><LogIn size={17}/> Sign in</Link>
-        <Link className="side-action muted" href="/create-account" onClick={close}><UserPlus size={17}/> Create account</Link>
-        <Link className="side-action muted" href="/model/apply" onClick={close}>Join model program</Link>
+        {loading ? <p className="side-muted">Checking your session...</p> : user ? <>
+          <div className="account-chip">
+            <div className="avatar">{(user.name || user.email || "N").slice(0,1).toUpperCase()}</div>
+            <div><strong>{user.name || "NairobiHub member"}</strong><small>{user.email}</small><small>{roleLabels[user.role] || "Member"}</small></div>
+          </div>
+          <div className="sidebar-links">
+            <Link href="/favourites" onClick={close}><Heart size={17}/> Saved favourites</Link>
+            {user.role === "SUPER_ADMIN" && <div className="side-muted"><ShieldCheck size={16}/> Administrator account</div>}
+            {user.role === "USER" && <Link href="/model/apply" onClick={close}>Submit an advert application</Link>}
+          </div>
+          <button className="side-action muted" type="button" onClick={signOut} disabled={signingOut}><LogOut size={17}/> {signingOut ? "Signing out..." : "Sign out"}</button>
+        </> : <>
+          <p className="side-muted">Sign in to manage your account, save profiles and submit an application.</p>
+          <Link className="side-action" href="/signin" onClick={close}><LogIn size={17}/> Sign in</Link>
+          <Link className="side-action muted" href="/create-account" onClick={close}><UserPlus size={17}/> Create account</Link>
+          <Link className="side-action muted" href="/model/apply" onClick={close}>Join model program</Link>
+        </>}
       </aside>
     </div>}
   </>;
