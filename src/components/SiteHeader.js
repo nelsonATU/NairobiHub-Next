@@ -57,7 +57,7 @@ export default function SiteHeader() {
           </div>
           <div className="sidebar-links">
             <Link href="/favourites" onClick={close}><Heart size={17}/> Saved favourites</Link>
-            {user.role === "SUPER_ADMIN" && <div className="side-muted"><ShieldCheck size={16}/> Administrator account</div>}
+            {user.role === "SUPER_ADMIN" && <Link href="/admin/users" onClick={close}><ShieldCheck size={17}/> Manage users and roles</Link>}
             {user.role === "USER" && <Link href="/model/apply" onClick={close}>Submit an advert application</Link>}
           </div>
           <button className="side-action muted" type="button" onClick={signOut} disabled={signingOut}><LogOut size={17}/> {signingOut ? "Signing out..." : "Sign out"}</button>
