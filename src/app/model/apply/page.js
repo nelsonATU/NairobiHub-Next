@@ -59,7 +59,8 @@ export default function JoinAsModelPage() {
         services: form.services.split(",").map(item => item.trim()).filter(Boolean),
         workingDays: form.workingDays,
       };
-      delete payload.listingType;
+      if (!payload.agencyEmail) delete payload.agencyEmail;
+      if (!payload.profilePhotoUrl) delete payload.profilePhotoUrl;
       payload.listingType = form.listingType;
       await apiRequest("/auth/become-model", { method: "POST", body: JSON.stringify(payload) });
       window.location.assign(form.listingType === "AGENCY" ? "/agency/dashboard" : "/model/dashboard");
