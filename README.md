@@ -31,3 +31,18 @@ The frontend is intentionally not coupled to an authentication vendor. When the 
 - Password reset request and completion
 
 Configure the API base URL as a deployment environment variable when integration begins. Do not put private API secrets in `NEXT_PUBLIC_*` variables.
+
+
+## Backend integration
+
+The frontend uses the NestJS API deployed as the separate `nairobihub-backend` Vercel project. Set the server-only `BACKEND_API_URL` environment variable to the backend base URL (for example, `https://nairobihub-backend.vercel.app/api/v1`).
+
+Browser requests go through the same-origin Next.js API proxy at `/api/*`. The proxy forwards requests and the HttpOnly session cookie to the backend, avoiding browser cross-origin cookie restrictions.
+
+Authentication routes:
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/auth/me`
+- `POST /api/auth/logout`
+
+Super administrators manage account roles at `/admin/users`.
