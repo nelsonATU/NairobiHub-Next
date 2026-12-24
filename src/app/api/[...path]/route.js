@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 const API_BASE_URL = (
   process.env.BACKEND_API_URL ||
-  "https://nairobihub-backend-git-main-nelsons-projects-9fe36c38.vercel.app/api/v1"
+  "https://nairobihub-backend.vercel.app/api/v1"
 ).replace(/\/$/, "");
 
 async function proxy(request, context) {
