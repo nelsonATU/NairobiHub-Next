@@ -5,59 +5,132 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 
+const counties = ["Baringo","Bomet","Bungoma","Busia","Elgeyo-Marakwet","Embu","Garissa","Homa Bay","Isiolo","Kajiado","Kakamega","Kericho","Kiambu","Kilifi","Kirinyaga","Kisii","Kisumu","Kitui","Kwale","Laikipia","Lamu","Machakos","Makueni","Mandera","Marsabit","Meru","Migori","Mombasa","Murang'a","Nairobi","Nakuru","Nandi","Narok","Nyamira","Nyandarua","Nyeri","Samburu","Siaya","Taita-Taveta","Tana River","Tharaka-Nithi","Trans Nzoia","Turkana","Uasin Gishu","Vihiga","Wajir","West Pokot"];
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const bodyTypes = ["Skinny","Medium build","Athletic / muscular","Curvy","Big"];
+
+const initial = {
+  listingType: "INDEPENDENT", displayName: "", shortDescription: "", description: "",
+  gender: "WOMAN", orientation: "STRAIGHT", interestedIn: "EVERYONE", age: "",
+  heightCm: "", weightKg: "", bodyType: "Medium build", nationality: "Kenyan",
+  phone: "", whatsapp: "", county: "Nairobi", area: "", services: "", workingDays: [],
+  workingHours: "", profilePhotoUrl: "", agencyName: "", agencyEmail: "", agencyDescription: "",
+};
+
+function Field({ label, children, required = false }) {
+  return <label className="model-form-field"><span>{label}{required && <b> *</b>}</span>{children}</label>;
+}
+
 export default function JoinAsModelPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [joining, setJoining] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [form, setForm] = useState(initial);
 
   useEffect(() => {
     let active = true;
-    apiRequest("/auth/me")
-      .then(({ user: current }) => {
-        if (!active) return;
-        setUser(current);
-        if (current?.role === "MODEL") router.replace("/model/dashboard");
-      })
-      .catch(() => { if (active) setUser(null); })
-      .finally(() => { if (active) setLoading(false); });
+    apiRequest("/auth/me").then(({ user: current }) => {
+      if (!active) return;
+      setUser(current);
+      if (current?.role === "MODEL") router.replace("/model/dashboard");
+      if (current?.role === "AGENCY_ADMIN") router.replace("/agency/dashboard");
+    }).catch(() => { if (active) setUser(null); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [router]);
 
-  async function joinAsModel() {
-    setJoining(true);
+  const set = (key, value) => setForm(current => ({ ...current, [key]: value }));
+  const toggleDay = day => setForm(current => ({
+    ...current, workingDays: current.workingDays.includes(day)
+      ? current.workingDays.filter(item => item !== day) : [...current.workingDays, day],
+  }));
+
+  async function submit(event) {
+    event.preventDefault();
+    setSubmitting(true);
     setError("");
     try {
-      const result = await apiRequest("/auth/become-model", { method: "POST" });
-      setUser(result.user);
-      window.location.assign("/model/dashboard");
+      const payload = {
+        ...form,
+        age: form.age ? Number(form.age) : undefined,
+        heightCm: form.heightCm ? Number(form.heightCm) : undefined,
+        weightKg: form.weightKg ? Number(form.weightKg) : undefined,
+        services: form.services.split(",").map(item => item.trim()).filter(Boolean),
+        workingDays: form.workingDays,
+      };
+      delete payload.listingType;
+      payload.listingType = form.listingType;
+      await apiRequest("/auth/become-model", { method: "POST", body: JSON.stringify(payload) });
+      window.location.assign(form.listingType === "AGENCY" ? "/agency/dashboard" : "/model/dashboard");
     } catch (err) {
-      setError(err.message || "Unable to upgrade this account. Please try again.");
-      setJoining(false);
+      setError(err.message || "We could not create your model profile. Please check the form and try again.");
+      setSubmitting(false);
     }
   }
 
+  if (loading) return <main className="page-content"><div className="empty-state">Checking your account...</div></main>;
+  if (!user) return <main className="page-content"><section className="auth-card wide model-apply-card"><h1>Join NairobiHub</h1><p>Sign in to your member account before creating a model or agency profile.</p><div className="model-form-actions"><Link className="button primary" href="/signin">Sign in</Link><Link className="button" href="/create-account">Create account</Link></div></section></main>;
+  if (user.role !== "USER") return <main className="page-content"><section className="auth-card wide model-apply-card"><h1>Account already upgraded</h1><p>This account already has the role {user.role}.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section></main>;
+
   return <main className="page-content">
     <section className="auth-card wide model-apply-card">
-      <div className="eyebrow">NAIROBIHUB MODEL PROGRAM</div>
-      <h1>Join as a model</h1>
-      <p className="lead">Upgrade your NairobiHub member account to a model account and manage your adverts from one dashboard.</p>
-      {loading ? <p>Checking your account...</p> : !user ? <>
-        <p>You need to sign in with your normal NairobiHub account before joining the model program.</p>
-        <div className="model-form-actions"><Link className="button primary" href="/signin">Sign in</Link><Link className="button" href="/create-account">Create account</Link></div>
-      </> : user.role !== "USER" ? <>
-        <p>This account has the role <strong>{user.role}</strong> and cannot be upgraded through this page.</p>
-        <Link className="button primary" href="/">Return to NairobiHub</Link>
-      </> : <>
-        <div className="model-review">
-          <div><h3>Your account</h3><p>{user.name || "NairobiHub member"}</p><p>{user.email}</p><p>Current account: Member</p></div>
-          <div><h3>After upgrading</h3><p>Access the Model Dashboard.</p><p>View your adverts and their review status.</p><p>Manage your model profile from your account.</p></div>
+      <div className="eyebrow">NAIROBIHUB ADVERTISER PROGRAM</div>
+      <h1>Create your advertiser profile</h1>
+      <p className="lead">Choose whether you are registering as an independent model or an agency. Your account is upgraded only after the required profile information is submitted successfully.</p>
+      <form className="model-profile-form" onSubmit={submit}>
+        <div className="model-form-section">
+          <h2>Advertiser type</h2>
+          <div className="model-type-options">
+            <label className={form.listingType === "INDEPENDENT" ? "selected" : ""}><input type="radio" name="listingType" value="INDEPENDENT" checked={form.listingType === "INDEPENDENT"} onChange={() => set("listingType","INDEPENDENT")}/><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
+            <label className={form.listingType === "AGENCY" ? "selected" : ""}><input type="radio" name="listingType" value="AGENCY" checked={form.listingType === "AGENCY"} onChange={() => set("listingType","AGENCY")}/><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
+          </div>
         </div>
-        <p className="model-field-hint">By continuing, you confirm that you are at least 18 years old and will only publish lawful, accurate advertising content.</p>
+
+        {form.listingType === "AGENCY" && <div className="model-form-section">
+          <h2>Agency information</h2>
+          <div className="model-form-grid">
+            <Field label="Agency name" required><input required value={form.agencyName} onChange={e => set("agencyName",e.target.value)} placeholder="Your agency name"/></Field>
+            <Field label="Agency email"><input type="email" value={form.agencyEmail} onChange={e => set("agencyEmail",e.target.value)} placeholder="agency@example.com"/></Field>
+            <Field label="Agency description"><textarea value={form.agencyDescription} onChange={e => set("agencyDescription",e.target.value)} rows={3} placeholder="Briefly describe your agency"/></Field>
+          </div>
+        </div>}
+
+        <div className="model-form-section">
+          <h2>{form.listingType === "AGENCY" ? "Account representative profile" : "Your model profile"}</h2>
+          <div className="model-form-grid">
+            <Field label={form.listingType === "AGENCY" ? "Contact person / profile name" : "Display name"} required><input required minLength={2} maxLength={100} value={form.displayName} onChange={e => set("displayName",e.target.value)} placeholder="Name shown on your profile"/></Field>
+            <Field label="Phone number" required><input required type="tel" value={form.phone} onChange={e => set("phone",e.target.value)} placeholder="+254..."/></Field>
+            <Field label="WhatsApp number"><input type="tel" value={form.whatsapp} onChange={e => set("whatsapp",e.target.value)} placeholder="+254..."/></Field>
+            <Field label="Short description"><input maxLength={180} value={form.shortDescription} onChange={e => set("shortDescription",e.target.value)} placeholder="A short introduction"/></Field>
+            <Field label="About"><textarea rows={4} value={form.description} onChange={e => set("description",e.target.value)} placeholder="Tell visitors about the profile"/></Field>
+            <Field label="Gender"><select value={form.gender} onChange={e => set("gender",e.target.value)}><option value="WOMAN">Woman</option><option value="MAN">Man</option><option value="TRANSGENDER">Transgender</option><option value="OTHER">Other</option></select></Field>
+            <Field label="Orientation"><select value={form.orientation} onChange={e => set("orientation",e.target.value)}><option value="STRAIGHT">Straight</option><option value="GAY">Gay</option><option value="BISEXUAL">Bisexual</option><option value="OTHER">Other</option></select></Field>
+            <Field label="Interested in"><select value={form.interestedIn} onChange={e => set("interestedIn",e.target.value)}><option value="EVERYONE">Everyone</option><option value="WOMEN">Women</option><option value="MEN">Men</option><option value="TRANSGENDER">Transgender</option></select></Field>
+            <Field label="Age (18+)"><input type="number" min="18" max="99" value={form.age} onChange={e => set("age",e.target.value)} placeholder="18 or above"/></Field>
+            <Field label="Height (cm)"><input type="number" min="100" max="250" value={form.heightCm} onChange={e => set("heightCm",e.target.value)} placeholder="Height in centimetres"/></Field>
+            <Field label="Weight (kg)"><input type="number" min="30" max="300" value={form.weightKg} onChange={e => set("weightKg",e.target.value)} placeholder="Weight in kilograms"/></Field>
+            <Field label="Body type"><select value={form.bodyType} onChange={e => set("bodyType",e.target.value)}>{bodyTypes.map(item => <option key={item}>{item}</option>)}</select></Field>
+            <Field label="Nationality"><input value={form.nationality} onChange={e => set("nationality",e.target.value)} placeholder="Nationality"/></Field>
+            <Field label="Profile photo URL"><input type="url" value={form.profilePhotoUrl} onChange={e => set("profilePhotoUrl",e.target.value)} placeholder="https://..."/></Field>
+          </div>
+        </div>
+
+        <div className="model-form-section">
+          <h2>Location and availability</h2>
+          <div className="model-form-grid">
+            <Field label="County" required><input list="kenya-counties" required value={form.county} onChange={e => set("county",e.target.value)} placeholder="Choose or type a county"/><datalist id="kenya-counties">{counties.map(item => <option key={item} value={item}/>)}</datalist></Field>
+            <Field label="Area / estate" required><input required value={form.area} onChange={e => set("area",e.target.value)} placeholder="e.g. Westlands"/></Field>
+            <Field label="Services (comma separated)"><input value={form.services} onChange={e => set("services",e.target.value)} placeholder="Enter services separated by commas"/></Field>
+            <Field label="Working hours"><input value={form.workingHours} onChange={e => set("workingHours",e.target.value)} placeholder="e.g. 9:00 AM - 6:00 PM"/></Field>
+          </div>
+          <div className="model-days"><span>Working days</span><div>{days.map(day => <label key={day}><input type="checkbox" checked={form.workingDays.includes(day)} onChange={() => toggleDay(day)}/>{day}</label>)}</div></div>
+        </div>
+
+        <p className="model-field-hint">You must be at least 18 years old to advertise. Submit accurate information and only content you have the right to publish. Agency submissions create an Agency account; independent submissions create a Model account.</p>
         {error && <p className="model-form-error" role="alert">{error}</p>}
-        <div className="model-form-actions"><button className="button primary" type="button" onClick={joinAsModel} disabled={joining}>{joining ? "Upgrading account..." : "Upgrade to model account"}</button></div>
-      </>}
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={submitting}>{submitting ? "Creating profile..." : form.listingType === "AGENCY" ? "Create agency account" : "Upgrade to model account"}</button></div>
+      </form>
     </section>
   </main>;
 }
