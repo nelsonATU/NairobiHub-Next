@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { UserRound, X, LogIn, UserPlus, LogOut, Heart, ShieldCheck } from "lucide-react";
+import { UserRound, X, LogIn, UserPlus, LogOut, Heart, ShieldCheck, LayoutDashboard, Sparkles } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
 const roleLabels = {
@@ -57,15 +57,16 @@ export default function SiteHeader() {
           </div>
           <div className="sidebar-links">
             <Link href="/favourites" onClick={close}><Heart size={17}/> Saved favourites</Link>
+            {user.role === "USER" && <Link href="/model/apply" onClick={close}><Sparkles size={17}/> Join as a model</Link>}
+            {user.role === "MODEL" && <Link href="/model/dashboard" onClick={close}><LayoutDashboard size={17}/> Model dashboard</Link>}
+            {user.role === "AGENCY_ADMIN" && <Link href="/agency/dashboard" onClick={close}><LayoutDashboard size={17}/> Agency dashboard</Link>}
             {user.role === "SUPER_ADMIN" && <Link href="/admin/users" onClick={close}><ShieldCheck size={17}/> Manage users and roles</Link>}
-            {user.role === "USER" && <Link href="/model/apply" onClick={close}>Submit an advert application</Link>}
           </div>
           <button className="side-action muted" type="button" onClick={signOut} disabled={signingOut}><LogOut size={17}/> {signingOut ? "Signing out..." : "Sign out"}</button>
         </> : <>
           <p className="side-muted">Sign in to manage your account, save profiles and submit an application.</p>
           <Link className="side-action" href="/signin" onClick={close}><LogIn size={17}/> Sign in</Link>
           <Link className="side-action muted" href="/create-account" onClick={close}><UserPlus size={17}/> Create account</Link>
-          <Link className="side-action muted" href="/model/apply" onClick={close}>Join model program</Link>
         </>}
       </aside>
     </div>}
