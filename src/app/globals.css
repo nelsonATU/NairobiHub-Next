@@ -491,3 +491,17 @@
 .site-footer-disclaimer{max-width:1000px;margin:0 auto 22px;color:#b7b0a9;font-size:12px;line-height:1.85;text-align:left}
 .site-footer-bottom{padding-top:16px;border-top:1px solid #29231f;color:#777;font-size:11px;line-height:1.6;text-align:center}
 @media(max-width:600px){.site-footer{padding:24px 16px calc(30px + env(safe-area-inset-bottom))}.site-footer-disclaimer{font-size:11px;line-height:1.75;margin-bottom:18px}.site-footer-bottom{font-size:10px}}
+
+
+/* Super administrator user management */
+.nh-admin-message{margin:18px 0;padding:12px 15px;border:1px solid #365b42;background:#101b13;color:#c8e6ce;border-radius:8px;font-size:13px}
+.nh-admin-message.error{border-color:#75413c;background:#1b1110;color:#f0c4bf}
+.nh-admin-table-wrap{overflow-x:auto;border:1px solid #303030;border-radius:12px;background:#101010}
+.nh-admin-table{width:100%;border-collapse:collapse;min-width:760px;text-align:left}
+.nh-admin-table th,.nh-admin-table td{padding:15px;border-bottom:1px solid #292929;font-size:13px;vertical-align:middle}
+.nh-admin-table th{color:#aaa;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.nh-admin-table td small{display:block;color:#999;margin-top:4px}
+.nh-admin-table select{background:#0b0b0b;color:#eee;border:1px solid #444;border-radius:6px;padding:9px;min-width:150px}
+.nh-role-pill{display:inline-block;border:1px solid #514032;color:#d4a17f;border-radius:20px;padding:5px 9px;font-size:11px}
+.nh-admin-table .button{padding:9px 13px;font-size:12px}
+@media(max-width:760px){.nh-admin-table-wrap{margin:0 -2px}}
