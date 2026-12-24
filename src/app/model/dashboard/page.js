@@ -56,7 +56,6 @@ export default function ModelDashboardPage() {
     <div className="eyebrow">MODEL ACCOUNT</div>
     <div className="model-dashboard-heading">
       <div><h1>Model dashboard</h1><p className="lead">Manage your NairobiHub adverts and track their status.</p></div>
-      <Link className="button primary" href="/model/advert/new">Create advert</Link>
     </div>
     {user && <p className="model-dashboard-welcome">Signed in as <strong>{user.name || user.email}</strong></p>}
     {error && <p className="model-form-error" role="alert">{error}</p>}
@@ -71,7 +70,6 @@ export default function ModelDashboardPage() {
         {listings.length === 0 ? <div className="empty-state">
           <h2>No adverts yet</h2>
           <p>Your adverts will appear here once you have submitted them. You can track review and publication status from this dashboard.</p>
-          <Link className="button primary" href="/model/advert/new">Create your first advert</Link>
         </div> : <div className="model-advert-list">
           {listings.map((listing) => <article className="model-advert-card" key={listing.id}>
             {listing.media?.[0]?.url ? <img src={listing.media[0].url} alt="" /> : <div className="model-advert-placeholder">NH</div>}
