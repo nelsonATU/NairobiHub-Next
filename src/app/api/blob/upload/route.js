@@ -35,7 +35,7 @@ export async function POST(request) {
           allowedContentTypes: kind === "image"
             ? ["image/webp"]
             : ["video/webm"],
-          maximumSizeInBytes: kind === "image" ? 5 * 1024 * 1024 : 25 * 1024 * 1024,
+          maximumSizeInBytes: kind === "image" ? 2 * 1024 * 1024 : 200 * 1024 * 1024,
           addRandomSuffix: true,
           tokenPayload: JSON.stringify({ userId: user.id, kind }),
         };
