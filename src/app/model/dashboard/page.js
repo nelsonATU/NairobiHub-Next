@@ -80,7 +80,8 @@ async function compressDashboardVideo(file) {
     URL.revokeObjectURL(sourceUrl);
   }
 }
-\nexport default function ModelDashboardPage() {
+
+export default function ModelDashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [listings, setListings] = useState([]);
