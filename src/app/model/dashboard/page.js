@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
+import { upload } from "@vercel/blob/client";
 
 const statusLabels = {
   DRAFT: "Draft",
@@ -13,7 +14,73 @@ const statusLabels = {
   SUSPENDED: "Suspended",
 };
 
-export default function ModelDashboardPage() {
+
+const MAX_MEDIA_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_MEDIA_VIDEO_BYTES = 200 * 1024 * 1024;
+
+async function compressDashboardImage(file) {
+  if (!file.type.startsWith("image/") || file.size > MAX_MEDIA_IMAGE_BYTES) throw new Error("Each image must be 2 MB or smaller.");
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("Image compression failed.")), "image/webp", 0.82));
+  if (blob.size > MAX_MEDIA_IMAGE_BYTES) throw new Error("Compressed image exceeds 2 MB. Choose a smaller image.");
+  return new File([blob], file.name.replace(/\\.[^.]+$/, "") + ".webp", { type: "image/webp" });
+}
+
+async function compressDashboardVideo(file) {
+  if (!file.type.startsWith("video/") || file.size > MAX_MEDIA_VIDEO_BYTES) throw new Error("Each video must be 200 MB or smaller.");
+  if (typeof MediaRecorder === "undefined") throw new Error("This browser cannot compress video. Use a recent Chrome browser.");
+  const sourceUrl = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  video.preload = "metadata";
+  video.playsInline = true;
+  video.src = sourceUrl;
+  try {
+    await new Promise((resolve, reject) => { video.onloadedmetadata = resolve; video.onerror = () => reject(new Error("The selected video could not be read.")); });
+    const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(2, Math.round(video.videoWidth * scale / 2) * 2);
+    canvas.height = Math.max(2, Math.round(video.videoHeight * scale / 2) * 2);
+    const ctx = canvas.getContext("2d");
+    const sourceStream = video.captureStream?.();
+    if (!sourceStream) throw new Error("Video compression is not supported in this browser.");
+    const stream = canvas.captureStream(24);
+    sourceStream.getAudioTracks().forEach(track => stream.addTrack(track));
+    const mimeType = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(type => MediaRecorder.isTypeSupported(type));
+    if (!mimeType) throw new Error("WebM video compression is not supported in this browser.");
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 });
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    const stopped = new Promise((resolve, reject) => { recorder.onerror = () => reject(new Error("Video compression failed.")); recorder.onstop = resolve; });
+    recorder.start(250);
+    await video.play();
+    await new Promise(resolve => {
+      const draw = () => {
+        if (video.ended || video.paused) return resolve();
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        requestAnimationFrame(draw);
+      };
+      draw();
+      video.onended = resolve;
+    });
+    if (!video.ended) video.pause();
+    recorder.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: "video/webm" });
+    if (!blob.size || blob.size > MAX_MEDIA_VIDEO_BYTES) throw new Error("Compressed video must be smaller than 200 MB.");
+    return new File([blob], file.name.replace(/\\.[^.]+$/, "") + ".webm", { type: "video/webm" });
+  } finally {
+    video.pause();
+    video.src = "";
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+\nexport default function ModelDashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [listings, setListings] = useState([]);
@@ -25,6 +92,7 @@ export default function ModelDashboardPage() {
   const [paymentMessage, setPaymentMessage] = useState("");
   const [awaitingPayment, setAwaitingPayment] = useState(false);
   const [waitingListingId, setWaitingListingId] = useState("");
+  const [mediaBusyListingId, setMediaBusyListingId] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -52,6 +120,61 @@ export default function ModelDashboardPage() {
     return () => { active = false; };
   }, [router]);
 
+  async function addAdvertMedia(listing, files, type) {
+    if (!files?.length) return;
+    const subscription = listing.subscriptions?.find(item => item.status === "ACTIVE" && item.expiresAt && new Date(item.expiresAt) > new Date());
+    const plan = subscription?.plan;
+    if (subscription?.status !== "ACTIVE" || !subscription.expiresAt || new Date(subscription.expiresAt) <= new Date()) {
+      setPaymentMessage("Activate or renew your subscription before uploading additional media.");
+      return;
+    }
+    const imageCount = listing.media?.filter(item => item.type === "IMAGE").length || 0;
+    const galleryCount = Math.max(0, imageCount - 1);
+    const videoCount = listing.media?.filter(item => item.type === "VIDEO").length || 0;
+    const remaining = type === "IMAGE"
+      ? Math.max(0, (plan?.maxGalleryImages || 0) - galleryCount)
+      : Math.max(0, (plan?.maxVideos || 0) - videoCount);
+    if (files.length > remaining) {
+      setPaymentMessage(`Your ${plan?.name || "current"} plan has room for only ${remaining} more ${type === "IMAGE" ? "gallery image(s)" : "video(s)"}.`);
+      return;
+    }
+    setMediaBusyListingId(listing.id);
+    setPaymentMessage("");
+    try {
+      for (const file of files) {
+        const isImage = type === "IMAGE";
+        if (isImage && (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024)) {
+          throw new Error("Each additional image must be an image file no larger than 2 MB.");
+        }
+        if (!isImage && (!file.type.startsWith("video/") || file.size > 200 * 1024 * 1024)) {
+          throw new Error("Each video must be a video file no larger than 200 MB.");
+        }
+        const kind = isImage ? "image" : "video";
+        const processedFile = isImage ? await compressDashboardImage(file) : await compressDashboardVideo(file);
+        const ext = isImage ? "webp" : "webm";
+        const pathname = `model-profiles/${user.id}/${kind}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const blob = await upload(pathname, processedFile, {
+          access: "public",
+          handleUploadUrl: "/api/blob/upload",
+          clientPayload: JSON.stringify({ kind }),
+        });
+        await apiRequest(`/listings/${listing.id}/media`, {
+          method: "POST",
+          body: JSON.stringify({ url: blob.url, type }),
+        });
+      }
+      const result = await apiRequest("/users/me/listings");
+      setListings(Array.isArray(result.listings) ? result.listings : []);
+      setPaymentMessage(type === "IMAGE" ? "Gallery images uploaded successfully." : "Videos uploaded successfully. They will appear in the public Videos directory while your subscription is active.");
+    } catch (err) {
+      setPaymentMessage(err.message || "Media upload failed.");
+      const result = await apiRequest("/users/me/listings").catch(() => null);
+      if (result) setListings(Array.isArray(result.listings) ? result.listings : []);
+    } finally {
+      setMediaBusyListingId("");
+    }
+  }
+
   async function startCheckout(listing) {
     const selectedPlanId = document.getElementById("advert-plan-" + listing.id)?.value;
     if (!selectedPlanId) { setPaymentMessage("Choose a subscription plan first."); return; }
@@ -74,7 +197,7 @@ export default function ModelDashboardPage() {
         if (!active) return;
         const nextListings = Array.isArray(result.listings) ? result.listings : [];
         setListings(nextListings);
-        const paid = nextListings.some(item => item.id === waitingListingId && item.subscriptions?.[0]?.status === "ACTIVE");
+        const paid = nextListings.some(item => item.id === waitingListingId && item.subscriptions?.some(sub => sub.status === "ACTIVE" && sub.expiresAt && new Date(sub.expiresAt) > new Date()));
         if (paid) { setPaymentMessage("Payment confirmed. Your advert subscription is active."); setAwaitingPayment(false); setWaitingListingId(""); }
       } catch {}
     }, 5000);
@@ -115,7 +238,27 @@ export default function ModelDashboardPage() {
               {listing.shortDescription && <p>{listing.shortDescription}</p>}
               <span className={"model-advert-status status-" + String(listing.status).toLowerCase()}>{statusLabels[listing.status] || listing.status}</span>
               <span className={"model-advert-status " + (listing.isPublished ? "status-approved" : "status-suspended")}>{listing.isPublished ? "Subscription active · Public" : "Not public · Subscription required"}</span>
-              {listing.subscriptions?.[0] && <p className="model-subscription-summary">{listing.subscriptions[0].plan?.name} · {listing.subscriptions[0].status}{listing.subscriptions[0].expiresAt ? " · Expires " + new Date(listing.subscriptions[0].expiresAt).toLocaleDateString() : ""}</p>}
+              {(() => {
+                const subscription = listing.subscriptions?.find(item => item.status === "ACTIVE" && item.expiresAt && new Date(item.expiresAt) > new Date()) || listing.subscriptions?.[0];
+                return subscription ? <p className="model-subscription-summary">{subscription.plan?.name} · {subscription.status}{subscription.expiresAt ? " · Expires " + new Date(subscription.expiresAt).toLocaleDateString() : ""}</p> : null;
+              })()}
+              {(() => {
+                const subscription = listing.subscriptions?.find(item => item.status === "ACTIVE" && item.expiresAt && new Date(item.expiresAt) > new Date());
+                const plan = subscription?.plan;
+                const active = Boolean(subscription);
+                const images = listing.media?.filter(item => item.type === "IMAGE").length || 0;
+                const gallery = Math.max(0, images - 1);
+                const videos = listing.media?.filter(item => item.type === "VIDEO").length || 0;
+                return <div className="model-subscription-media">
+                  <strong>Media allowance</strong>
+                  <p>Gallery images: {gallery} / {plan?.maxGalleryImages ?? 0} · Videos: {videos} / {plan?.maxVideos ?? 0}</p>
+                  {active ? <>
+                    <label>Upload additional photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={mediaBusyListingId === listing.id || gallery >= plan.maxGalleryImages} onChange={event => { const files = Array.from(event.target.files || []); event.target.value = ""; addAdvertMedia(listing, files, "IMAGE"); }} /></label>
+                    <label>Upload videos<input type="file" accept="video/mp4,video/webm,video/quicktime" multiple disabled={mediaBusyListingId === listing.id || videos >= plan.maxVideos} onChange={event => { const files = Array.from(event.target.files || []); event.target.value = ""; addAdvertMedia(listing, files, "VIDEO"); }} /></label>
+                    {mediaBusyListingId === listing.id && <small>Uploading media…</small>}
+                  </> : <small>Activate a subscription to upload additional photos and videos.</small>}
+                </div>;
+              })()}
             </div>
             <div className="model-advert-actions">
               {listing.isPublished && <Link href={"/author/" + listing.slug}>View advert</Link>}
