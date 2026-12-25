@@ -23,7 +23,6 @@ const initial = {
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 200 * 1024 * 1024;
-const MAX_VIDEO_SECONDS = 90;
 
 function canvasToWebp(canvas, quality = 0.82) {
   return new Promise((resolve, reject) => canvas.toBlob(blob => {
@@ -72,9 +71,6 @@ async function compressVideo(file) {
       video.onloadedmetadata = resolve;
       video.onerror = () => reject(new Error("The selected video could not be read."));
     });
-    if (!Number.isFinite(video.duration) || video.duration > MAX_VIDEO_SECONDS) {
-      throw new Error("Videos must be 90 seconds or shorter.");
-    }
     const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(2, Math.round(video.videoWidth * scale / 2) * 2);
@@ -374,7 +370,7 @@ export default function JoinAsModelPage() {
             <Field label="Working hours"><input value={form.workingHours} onChange={e => set("workingHours",e.target.value)} placeholder="e.g. 9:00 AM - 6:00 PM"/></Field>
           </div>
           <div className="model-services-picker">
-            <span className="model-services-label">Services offered</span>
+            <span className="model-services-label">Select all the services you offer</span>
             <p className="model-services-hint">Select all services that apply to this profile.</p>
             {servicesLoading ? <small>Loading services...</small> : serviceOptions.length ? (
               <div className="model-services-options">
