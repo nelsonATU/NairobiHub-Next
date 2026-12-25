@@ -195,26 +195,71 @@ export default function JoinAsModelPage() {
 
   async function submit(event) {
     event.preventDefault();
+    if (!profilePhoto) {
+      setError("A profile picture is required before you can continue.");
+      return;
+    }
     setSubmitting(true);
+    setMediaBusy(true);
     setError("");
     try {
       if (!form.areaId) throw new Error("Search for and select an area so we can automatically identify its county.");
+
+      setMediaProgress("Compressing profile picture...");
+      const compressedProfile = await compressImage(profilePhoto);
+      setMediaProgress("Uploading profile picture...");
+      const profilePhotoUrl = await uploadProfileMedia(
+        compressedProfile, "image", user.id,
+        percent => setMediaProgress("Uploading profile picture: " + Math.round(percent) + "%")
+      );
+
+      const galleryImageUrls = [];
+      for (let i = 0; i < galleryFiles.length; i++) {
+        setMediaProgress("Compressing gallery image " + (i + 1) + " of " + galleryFiles.length + "...");
+        const compressed = await compressImage(galleryFiles[i]);
+        setMediaProgress("Uploading gallery image " + (i + 1) + " of " + galleryFiles.length + "...");
+        galleryImageUrls.push(await uploadProfileMedia(
+          compressed, "image", user.id,
+          percent => setMediaProgress("Uploading gallery image " + (i + 1) + ": " + Math.round(percent) + "%")
+        ));
+      }
+
+      let introVideoUrl;
+      if (videoFile) {
+        setMediaProgress("Compressing video...");
+        const compressedVideo = await compressVideo(videoFile);
+        setMediaProgress("Uploading compressed video...");
+        introVideoUrl = await uploadProfileMedia(
+          compressedVideo, "video", user.id,
+          percent => setMediaProgress("Uploading video: " + Math.round(percent) + "%")
+        );
+      }
+
+      const {
+        profilePhotoUrl: unusedPhotoUrl,
+        galleryImageUrls: unusedGalleryUrls,
+        introVideoUrl: unusedVideoUrl,
+        ...formData
+      } = form;
       const payload = {
-        ...form,
+        ...formData,
+        profilePhotoUrl,
+        galleryImageUrls,
+        ...(introVideoUrl ? { introVideoUrl } : {}),
         age: form.age ? Number(form.age) : undefined,
         heightCm: form.heightCm ? Number(form.heightCm) : undefined,
         weightKg: form.weightKg ? Number(form.weightKg) : undefined,
-        services: form.services.split(",").map(item => item.trim()).filter(Boolean),
+        serviceIds: form.serviceIds,
         workingDays: form.workingDays,
       };
       if (!payload.agencyEmail) delete payload.agencyEmail;
-      if (!payload.profilePhotoUrl) delete payload.profilePhotoUrl;
-      payload.listingType = form.listingType;
       await apiRequest("/auth/become-model", { method: "POST", body: JSON.stringify(payload) });
       window.location.assign(form.listingType === "AGENCY" ? "/agency/dashboard" : "/model/dashboard");
     } catch (err) {
       setError(err.message || "We could not create your model profile. Please check the form and try again.");
       setSubmitting(false);
+      setMediaBusy(false);
+      setMediaProgress("");
     }
   }
 
@@ -261,8 +306,39 @@ export default function JoinAsModelPage() {
             <Field label="Weight (kg)"><input type="number" min="30" max="300" value={form.weightKg} onChange={e => set("weightKg",e.target.value)} placeholder="Weight in kilograms"/></Field>
             <Field label="Body type"><select value={form.bodyType} onChange={e => set("bodyType",e.target.value)}>{bodyTypes.map(item => <option key={item}>{item}</option>)}</select></Field>
             <Field label="Nationality"><input value={form.nationality} onChange={e => set("nationality",e.target.value)} placeholder="Nationality"/></Field>
-            <Field label="Profile photo URL"><input type="url" value={form.profilePhotoUrl} onChange={e => set("profilePhotoUrl",e.target.value)} placeholder="https://..."/></Field>
           </div>
+        </div>
+
+        <div className="model-form-section">
+          <h2>Profile media</h2>
+          <p className="model-media-note">Images are resized and compressed to WebP. Videos are compressed in your browser to a smaller 720p-or-lower WebM file before upload.</p>
+          <div className="model-media-grid">
+            <div className="model-media-upload">
+              <label className="model-form-field">
+                <span>Profile picture <b>*</b></span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={event => setProfilePhoto(event.target.files?.[0] || null)} />
+              </label>
+              {profilePreview && <img className="model-media-profile-preview" src={profilePreview} alt="Profile picture preview" />}
+              <small>Required · JPG, PNG or WebP · maximum 8 MB before compression</small>
+            </div>
+            <div className="model-media-upload">
+              <label className="model-form-field">
+                <span>Additional photos</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event => setGalleryFiles(Array.from(event.target.files || []).slice(0, 8))} />
+              </label>
+              <small>Optional · up to 8 images · maximum 8 MB each</small>
+              {galleryPreviews.length > 0 && <div className="model-media-gallery">{galleryPreviews.map((src, index) => <img key={src} src={src} alt={"Gallery preview " + (index + 1)} />)}</div>}
+            </div>
+            <div className="model-media-upload model-media-video">
+              <label className="model-form-field">
+                <span>Profile video</span>
+                <input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={event => setVideoFile(event.target.files?.[0] || null)} />
+              </label>
+              <small>Optional · up to 90 seconds · maximum 50 MB before compression</small>
+              {videoPreview && <video className="model-media-video-preview" src={videoPreview} controls playsInline />}
+            </div>
+          </div>
+          {mediaProgress && <p className="model-media-progress" role="status">{mediaProgress}</p>}
         </div>
 
         <div className="model-form-section">
@@ -292,7 +368,7 @@ export default function JoinAsModelPage() {
 
         <p className="model-field-hint">You must be at least 18 years old to advertise. Submit accurate information and only content you have the right to publish. Agency submissions create an Agency account; independent submissions create a Model account.</p>
         {error && <p className="model-form-error" role="alert">{error}</p>}
-        <div className="model-form-actions"><button className="button primary" type="submit" disabled={submitting || mediaBusy || !profilePhoto}>{submitting ? "Creating profile..." : form.listingType === "AGENCY" ? "Create agency account" : "Upgrade to model account"}</button></div>
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={submitting || mediaBusy}>{submitting ? "Creating profile..." : form.listingType === "AGENCY" ? "Create agency account" : "Upgrade to model account"}</button></div>
       </form>
     </section>
   </main>;
