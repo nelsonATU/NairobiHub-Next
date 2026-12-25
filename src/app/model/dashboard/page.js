@@ -23,6 +23,7 @@ export default function ModelDashboardPage() {
   const [paymentPhone, setPaymentPhone] = useState("");
   const [payingListingId, setPayingListingId] = useState("");
   const [paymentMessage, setPaymentMessage] = useState("");
+  const [awaitingPayment, setAwaitingPayment] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -57,9 +58,26 @@ export default function ModelDashboardPage() {
     try {
       const result = await apiRequest("/subscriptions/checkout", { method: "POST", body: JSON.stringify({ listingId: listing.id, planId: selectedPlanId, phoneNumber: paymentPhone || listing.phone }) });
       setPaymentMessage(result.message || "M-Pesa payment request sent. Complete the prompt on your phone.");
+      setAwaitingPayment(true);
     } catch (err) { setPaymentMessage(err.message || "Could not start payment."); }
     finally { setPayingListingId(""); }
   }
+
+  useEffect(() => {
+    if (!awaitingPayment) return;
+    let active = true;
+    const timer = setInterval(async () => {
+      try {
+        const result = await apiRequest("/users/me/listings");
+        if (!active) return;
+        const nextListings = Array.isArray(result.listings) ? result.listings : [];
+        setListings(nextListings);
+        const paid = nextListings.some(item => item.subscriptions?.[0]?.status === "ACTIVE");
+        if (paid) { setPaymentMessage("Payment confirmed. Your advert subscription is active."); setAwaitingPayment(false); }
+      } catch {}
+    }, 5000);
+    return () => { active = false; clearInterval(timer); };
+  }, [awaitingPayment]);
 
   const counts = {
     total: listings.length,
