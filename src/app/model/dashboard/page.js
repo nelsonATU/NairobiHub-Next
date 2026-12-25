@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
+import { upload } from "@vercel/blob/client";
 
 const statusLabels = {
   DRAFT: "Draft",
@@ -25,6 +26,7 @@ export default function ModelDashboardPage() {
   const [paymentMessage, setPaymentMessage] = useState("");
   const [awaitingPayment, setAwaitingPayment] = useState(false);
   const [waitingListingId, setWaitingListingId] = useState("");
+  const [mediaBusyListingId, setMediaBusyListingId] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -51,6 +53,60 @@ export default function ModelDashboardPage() {
     load();
     return () => { active = false; };
   }, [router]);
+
+  async function addAdvertMedia(listing, files, type) {
+    if (!files?.length) return;
+    const subscription = listing.subscriptions?.[0];
+    const plan = subscription?.plan;
+    if (subscription?.status !== "ACTIVE" || !subscription.expiresAt || new Date(subscription.expiresAt) <= new Date()) {
+      setPaymentMessage("Activate or renew your subscription before uploading additional media.");
+      return;
+    }
+    const imageCount = listing.media?.filter(item => item.type === "IMAGE").length || 0;
+    const galleryCount = Math.max(0, imageCount - 1);
+    const videoCount = listing.media?.filter(item => item.type === "VIDEO").length || 0;
+    const remaining = type === "IMAGE"
+      ? Math.max(0, (plan?.maxGalleryImages || 0) - galleryCount)
+      : Math.max(0, (plan?.maxVideos || 0) - videoCount);
+    if (files.length > remaining) {
+      setPaymentMessage(`Your ${plan?.name || "current"} plan has room for only ${remaining} more ${type === "IMAGE" ? "gallery image(s)" : "video(s)"}.`);
+      return;
+    }
+    setMediaBusyListingId(listing.id);
+    setPaymentMessage("");
+    try {
+      for (const file of files) {
+        const isImage = type === "IMAGE";
+        if (isImage && (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024)) {
+          throw new Error("Each additional image must be an image file no larger than 2 MB.");
+        }
+        if (!isImage && (!file.type.startsWith("video/") || file.size > 200 * 1024 * 1024)) {
+          throw new Error("Each video must be a video file no larger than 200 MB.");
+        }
+        const kind = isImage ? "image" : "video";
+        const ext = file.name.split(".").pop()?.toLowerCase() || (isImage ? "webp" : "mp4");
+        const pathname = `model-profiles/${user.id}/${kind}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const blob = await upload(pathname, file, {
+          access: "public",
+          handleUploadUrl: "/api/blob/upload",
+          clientPayload: JSON.stringify({ kind }),
+        });
+        await apiRequest(`/listings/${listing.id}/media`, {
+          method: "POST",
+          body: JSON.stringify({ url: blob.url, type }),
+        });
+      }
+      const result = await apiRequest("/users/me/listings");
+      setListings(Array.isArray(result.listings) ? result.listings : []);
+      setPaymentMessage(type === "IMAGE" ? "Gallery images uploaded successfully." : "Videos uploaded successfully. They will appear in the public Videos directory while your subscription is active.");
+    } catch (err) {
+      setPaymentMessage(err.message || "Media upload failed.");
+      const result = await apiRequest("/users/me/listings").catch(() => null);
+      if (result) setListings(Array.isArray(result.listings) ? result.listings : []);
+    } finally {
+      setMediaBusyListingId("");
+    }
+  }
 
   async function startCheckout(listing) {
     const selectedPlanId = document.getElementById("advert-plan-" + listing.id)?.value;
@@ -116,6 +172,23 @@ export default function ModelDashboardPage() {
               <span className={"model-advert-status status-" + String(listing.status).toLowerCase()}>{statusLabels[listing.status] || listing.status}</span>
               <span className={"model-advert-status " + (listing.isPublished ? "status-approved" : "status-suspended")}>{listing.isPublished ? "Subscription active · Public" : "Not public · Subscription required"}</span>
               {listing.subscriptions?.[0] && <p className="model-subscription-summary">{listing.subscriptions[0].plan?.name} · {listing.subscriptions[0].status}{listing.subscriptions[0].expiresAt ? " · Expires " + new Date(listing.subscriptions[0].expiresAt).toLocaleDateString() : ""}</p>}
+              {(() => {
+                const subscription = listing.subscriptions?.[0];
+                const plan = subscription?.plan;
+                const active = subscription?.status === "ACTIVE" && subscription.expiresAt && new Date(subscription.expiresAt) > new Date();
+                const images = listing.media?.filter(item => item.type === "IMAGE").length || 0;
+                const gallery = Math.max(0, images - 1);
+                const videos = listing.media?.filter(item => item.type === "VIDEO").length || 0;
+                return <div className="model-subscription-media">
+                  <strong>Media allowance</strong>
+                  <p>Gallery images: {gallery} / {plan?.maxGalleryImages ?? 0} · Videos: {videos} / {plan?.maxVideos ?? 0}</p>
+                  {active ? <>
+                    <label>Upload additional photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={mediaBusyListingId === listing.id || gallery >= plan.maxGalleryImages} onChange={event => { const files = Array.from(event.target.files || []); event.target.value = ""; addAdvertMedia(listing, files, "IMAGE"); }} /></label>
+                    <label>Upload videos<input type="file" accept="video/mp4,video/webm,video/quicktime" multiple disabled={mediaBusyListingId === listing.id || videos >= plan.maxVideos} onChange={event => { const files = Array.from(event.target.files || []); event.target.value = ""; addAdvertMedia(listing, files, "VIDEO"); }} /></label>
+                    {mediaBusyListingId === listing.id && <small>Uploading media…</small>}
+                  </> : <small>Activate a subscription to upload additional photos and videos.</small>}
+                </div>;
+              })()}
             </div>
             <div className="model-advert-actions">
               {listing.isPublished && <Link href={"/author/" + listing.slug}>View advert</Link>}
