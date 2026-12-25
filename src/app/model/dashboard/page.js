@@ -197,7 +197,7 @@ async function compressDashboardVideo(file) {
         if (!active) return;
         const nextListings = Array.isArray(result.listings) ? result.listings : [];
         setListings(nextListings);
-        const paid = nextListings.some(item => item.id === waitingListingId && item.subscriptions?.[0]?.status === "ACTIVE");
+        const paid = nextListings.some(item => item.id === waitingListingId && item.subscriptions?.some(sub => sub.status === "ACTIVE" && sub.expiresAt && new Date(sub.expiresAt) > new Date()));
         if (paid) { setPaymentMessage("Payment confirmed. Your advert subscription is active."); setAwaitingPayment(false); setWaitingListingId(""); }
       } catch {}
     }, 5000);
@@ -238,11 +238,14 @@ async function compressDashboardVideo(file) {
               {listing.shortDescription && <p>{listing.shortDescription}</p>}
               <span className={"model-advert-status status-" + String(listing.status).toLowerCase()}>{statusLabels[listing.status] || listing.status}</span>
               <span className={"model-advert-status " + (listing.isPublished ? "status-approved" : "status-suspended")}>{listing.isPublished ? "Subscription active · Public" : "Not public · Subscription required"}</span>
-              {listing.subscriptions?.[0] && <p className="model-subscription-summary">{listing.subscriptions[0].plan?.name} · {listing.subscriptions[0].status}{listing.subscriptions[0].expiresAt ? " · Expires " + new Date(listing.subscriptions[0].expiresAt).toLocaleDateString() : ""}</p>}
               {(() => {
-                const subscription = listing.subscriptions?.[0];
+                const subscription = listing.subscriptions?.find(item => item.status === "ACTIVE" && item.expiresAt && new Date(item.expiresAt) > new Date()) || listing.subscriptions?.[0];
+                return subscription ? <p className="model-subscription-summary">{subscription.plan?.name} · {subscription.status}{subscription.expiresAt ? " · Expires " + new Date(subscription.expiresAt).toLocaleDateString() : ""}</p> : null;
+              })()}
+              {(() => {
+                const subscription = listing.subscriptions?.find(item => item.status === "ACTIVE" && item.expiresAt && new Date(item.expiresAt) > new Date());
                 const plan = subscription?.plan;
-                const active = subscription?.status === "ACTIVE" && subscription.expiresAt && new Date(subscription.expiresAt) > new Date();
+                const active = Boolean(subscription);
                 const images = listing.media?.filter(item => item.type === "IMAGE").length || 0;
                 const gallery = Math.max(0, images - 1);
                 const videos = listing.media?.filter(item => item.type === "VIDEO").length || 0;
