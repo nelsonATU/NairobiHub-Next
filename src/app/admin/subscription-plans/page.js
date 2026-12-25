@@ -72,7 +72,7 @@ export default function SubscriptionPlansAdminPage() {
   }
 
   if (loading) return <main className="page-content"><div className="empty-state">Loading plans...</div></main>;
-  return <main className="page-content admin-plan-page">
+  return <main className="page-content admin-plan-page">\n    <p><a href="/admin/users">User management</a></p>
     <div className="eyebrow">ADMINISTRATION</div>
     <h1>Advert subscription plans</h1>
     <p className="lead">Configure pricing, duration, advert limits and placement benefits. Changes apply to future purchases; existing subscriptions retain their original expiry date.</p>
@@ -85,8 +85,8 @@ export default function SubscriptionPlansAdminPage() {
         <label>Price (Ksh)<input required type="number" min="1" step="1" value={form.priceKsh} onChange={e => update("priceKsh",e.target.value)} /></label>
         <label>Duration (days)<input required type="number" min="1" step="1" value={form.durationDays} onChange={e => update("durationDays",e.target.value)} /></label>
         <label>Maximum active adverts<input required type="number" min="1" value={form.maxActiveAdverts} onChange={e => update("maxActiveAdverts",e.target.value)} /></label>
-        <label>Gallery photo limit<input required type="number" min="1" value={form.maxGalleryImages} onChange={e => update("maxGalleryImages",e.target.value)} /></label>
-        <label>Video limit<input required type="number" min="1" value={form.maxVideos} onChange={e => update("maxVideos",e.target.value)} /></label>
+        <label>Gallery photo limit<input required type="number" min="0" value={form.maxGalleryImages} onChange={e => update("maxGalleryImages",e.target.value)} /></label>
+        <label>Video limit<input required type="number" min="0" value={form.maxVideos} onChange={e => update("maxVideos",e.target.value)} /></label>
         <label>Placement priority<input type="number" min="0" value={form.priority} onChange={e => update("priority",e.target.value)} /></label>
         <label>Display order<input type="number" min="0" value={form.sortOrder} onChange={e => update("sortOrder",e.target.value)} /></label>
       </div>
