@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import { upload } from "@vercel/blob/client";
 import { useMemo } from "react";
+import Cropper from "react-easy-crop";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
@@ -55,6 +56,20 @@ async function compressImage(file, square = false) {
   bitmap.close?.();
   if (!blob || blob.size > 2 * 1024 * 1024) throw new Error("This image could not be compressed below 2 MB. Choose a smaller image.");
   return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
+}
+
+
+async function createCroppedProfileImage(imageSrc, cropPixels, originalName) {
+  const image = await createImageBitmap(await (await fetch(imageSrc)).blob());
+  const canvas = document.createElement("canvas");
+  canvas.width = cropPixels.width;
+  canvas.height = cropPixels.height;
+  const context = canvas.getContext("2d");
+  context.drawImage(image, cropPixels.x, cropPixels.y, cropPixels.width, cropPixels.height, 0, 0, canvas.width, canvas.height);
+  image.close?.();
+  const blob = await canvasToWebp(canvas, 0.92);
+  if (blob.size > MAX_IMAGE_BYTES) throw new Error("The cropped profile image exceeds 2 MB. Zoom out or choose a smaller image.");
+  return new File([blob], originalName.replace(/\\.[^.]+$/, "") + "-profile.webp", { type: "image/webp", lastModified: Date.now() });
 }
 
 async function compressVideo(file) {
@@ -142,14 +157,20 @@ export default function JoinAsModelPage() {
   const [serviceOptions, setServiceOptions] = useState([]);
   const [servicesLoading, setServicesLoading] = useState(true);
   const [profilePhoto, setProfilePhoto] = useState(null);
+  const [pendingProfilePhoto, setPendingProfilePhoto] = useState(null);
+  const [cropOpen, setCropOpen] = useState(false);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [cropPixels, setCropPixels] = useState(null);
   const [galleryFiles, setGalleryFiles] = useState([]);
   const [videoFiles, setVideoFiles] = useState([]);
   const [mediaBusy, setMediaBusy] = useState(false);
   const [mediaProgress, setMediaProgress] = useState("");
   const profilePreview = useMemo(() => profilePhoto ? URL.createObjectURL(profilePhoto) : "", [profilePhoto]);
+  const pendingProfilePreview = useMemo(() => pendingProfilePhoto ? URL.createObjectURL(pendingProfilePhoto) : "", [pendingProfilePhoto]);
   const galleryPreviews = useMemo(() => galleryFiles.map(file => URL.createObjectURL(file)), [galleryFiles]);
   const videoPreviews = useMemo(() => videoFiles.map(file => URL.createObjectURL(file)), [videoFiles]);
-  useEffect(() => () => { [profilePreview, ...videoPreviews, ...galleryPreviews].filter(Boolean).forEach(url => URL.revokeObjectURL(url)); }, [profilePreview, videoPreviews, galleryPreviews]);
+  useEffect(() => () => { [profilePreview, pendingProfilePreview, ...videoPreviews, ...galleryPreviews].filter(Boolean).forEach(url => URL.revokeObjectURL(url)); }, [profilePreview, pendingProfilePreview, videoPreviews, galleryPreviews]);
 
   useEffect(() => {
     let active = true;
@@ -163,6 +184,19 @@ export default function JoinAsModelPage() {
   }, [router]);
 
   const set = (key, value) => setForm(current => ({ ...current, [key]: value }));
+  const onCropComplete = (_area, pixels) => setCropPixels(pixels);
+  async function saveProfileCrop() {
+    if (!pendingProfilePreview || !cropPixels || !pendingProfilePhoto) return;
+    try {
+      const cropped = await createCroppedProfileImage(pendingProfilePreview, cropPixels, pendingProfilePhoto.name);
+      setProfilePhoto(cropped);
+      setPendingProfilePhoto(null);
+      setCropOpen(false);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+      setError("");
+    } catch (err) { setError(err.message || "Could not crop this image."); }
+  }
 
   useEffect(() => {
     let active = true;
@@ -336,10 +370,11 @@ export default function JoinAsModelPage() {
             <div className="model-media-upload">
               <label className="model-form-field">
                 <span>Main profile image <b>*</b></span>
-                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={event => { const file = event.target.files?.[0] || null; if (file && file.size > MAX_IMAGE_BYTES) { setError("Main profile image must be 2 MB or smaller."); event.target.value = ""; return; } setError(""); setProfilePhoto(file); }} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={event => { const file = event.target.files?.[0] || null; if (file && file.size > MAX_IMAGE_BYTES) { setError("Main profile image must be 2 MB or smaller."); event.target.value = ""; return; } if (file) { setPendingProfilePhoto(file); setCropOpen(true); setCrop({ x: 0, y: 0 }); setZoom(1); setCropPixels(null); } }} />
               </label>
-              {profilePreview && <img className="model-media-profile-preview" src={profilePreview} alt="Profile picture preview" />}
-              <small>Required · JPG, PNG or WebP · maximum 2 MB · automatically cropped square</small>
+              {profilePreview && <><img className="model-media-profile-preview" src={profilePreview} alt="Cropped profile picture preview" /><button type="button" className="model-crop-again" onClick={() => { setPendingProfilePhoto(profilePhoto); setCropOpen(true); }}>Adjust crop</button></>}
+              {cropOpen && pendingProfilePreview && <div className="model-crop-overlay" role="dialog" aria-modal="true" aria-label="Crop profile image"><div className="model-crop-dialog"><h3>Crop your profile image</h3><p>Move the image to centre the important parts. Pinch or use the zoom slider to adjust.</p><div className="model-crop-stage"><Cropper image={pendingProfilePreview} crop={crop} zoom={zoom} aspect={1} showGrid={true} onCropChange={setCrop} onZoomChange={setZoom} onCropComplete={onCropComplete} /></div><label className="model-crop-zoom">Zoom <input type="range" min="1" max="3" step="0.01" value={zoom} onChange={event => setZoom(Number(event.target.value))} /></label><div className="model-crop-actions"><button type="button" onClick={() => { setCropOpen(false); setPendingProfilePhoto(null); }}>Cancel</button><button type="button" className="button primary" onClick={saveProfileCrop}>Use this crop</button></div></div></div> }
+              <small>Required · JPG, PNG or WebP · maximum 2 MB · crop and position your image before saving</small>
             </div>
             <div className="model-media-upload">
               <label className="model-form-field">
