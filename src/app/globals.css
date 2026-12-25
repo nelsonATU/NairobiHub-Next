@@ -606,3 +606,10 @@
 .model-media-video-preview{width:min(100%,420px);max-height:260px;background:#000;border-radius:8px}
 .model-media-progress{padding:12px 14px;border:1px solid #49372c;background:#17120f;color:#e0b08e;font-size:12px;border-radius:7px}
 @media(max-width:620px){.model-media-grid{grid-template-columns:1fr}.model-media-video{grid-column:auto}}
+
+.model-type-options.ui-radio-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.model-type-options.ui-radio-group>label{display:grid;grid-template-columns:18px 1fr;gap:5px 10px;align-items:start;padding:15px;border:1px solid #49372c;background:#15110e;cursor:pointer}
+.model-type-options.ui-radio-group>label.selected{border-color:#b07050;background:#21160f}
+.model-type-options.ui-radio-group>label small{grid-column:2;color:#aaa;font-size:11px;line-height:1.5}
+.model-type-options .ui-radio-item{grid-row:span 2;margin:2px 0}
+@media(max-width:620px){.model-type-options.ui-radio-group{grid-template-columns:1fr}}
