@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
+import { upload } from "@vercel/blob/client";
+import { useMemo } from "react";
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const bodyTypes = ["Skinny","Medium build","Athletic / muscular","Curvy","Big"];
@@ -13,8 +15,106 @@ const initial = {
   gender: "WOMAN", orientation: "STRAIGHT", interestedIn: "EVERYONE", age: "",
   heightCm: "", weightKg: "", bodyType: "Medium build", nationality: "Kenyan",
   phone: "", whatsapp: "", county: "", area: "", areaId: "", serviceIds: [], workingDays: [],
-  workingHours: "", profilePhotoUrl: "", agencyName: "", agencyEmail: "", agencyDescription: "",
+  workingHours: "", profilePhotoUrl: "", galleryImageUrls: [], introVideoUrl: "", agencyName: "", agencyEmail: "", agencyDescription: "",
 };
+
+
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+const MAX_VIDEO_SECONDS = 90;
+
+function canvasToWebp(canvas, quality = 0.82) {
+  return new Promise((resolve, reject) => canvas.toBlob(blob => {
+    if (blob) resolve(blob);
+    else reject(new Error("Image compression failed. Please choose another image."));
+  }, "image/webp", quality));
+}
+
+async function compressImage(file) {
+  if (!file || !file.type.startsWith("image/")) throw new Error("Choose a valid image file.");
+  if (file.size > MAX_IMAGE_BYTES) throw new Error("Each image must be 8 MB or smaller before compression.");
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const blob = await canvasToWebp(canvas, 0.82);
+  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
+}
+
+async function compressVideo(file) {
+  if (!file || !file.type.startsWith("video/")) throw new Error("Choose a valid video file.");
+  if (file.size > MAX_VIDEO_BYTES) throw new Error("The video must be 50 MB or smaller before compression.");
+  if (typeof MediaRecorder === "undefined") throw new Error("This browser cannot compress video. Please use a recent Chrome browser.");
+  const sourceUrl = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  video.preload = "metadata";
+  video.playsInline = true;
+  video.src = sourceUrl;
+  try {
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = resolve;
+      video.onerror = () => reject(new Error("The selected video could not be read."));
+    });
+    if (!Number.isFinite(video.duration) || video.duration > MAX_VIDEO_SECONDS) {
+      throw new Error("Videos must be 90 seconds or shorter.");
+    }
+    const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(2, Math.round(video.videoWidth * scale / 2) * 2);
+    canvas.height = Math.max(2, Math.round(video.videoHeight * scale / 2) * 2);
+    const ctx = canvas.getContext("2d");
+    const videoStream = video.captureStream?.();
+    if (!videoStream) throw new Error("This browser does not support video compression. Please use a recent Chrome browser.");
+    const stream = canvas.captureStream(24);
+    videoStream.getAudioTracks().forEach(track => stream.addTrack(track));
+    const mimeType = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(type => MediaRecorder.isTypeSupported(type));
+    if (!mimeType) throw new Error("This browser does not support the required compressed video format.");
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 });
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    const stopped = new Promise((resolve, reject) => {
+      recorder.onerror = () => reject(new Error("Video compression failed. Please try a different video."));
+      recorder.onstop = resolve;
+    });
+    recorder.start(250);
+    await video.play();
+    await new Promise(resolve => {
+      const draw = () => {
+        if (video.ended || video.paused) return resolve();
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        requestAnimationFrame(draw);
+      };
+      draw();
+      video.onended = resolve;
+    });
+    if (!video.ended) video.pause();
+    recorder.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: mimeType });
+    if (!blob.size) throw new Error("Video compression produced an empty file.");
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webm", { type: "video/webm", lastModified: Date.now() });
+  } finally {
+    video.pause();
+    video.src = "";
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+
+async function uploadProfileMedia(file, kind, onProgress) {
+  const ext = file.name.split(".").pop()?.toLowerCase() || (kind === "video" ? "webm" : "webp");
+  const pathname = `model-profiles/${kind}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const blob = await upload(pathname, file, {
+    access: "public",
+    handleUploadUrl: "/api/blob/upload",
+    clientPayload: JSON.stringify({ kind }),
+    onUploadProgress: event => onProgress?.(event.percentage),
+  });
+  return blob.url;
+}
 
 function Field({ label, children, required = false }) {
   return <label className="model-form-field"><span>{label}{required && <b> *</b>}</span>{children}</label>;
@@ -31,6 +131,15 @@ export default function JoinAsModelPage() {
   const [areaSearching, setAreaSearching] = useState(false);
   const [serviceOptions, setServiceOptions] = useState([]);
   const [servicesLoading, setServicesLoading] = useState(true);
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  const [galleryFiles, setGalleryFiles] = useState([]);
+  const [videoFile, setVideoFile] = useState(null);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [mediaProgress, setMediaProgress] = useState("");
+  const profilePreview = useMemo(() => profilePhoto ? URL.createObjectURL(profilePhoto) : "", [profilePhoto]);
+  const galleryPreviews = useMemo(() => galleryFiles.map(file => URL.createObjectURL(file)), [galleryFiles]);
+  const videoPreview = useMemo(() => videoFile ? URL.createObjectURL(videoFile) : "", [videoFile]);
+  useEffect(() => () => { [profilePreview, videoPreview, ...galleryPreviews].filter(Boolean).forEach(url => URL.revokeObjectURL(url)); }, [profilePreview, videoPreview, galleryPreviews]);
 
   useEffect(() => {
     let active = true;
@@ -172,7 +281,7 @@ export default function JoinAsModelPage() {
                 {serviceOptions.map(service => (
                   <label key={service.id} className={form.serviceIds.includes(service.id) ? "selected" : ""}>
                     <input type="checkbox" checked={form.serviceIds.includes(service.id)} onChange={() => toggleService(service.id)} />
-                    <span><strong>{service.name}</strong>{service.description && <small>{service.description}</small>}</span>
+                    <span><strong>{service.name}</strong></span>
                   </label>
                 ))}
               </div>
@@ -183,7 +292,7 @@ export default function JoinAsModelPage() {
 
         <p className="model-field-hint">You must be at least 18 years old to advertise. Submit accurate information and only content you have the right to publish. Agency submissions create an Agency account; independent submissions create a Model account.</p>
         {error && <p className="model-form-error" role="alert">{error}</p>}
-        <div className="model-form-actions"><button className="button primary" type="submit" disabled={submitting}>{submitting ? "Creating profile..." : form.listingType === "AGENCY" ? "Create agency account" : "Upgrade to model account"}</button></div>
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={submitting || mediaBusy || !profilePhoto}>{submitting ? "Creating profile..." : form.listingType === "AGENCY" ? "Create agency account" : "Upgrade to model account"}</button></div>
       </form>
     </section>
   </main>;
