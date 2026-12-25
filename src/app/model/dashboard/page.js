@@ -14,7 +14,73 @@ const statusLabels = {
   SUSPENDED: "Suspended",
 };
 
-export default function ModelDashboardPage() {
+
+const MAX_MEDIA_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_MEDIA_VIDEO_BYTES = 200 * 1024 * 1024;
+
+async function compressDashboardImage(file) {
+  if (!file.type.startsWith("image/") || file.size > MAX_MEDIA_IMAGE_BYTES) throw new Error("Each image must be 2 MB or smaller.");
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("Image compression failed.")), "image/webp", 0.82));
+  if (blob.size > MAX_MEDIA_IMAGE_BYTES) throw new Error("Compressed image exceeds 2 MB. Choose a smaller image.");
+  return new File([blob], file.name.replace(/\\.[^.]+$/, "") + ".webp", { type: "image/webp" });
+}
+
+async function compressDashboardVideo(file) {
+  if (!file.type.startsWith("video/") || file.size > MAX_MEDIA_VIDEO_BYTES) throw new Error("Each video must be 200 MB or smaller.");
+  if (typeof MediaRecorder === "undefined") throw new Error("This browser cannot compress video. Use a recent Chrome browser.");
+  const sourceUrl = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  video.preload = "metadata";
+  video.playsInline = true;
+  video.src = sourceUrl;
+  try {
+    await new Promise((resolve, reject) => { video.onloadedmetadata = resolve; video.onerror = () => reject(new Error("The selected video could not be read.")); });
+    const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(2, Math.round(video.videoWidth * scale / 2) * 2);
+    canvas.height = Math.max(2, Math.round(video.videoHeight * scale / 2) * 2);
+    const ctx = canvas.getContext("2d");
+    const sourceStream = video.captureStream?.();
+    if (!sourceStream) throw new Error("Video compression is not supported in this browser.");
+    const stream = canvas.captureStream(24);
+    sourceStream.getAudioTracks().forEach(track => stream.addTrack(track));
+    const mimeType = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(type => MediaRecorder.isTypeSupported(type));
+    if (!mimeType) throw new Error("WebM video compression is not supported in this browser.");
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 });
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    const stopped = new Promise((resolve, reject) => { recorder.onerror = () => reject(new Error("Video compression failed.")); recorder.onstop = resolve; });
+    recorder.start(250);
+    await video.play();
+    await new Promise(resolve => {
+      const draw = () => {
+        if (video.ended || video.paused) return resolve();
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        requestAnimationFrame(draw);
+      };
+      draw();
+      video.onended = resolve;
+    });
+    if (!video.ended) video.pause();
+    recorder.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: "video/webm" });
+    if (!blob.size || blob.size > MAX_MEDIA_VIDEO_BYTES) throw new Error("Compressed video must be smaller than 200 MB.");
+    return new File([blob], file.name.replace(/\\.[^.]+$/, "") + ".webm", { type: "video/webm" });
+  } finally {
+    video.pause();
+    video.src = "";
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+\nexport default function ModelDashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [listings, setListings] = useState([]);
@@ -84,9 +150,10 @@ export default function ModelDashboardPage() {
           throw new Error("Each video must be a video file no larger than 200 MB.");
         }
         const kind = isImage ? "image" : "video";
-        const ext = file.name.split(".").pop()?.toLowerCase() || (isImage ? "webp" : "mp4");
+        const processedFile = isImage ? await compressDashboardImage(file) : await compressDashboardVideo(file);
+        const ext = isImage ? "webp" : "webm";
         const pathname = `model-profiles/${user.id}/${kind}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-        const blob = await upload(pathname, file, {
+        const blob = await upload(pathname, processedFile, {
           access: "public",
           handleUploadUrl: "/api/blob/upload",
           clientPayload: JSON.stringify({ kind }),
