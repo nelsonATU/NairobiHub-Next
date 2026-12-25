@@ -16,7 +16,7 @@ const initial = {
   listingType: "INDEPENDENT", displayName: "", shortDescription: "", description: "",
   gender: "WOMAN", orientation: "STRAIGHT", interestedIn: "EVERYONE", age: "",
   heightCm: "", weightKg: "", bodyType: "Medium build", nationality: "Kenyan",
-  phone: "", whatsapp: "", county: "", area: "", areaId: "", serviceIds: [], workingDays: [],
+  phone: "", whatsapp: "", county: "", area: "", areaId: "", serviceIds: [], meetingOptions: ["INCALL", "OUTCALL"], incallRate: "", outcallRate: "", workingDays: [],
   workingHours: "", profilePhotoUrl: "", galleryImageUrls: [], introVideoUrl: "", agencyName: "", agencyEmail: "", agencyDescription: "",
 };
 
@@ -32,7 +32,7 @@ function canvasToWebp(canvas, quality = 0.82) {
   }, "image/webp", quality));
 }
 
-async function compressImage(file) {
+async function compressImage(file, square = false) {
   if (!file || !file.type.startsWith("image/")) throw new Error("Choose a valid image file.");
   if (file.size > MAX_IMAGE_BYTES) throw new Error("Each image must be 8 MB or smaller before compression.");
   const bitmap = await createImageBitmap(file);
@@ -45,17 +45,17 @@ async function compressImage(file) {
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     blob = await canvasToWebp(canvas, [0.82, 0.74, 0.66, 0.58][attempt]);
-    if (blob.size <= 4.5 * 1024 * 1024) break;
+    if (blob.size <= 2 * 1024 * 1024) break;
     scale *= 0.82;
   }
   bitmap.close?.();
-  if (!blob || blob.size > 5 * 1024 * 1024) throw new Error("This image could not be compressed below the upload limit. Choose a smaller image.");
+  if (!blob || blob.size > 2 * 1024 * 1024) throw new Error("This image could not be compressed below 2 MB. Choose a smaller image.");
   return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
 }
 
 async function compressVideo(file) {
   if (!file || !file.type.startsWith("video/")) throw new Error("Choose a valid video file.");
-  if (file.size > MAX_VIDEO_BYTES) throw new Error("The video must be 50 MB or smaller before compression.");
+  if (file.size > MAX_VIDEO_BYTES) throw new Error("Each video must be 200 MB or smaller before compression.");
   if (typeof MediaRecorder === "undefined") throw new Error("This browser cannot compress video. Please use a recent Chrome browser.");
   const sourceUrl = URL.createObjectURL(file);
   const video = document.createElement("video");
@@ -141,13 +141,13 @@ export default function JoinAsModelPage() {
   const [servicesLoading, setServicesLoading] = useState(true);
   const [profilePhoto, setProfilePhoto] = useState(null);
   const [galleryFiles, setGalleryFiles] = useState([]);
-  const [videoFile, setVideoFile] = useState(null);
+  const [videoFiles, setVideoFiles] = useState([]);
   const [mediaBusy, setMediaBusy] = useState(false);
   const [mediaProgress, setMediaProgress] = useState("");
   const profilePreview = useMemo(() => profilePhoto ? URL.createObjectURL(profilePhoto) : "", [profilePhoto]);
   const galleryPreviews = useMemo(() => galleryFiles.map(file => URL.createObjectURL(file)), [galleryFiles]);
-  const videoPreview = useMemo(() => videoFile ? URL.createObjectURL(videoFile) : "", [videoFile]);
-  useEffect(() => () => { [profilePreview, videoPreview, ...galleryPreviews].filter(Boolean).forEach(url => URL.revokeObjectURL(url)); }, [profilePreview, videoPreview, galleryPreviews]);
+  const videoPreviews = useMemo(() => videoFiles.map(file => URL.createObjectURL(file)), [videoFiles]);
+  useEffect(() => () => { [profilePreview, ...videoPreviews, ...galleryPreviews].filter(Boolean).forEach(url => URL.revokeObjectURL(url)); }, [profilePreview, videoPreview, galleryPreviews]);
 
   useEffect(() => {
     let active = true;
@@ -203,7 +203,7 @@ export default function JoinAsModelPage() {
 
   async function submit(event) {
     event.preventDefault();
-    if (!profilePhoto) {
+    if (!form.meetingOptions.length) {\n      setError("Select at least one meeting option: incalls or outcalls.");\n      return;\n    }\n    if (!profilePhoto) {
       setError("A profile picture is required before you can continue.");
       return;
     }
@@ -214,7 +214,7 @@ export default function JoinAsModelPage() {
       if (!form.areaId) throw new Error("Search for and select an area so we can automatically identify its county.");
 
       setMediaProgress("Compressing profile picture...");
-      const compressedProfile = await compressImage(profilePhoto);
+      const compressedProfile = await compressImage(profilePhoto, true);
       setMediaProgress("Uploading profile picture...");
       const profilePhotoUrl = await uploadProfileMedia(
         compressedProfile, "image", user.id,
@@ -246,14 +246,14 @@ export default function JoinAsModelPage() {
       const {
         profilePhotoUrl: unusedPhotoUrl,
         galleryImageUrls: unusedGalleryUrls,
-        introVideoUrl: unusedVideoUrl,
+        introVideoUrl: unusedVideoUrl,\n        portfolioVideoUrls: unusedPortfolioVideos,
         ...formData
       } = form;
       const payload = {
         ...formData,
         profilePhotoUrl,
         galleryImageUrls,
-        ...(introVideoUrl ? { introVideoUrl } : {}),
+        ...(introVideoUrl ? { introVideoUrl } : {}),\n        portfolioVideoUrls,\n        meetingOptions: form.meetingOptions,\n        incallRate: form.incallRate === "" ? undefined : Number(form.incallRate),\n        outcallRate: form.outcallRate === "" ? undefined : Number(form.outcallRate),
         age: form.age ? Number(form.age) : undefined,
         heightCm: form.heightCm ? Number(form.heightCm) : undefined,
         weightKg: form.weightKg ? Number(form.weightKg) : undefined,
@@ -319,7 +319,7 @@ export default function JoinAsModelPage() {
 
         <div className="model-form-section">
           <h2>Profile media</h2>
-          <p className="model-media-note">Images are resized and compressed to WebP. Videos are compressed in your browser to a smaller 720p-or-lower WebM file before upload.</p>
+          <p className="model-media-note">Images are cropped/resized and compressed to WebP. Videos are compressed in your browser before upload.</p>
           <div className="model-media-grid">
             <div className="model-media-upload">
               <label className="model-form-field">
@@ -327,14 +327,14 @@ export default function JoinAsModelPage() {
                 <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={event => setProfilePhoto(event.target.files?.[0] || null)} />
               </label>
               {profilePreview && <img className="model-media-profile-preview" src={profilePreview} alt="Profile picture preview" />}
-              <small>Required · JPG, PNG or WebP · maximum 8 MB before compression</small>
+              <small>Required · JPG, PNG or WebP · maximum 2 MB · automatically cropped square</small>
             </div>
             <div className="model-media-upload">
               <label className="model-form-field">
                 <span>Additional photos</span>
-                <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event => setGalleryFiles(Array.from(event.target.files || []).slice(0, 8))} />
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event => { const files = Array.from(event.target.files || []); if (files.some(file => file.size > MAX_IMAGE_BYTES)) { setError("Each portfolio photo must be 2 MB or smaller."); event.target.value = ""; return; } setError(""); setGalleryFiles(files.slice(0, 10)); }} />
               </label>
-              <small>Optional · up to 8 images · maximum 8 MB each</small>
+              <small>Optional · up to 10 photos · JPG, PNG or WebP · maximum 2 MB each</small>
               {galleryPreviews.length > 0 && <div className="model-media-gallery">{galleryPreviews.map((src, index) => <img key={src} src={src} alt={"Gallery preview " + (index + 1)} />)}</div>}
             </div>
             <div className="model-media-upload model-media-video">
@@ -370,6 +370,26 @@ export default function JoinAsModelPage() {
                 ))}
               </div>
             ) : <p className="model-services-hint">No services are currently available. Please try again later.</p>}
+          </div>
+          <div className="model-meeting-options">
+            <span className="model-services-label">Where do you meet clients?</span>
+            <p className="model-services-hint">Select at least one option. You can choose both.</p>
+            <div className="model-services-options">
+              <label className={form.meetingOptions.includes("INCALL") ? "selected" : ""}>
+                <Checkbox checked={form.meetingOptions.includes("INCALL")} onCheckedChange={checked => set("meetingOptions", checked ? [...form.meetingOptions, "INCALL"] : form.meetingOptions.filter(item => item !== "INCALL"))} />
+                <span><strong>Incalls</strong><small>Clients come to you</small></span>
+              </label>
+              <label className={form.meetingOptions.includes("OUTCALL") ? "selected" : ""}>
+                <Checkbox checked={form.meetingOptions.includes("OUTCALL")} onCheckedChange={checked => set("meetingOptions", checked ? [...form.meetingOptions, "OUTCALL"] : form.meetingOptions.filter(item => item !== "OUTCALL"))} />
+                <span><strong>Outcalls</strong><small>You travel to the client</small></span>
+              </label>
+            </div>
+            {form.meetingOptions.length === 0 && <p className="model-form-error">At least one meeting option must stay selected.</p>}
+            <div className="model-form-grid model-rate-grid">
+              <Field label="Incall rate (Ksh/hour, optional)"><input type="number" min="0" step="1" value={form.incallRate} onChange={event => set("incallRate", event.target.value)} placeholder="e.g. 5000" /></Field>
+              <Field label="Outcall rate (Ksh/hour, optional)"><input type="number" min="0" step="1" value={form.outcallRate} onChange={event => set("outcallRate", event.target.value)} placeholder="e.g. 7000" /></Field>
+            </div>
+            <p className="model-services-hint">Shown on your profile as a starting rate. Clients confirm rates directly with you.</p>
           </div>
           <div className="model-days"><span>Working days</span><div>{days.map(day => <label key={day}><Checkbox checked={form.workingDays.includes(day)} onCheckedChange={() => toggleDay(day)} aria-label={day} />{day}</label>)}</div></div>
         </div>
