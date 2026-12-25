@@ -35,14 +35,20 @@ async function compressImage(file) {
   if (!file || !file.type.startsWith("image/")) throw new Error("Choose a valid image file.");
   if (file.size > MAX_IMAGE_BYTES) throw new Error("Each image must be 8 MB or smaller before compression.");
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  let scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
   const ctx = canvas.getContext("2d");
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  let blob;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    blob = await canvasToWebp(canvas, [0.82, 0.74, 0.66, 0.58][attempt]);
+    if (blob.size <= 4.5 * 1024 * 1024) break;
+    scale *= 0.82;
+  }
   bitmap.close?.();
-  const blob = await canvasToWebp(canvas, 0.82);
+  if (!blob || blob.size > 5 * 1024 * 1024) throw new Error("This image could not be compressed below the upload limit. Choose a smaller image.");
   return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
 }
 
