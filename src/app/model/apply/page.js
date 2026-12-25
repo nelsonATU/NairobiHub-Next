@@ -7,6 +7,7 @@ import { apiRequest } from "@/lib/api";
 import { upload } from "@vercel/blob/client";
 import { useMemo } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const bodyTypes = ["Skinny","Medium build","Athletic / muscular","Curvy","Big"];
@@ -282,10 +283,10 @@ export default function JoinAsModelPage() {
       <form className="model-profile-form" onSubmit={submit}>
         <div className="model-form-section">
           <h2>Advertiser type</h2>
-          <div className="model-type-options">
-            <label className={form.listingType === "INDEPENDENT" ? "selected" : ""}><input type="radio" name="listingType" value="INDEPENDENT" checked={form.listingType === "INDEPENDENT"} onChange={() => set("listingType","INDEPENDENT")}/><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
-            <label className={form.listingType === "AGENCY" ? "selected" : ""}><input type="radio" name="listingType" value="AGENCY" checked={form.listingType === "AGENCY"} onChange={() => set("listingType","AGENCY")}/><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
-          </div>
+          <RadioGroup value={form.listingType} onValueChange={value => set("listingType", value)} className="model-type-options">
+            <label className={form.listingType === "INDEPENDENT" ? "selected" : ""}><RadioGroupItem value="INDEPENDENT" aria-label="Independent model" /><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
+            <label className={form.listingType === "AGENCY" ? "selected" : ""}><RadioGroupItem value="AGENCY" aria-label="Agency" /><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
+          </RadioGroup>
         </div>
 
         {form.listingType === "AGENCY" && <div className="model-form-section">
