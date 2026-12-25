@@ -122,7 +122,7 @@ async function compressDashboardVideo(file) {
 
   async function addAdvertMedia(listing, files, type) {
     if (!files?.length) return;
-    const subscription = listing.subscriptions?.[0];
+    const subscription = listing.subscriptions?.find(item => item.status === "ACTIVE" && item.expiresAt && new Date(item.expiresAt) > new Date());
     const plan = subscription?.plan;
     if (subscription?.status !== "ACTIVE" || !subscription.expiresAt || new Date(subscription.expiresAt) <= new Date()) {
       setPaymentMessage("Activate or renew your subscription before uploading additional media.");
