@@ -592,3 +592,24 @@
 .model-services-options label strong { font-size: 14px; }
 .model-services-options label small { color: var(--muted, #888); font-size: 12px; }
 @media (max-width: 600px) { .model-services-options { grid-template-columns: 1fr; } }
+
+/* Model profile media uploads */
+.model-media-note{color:#aaa;font-size:12px;line-height:1.6;margin:-3px 0 16px}
+.model-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.model-media-upload{display:grid;align-content:start;gap:10px;padding:15px;border:1px dashed #554236;background:#14110f;min-width:0}
+.model-media-upload input[type=file]{width:100%;max-width:100%;padding:10px;background:#090909;border:1px solid #49372c;color:#ddd;border-radius:6px;font-size:12px}
+.model-media-upload>small{color:#999;font-size:11px;line-height:1.5}
+.model-media-profile-preview{width:150px;height:150px;object-fit:cover;border-radius:8px;border:1px solid #554236}
+.model-media-gallery{display:flex;gap:8px;flex-wrap:wrap}
+.model-media-gallery img{width:76px;height:76px;object-fit:cover;border-radius:6px;border:1px solid #554236}
+.model-media-video{grid-column:1/-1}
+.model-media-video-preview{width:min(100%,420px);max-height:260px;background:#000;border-radius:8px}
+.model-media-progress{padding:12px 14px;border:1px solid #49372c;background:#17120f;color:#e0b08e;font-size:12px;border-radius:7px}
+@media(max-width:620px){.model-media-grid{grid-template-columns:1fr}.model-media-video{grid-column:auto}}
+
+.model-type-options.ui-radio-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.model-type-options.ui-radio-group>label{display:grid;grid-template-columns:18px 1fr;gap:5px 10px;align-items:start;padding:15px;border:1px solid #49372c;background:#15110e;cursor:pointer}
+.model-type-options.ui-radio-group>label.selected{border-color:#b07050;background:#21160f}
+.model-type-options.ui-radio-group>label small{grid-column:2;color:#aaa;font-size:11px;line-height:1.5}
+.model-type-options .ui-radio-item{grid-row:span 2;margin:2px 0}
+@media(max-width:620px){.model-type-options.ui-radio-group{grid-template-columns:1fr}}

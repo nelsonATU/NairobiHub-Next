@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
+import { upload } from "@vercel/blob/client";
+import { useMemo } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const bodyTypes = ["Skinny","Medium build","Athletic / muscular","Curvy","Big"];
@@ -13,8 +17,112 @@ const initial = {
   gender: "WOMAN", orientation: "STRAIGHT", interestedIn: "EVERYONE", age: "",
   heightCm: "", weightKg: "", bodyType: "Medium build", nationality: "Kenyan",
   phone: "", whatsapp: "", county: "", area: "", areaId: "", serviceIds: [], workingDays: [],
-  workingHours: "", profilePhotoUrl: "", agencyName: "", agencyEmail: "", agencyDescription: "",
+  workingHours: "", profilePhotoUrl: "", galleryImageUrls: [], introVideoUrl: "", agencyName: "", agencyEmail: "", agencyDescription: "",
 };
+
+
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+const MAX_VIDEO_SECONDS = 90;
+
+function canvasToWebp(canvas, quality = 0.82) {
+  return new Promise((resolve, reject) => canvas.toBlob(blob => {
+    if (blob) resolve(blob);
+    else reject(new Error("Image compression failed. Please choose another image."));
+  }, "image/webp", quality));
+}
+
+async function compressImage(file) {
+  if (!file || !file.type.startsWith("image/")) throw new Error("Choose a valid image file.");
+  if (file.size > MAX_IMAGE_BYTES) throw new Error("Each image must be 8 MB or smaller before compression.");
+  const bitmap = await createImageBitmap(file);
+  let scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  let blob;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    blob = await canvasToWebp(canvas, [0.82, 0.74, 0.66, 0.58][attempt]);
+    if (blob.size <= 4.5 * 1024 * 1024) break;
+    scale *= 0.82;
+  }
+  bitmap.close?.();
+  if (!blob || blob.size > 5 * 1024 * 1024) throw new Error("This image could not be compressed below the upload limit. Choose a smaller image.");
+  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
+}
+
+async function compressVideo(file) {
+  if (!file || !file.type.startsWith("video/")) throw new Error("Choose a valid video file.");
+  if (file.size > MAX_VIDEO_BYTES) throw new Error("The video must be 50 MB or smaller before compression.");
+  if (typeof MediaRecorder === "undefined") throw new Error("This browser cannot compress video. Please use a recent Chrome browser.");
+  const sourceUrl = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  video.preload = "metadata";
+  video.playsInline = true;
+  video.src = sourceUrl;
+  try {
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = resolve;
+      video.onerror = () => reject(new Error("The selected video could not be read."));
+    });
+    if (!Number.isFinite(video.duration) || video.duration > MAX_VIDEO_SECONDS) {
+      throw new Error("Videos must be 90 seconds or shorter.");
+    }
+    const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(2, Math.round(video.videoWidth * scale / 2) * 2);
+    canvas.height = Math.max(2, Math.round(video.videoHeight * scale / 2) * 2);
+    const ctx = canvas.getContext("2d");
+    const videoStream = video.captureStream?.();
+    if (!videoStream) throw new Error("This browser does not support video compression. Please use a recent Chrome browser.");
+    const stream = canvas.captureStream(24);
+    videoStream.getAudioTracks().forEach(track => stream.addTrack(track));
+    const mimeType = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(type => MediaRecorder.isTypeSupported(type));
+    if (!mimeType) throw new Error("This browser does not support the required compressed video format.");
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 });
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    const stopped = new Promise((resolve, reject) => {
+      recorder.onerror = () => reject(new Error("Video compression failed. Please try a different video."));
+      recorder.onstop = resolve;
+    });
+    recorder.start(250);
+    await video.play();
+    await new Promise(resolve => {
+      const draw = () => {
+        if (video.ended || video.paused) return resolve();
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        requestAnimationFrame(draw);
+      };
+      draw();
+      video.onended = resolve;
+    });
+    if (!video.ended) video.pause();
+    recorder.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: mimeType });
+    if (!blob.size) throw new Error("Video compression produced an empty file.");
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webm", { type: "video/webm", lastModified: Date.now() });
+  } finally {
+    video.pause();
+    video.src = "";
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+
+async function uploadProfileMedia(file, kind, userId, onProgress) {
+  const ext = file.name.split(".").pop()?.toLowerCase() || (kind === "video" ? "webm" : "webp");
+  const pathname = `model-profiles/${userId}/${kind}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const blob = await upload(pathname, file, {
+    access: "public",
+    handleUploadUrl: "/api/blob/upload",
+    clientPayload: JSON.stringify({ kind }),
+    onUploadProgress: event => onProgress?.(event.percentage),
+  });
+  return blob.url;
+}
 
 function Field({ label, children, required = false }) {
   return <label className="model-form-field"><span>{label}{required && <b> *</b>}</span>{children}</label>;
@@ -31,6 +139,15 @@ export default function JoinAsModelPage() {
   const [areaSearching, setAreaSearching] = useState(false);
   const [serviceOptions, setServiceOptions] = useState([]);
   const [servicesLoading, setServicesLoading] = useState(true);
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  const [galleryFiles, setGalleryFiles] = useState([]);
+  const [videoFile, setVideoFile] = useState(null);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [mediaProgress, setMediaProgress] = useState("");
+  const profilePreview = useMemo(() => profilePhoto ? URL.createObjectURL(profilePhoto) : "", [profilePhoto]);
+  const galleryPreviews = useMemo(() => galleryFiles.map(file => URL.createObjectURL(file)), [galleryFiles]);
+  const videoPreview = useMemo(() => videoFile ? URL.createObjectURL(videoFile) : "", [videoFile]);
+  useEffect(() => () => { [profilePreview, videoPreview, ...galleryPreviews].filter(Boolean).forEach(url => URL.revokeObjectURL(url)); }, [profilePreview, videoPreview, galleryPreviews]);
 
   useEffect(() => {
     let active = true;
@@ -86,26 +203,71 @@ export default function JoinAsModelPage() {
 
   async function submit(event) {
     event.preventDefault();
+    if (!profilePhoto) {
+      setError("A profile picture is required before you can continue.");
+      return;
+    }
     setSubmitting(true);
+    setMediaBusy(true);
     setError("");
     try {
       if (!form.areaId) throw new Error("Search for and select an area so we can automatically identify its county.");
+
+      setMediaProgress("Compressing profile picture...");
+      const compressedProfile = await compressImage(profilePhoto);
+      setMediaProgress("Uploading profile picture...");
+      const profilePhotoUrl = await uploadProfileMedia(
+        compressedProfile, "image", user.id,
+        percent => setMediaProgress("Uploading profile picture: " + Math.round(percent) + "%")
+      );
+
+      const galleryImageUrls = [];
+      for (let i = 0; i < galleryFiles.length; i++) {
+        setMediaProgress("Compressing gallery image " + (i + 1) + " of " + galleryFiles.length + "...");
+        const compressed = await compressImage(galleryFiles[i]);
+        setMediaProgress("Uploading gallery image " + (i + 1) + " of " + galleryFiles.length + "...");
+        galleryImageUrls.push(await uploadProfileMedia(
+          compressed, "image", user.id,
+          percent => setMediaProgress("Uploading gallery image " + (i + 1) + ": " + Math.round(percent) + "%")
+        ));
+      }
+
+      let introVideoUrl;
+      if (videoFile) {
+        setMediaProgress("Compressing video...");
+        const compressedVideo = await compressVideo(videoFile);
+        setMediaProgress("Uploading compressed video...");
+        introVideoUrl = await uploadProfileMedia(
+          compressedVideo, "video", user.id,
+          percent => setMediaProgress("Uploading video: " + Math.round(percent) + "%")
+        );
+      }
+
+      const {
+        profilePhotoUrl: unusedPhotoUrl,
+        galleryImageUrls: unusedGalleryUrls,
+        introVideoUrl: unusedVideoUrl,
+        ...formData
+      } = form;
       const payload = {
-        ...form,
+        ...formData,
+        profilePhotoUrl,
+        galleryImageUrls,
+        ...(introVideoUrl ? { introVideoUrl } : {}),
         age: form.age ? Number(form.age) : undefined,
         heightCm: form.heightCm ? Number(form.heightCm) : undefined,
         weightKg: form.weightKg ? Number(form.weightKg) : undefined,
-        services: form.services.split(",").map(item => item.trim()).filter(Boolean),
+        serviceIds: form.serviceIds,
         workingDays: form.workingDays,
       };
       if (!payload.agencyEmail) delete payload.agencyEmail;
-      if (!payload.profilePhotoUrl) delete payload.profilePhotoUrl;
-      payload.listingType = form.listingType;
       await apiRequest("/auth/become-model", { method: "POST", body: JSON.stringify(payload) });
       window.location.assign(form.listingType === "AGENCY" ? "/agency/dashboard" : "/model/dashboard");
     } catch (err) {
       setError(err.message || "We could not create your model profile. Please check the form and try again.");
       setSubmitting(false);
+      setMediaBusy(false);
+      setMediaProgress("");
     }
   }
 
@@ -121,10 +283,10 @@ export default function JoinAsModelPage() {
       <form className="model-profile-form" onSubmit={submit}>
         <div className="model-form-section">
           <h2>Advertiser type</h2>
-          <div className="model-type-options">
-            <label className={form.listingType === "INDEPENDENT" ? "selected" : ""}><input type="radio" name="listingType" value="INDEPENDENT" checked={form.listingType === "INDEPENDENT"} onChange={() => set("listingType","INDEPENDENT")}/><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
-            <label className={form.listingType === "AGENCY" ? "selected" : ""}><input type="radio" name="listingType" value="AGENCY" checked={form.listingType === "AGENCY"} onChange={() => set("listingType","AGENCY")}/><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
-          </div>
+          <RadioGroup value={form.listingType} onValueChange={value => set("listingType", value)} className="model-type-options">
+            <label className={form.listingType === "INDEPENDENT" ? "selected" : ""}><RadioGroupItem value="INDEPENDENT" aria-label="Independent model" /><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
+            <label className={form.listingType === "AGENCY" ? "selected" : ""}><RadioGroupItem value="AGENCY" aria-label="Agency" /><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
+          </RadioGroup>
         </div>
 
         {form.listingType === "AGENCY" && <div className="model-form-section">
@@ -152,8 +314,39 @@ export default function JoinAsModelPage() {
             <Field label="Weight (kg)"><input type="number" min="30" max="300" value={form.weightKg} onChange={e => set("weightKg",e.target.value)} placeholder="Weight in kilograms"/></Field>
             <Field label="Body type"><select value={form.bodyType} onChange={e => set("bodyType",e.target.value)}>{bodyTypes.map(item => <option key={item}>{item}</option>)}</select></Field>
             <Field label="Nationality"><input value={form.nationality} onChange={e => set("nationality",e.target.value)} placeholder="Nationality"/></Field>
-            <Field label="Profile photo URL"><input type="url" value={form.profilePhotoUrl} onChange={e => set("profilePhotoUrl",e.target.value)} placeholder="https://..."/></Field>
           </div>
+        </div>
+
+        <div className="model-form-section">
+          <h2>Profile media</h2>
+          <p className="model-media-note">Images are resized and compressed to WebP. Videos are compressed in your browser to a smaller 720p-or-lower WebM file before upload.</p>
+          <div className="model-media-grid">
+            <div className="model-media-upload">
+              <label className="model-form-field">
+                <span>Profile picture <b>*</b></span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={event => setProfilePhoto(event.target.files?.[0] || null)} />
+              </label>
+              {profilePreview && <img className="model-media-profile-preview" src={profilePreview} alt="Profile picture preview" />}
+              <small>Required · JPG, PNG or WebP · maximum 8 MB before compression</small>
+            </div>
+            <div className="model-media-upload">
+              <label className="model-form-field">
+                <span>Additional photos</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event => setGalleryFiles(Array.from(event.target.files || []).slice(0, 8))} />
+              </label>
+              <small>Optional · up to 8 images · maximum 8 MB each</small>
+              {galleryPreviews.length > 0 && <div className="model-media-gallery">{galleryPreviews.map((src, index) => <img key={src} src={src} alt={"Gallery preview " + (index + 1)} />)}</div>}
+            </div>
+            <div className="model-media-upload model-media-video">
+              <label className="model-form-field">
+                <span>Profile video</span>
+                <input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={event => setVideoFile(event.target.files?.[0] || null)} />
+              </label>
+              <small>Optional · up to 90 seconds · maximum 50 MB before compression</small>
+              {videoPreview && <video className="model-media-video-preview" src={videoPreview} controls playsInline />}
+            </div>
+          </div>
+          {mediaProgress && <p className="model-media-progress" role="status">{mediaProgress}</p>}
         </div>
 
         <div className="model-form-section">
@@ -171,19 +364,19 @@ export default function JoinAsModelPage() {
               <div className="model-services-options">
                 {serviceOptions.map(service => (
                   <label key={service.id} className={form.serviceIds.includes(service.id) ? "selected" : ""}>
-                    <input type="checkbox" checked={form.serviceIds.includes(service.id)} onChange={() => toggleService(service.id)} />
-                    <span><strong>{service.name}</strong>{service.description && <small>{service.description}</small>}</span>
+                    <Checkbox checked={form.serviceIds.includes(service.id)} onCheckedChange={() => toggleService(service.id)} aria-label={service.name} />
+                    <span><strong>{service.name}</strong></span>
                   </label>
                 ))}
               </div>
             ) : <p className="model-services-hint">No services are currently available. Please try again later.</p>}
           </div>
-          <div className="model-days"><span>Working days</span><div>{days.map(day => <label key={day}><input type="checkbox" checked={form.workingDays.includes(day)} onChange={() => toggleDay(day)}/>{day}</label>)}</div></div>
+          <div className="model-days"><span>Working days</span><div>{days.map(day => <label key={day}><Checkbox checked={form.workingDays.includes(day)} onCheckedChange={() => toggleDay(day)} aria-label={day} />{day}</label>)}</div></div>
         </div>
 
         <p className="model-field-hint">You must be at least 18 years old to advertise. Submit accurate information and only content you have the right to publish. Agency submissions create an Agency account; independent submissions create a Model account.</p>
         {error && <p className="model-form-error" role="alert">{error}</p>}
-        <div className="model-form-actions"><button className="button primary" type="submit" disabled={submitting}>{submitting ? "Creating profile..." : form.listingType === "AGENCY" ? "Create agency account" : "Upgrade to model account"}</button></div>
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={submitting || mediaBusy}>{submitting ? "Creating profile..." : form.listingType === "AGENCY" ? "Create agency account" : "Upgrade to model account"}</button></div>
       </form>
     </section>
   </main>;
