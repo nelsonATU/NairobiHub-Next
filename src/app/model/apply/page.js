@@ -104,9 +104,9 @@ async function compressVideo(file) {
   }
 }
 
-async function uploadProfileMedia(file, kind, onProgress) {
+async function uploadProfileMedia(file, kind, userId, onProgress) {
   const ext = file.name.split(".").pop()?.toLowerCase() || (kind === "video" ? "webm" : "webp");
-  const pathname = `model-profiles/${kind}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const pathname = `model-profiles/${userId}/${kind}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
   const blob = await upload(pathname, file, {
     access: "public",
     handleUploadUrl: "/api/blob/upload",
