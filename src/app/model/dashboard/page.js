@@ -106,8 +106,24 @@ export default function ModelDashboardPage() {
           return;
         }
         setUser(session.user);
-        const [result, planResult] = await Promise.all([apiRequest("/users/me/listings"), apiRequest("/subscriptions/plans")]);
-        if (active) { setListings(Array.isArray(result.listings) ? result.listings : []); setPlans(Array.isArray(planResult) ? planResult : []); }
+        // Load adverts independently so a plans API failure never hides the user's adverts.
+        const [listingResult, planResult] = await Promise.allSettled([
+          apiRequest("/users/me/listings"),
+          apiRequest("/subscriptions/plans"),
+        ]);
+        if (!active) return;
+        if (listingResult.status === "fulfilled") {
+          setListings(Array.isArray(listingResult.value.listings) ? listingResult.value.listings : []);
+        } else {
+          throw listingResult.reason;
+        }
+        if (planResult.status === "fulfilled") {
+          const value = planResult.value;
+          setPlans(Array.isArray(value) ? value : Array.isArray(value?.plans) ? value.plans : []);
+        } else {
+          setPlans([]);
+          setPaymentMessage("Your adverts are loaded, but subscription plans are temporarily unavailable. Please refresh later.");
+        }
       } catch (err) {
         if (active) {
           if (/authentication|required|session/i.test(err.message || "")) router.replace("/signin");
@@ -205,9 +221,12 @@ export default function ModelDashboardPage() {
     return () => { active = false; clearInterval(timer); };
   }, [awaitingPayment, waitingListingId]);
 
+  const hasActiveSubscription = (listing) => Boolean(listing.subscriptions?.some(item =>
+    item.status === "ACTIVE" && item.expiresAt && new Date(item.expiresAt) > new Date()
+  ));
   const counts = {
     total: listings.length,
-    live: listings.filter((item) => item.isPublished).length,
+    live: listings.filter((item) => item.isPublished && hasActiveSubscription(item)).length,
     pending: listings.filter((item) => item.status === "PENDING").length,
   };
 
@@ -237,8 +256,9 @@ export default function ModelDashboardPage() {
               <h3>{listing.name}</h3>
               <p>{[listing.area, listing.county].filter(Boolean).join(", ")}</p>
               {listing.shortDescription && <p>{listing.shortDescription}</p>}
+              <span className={"model-advert-status " + (hasActiveSubscription(listing) ? "status-approved" : "status-suspended")}>{hasActiveSubscription(listing) ? "Active" : "Inactive"}</span>
               <span className={"model-advert-status status-" + String(listing.status).toLowerCase()}>{statusLabels[listing.status] || listing.status}</span>
-              <span className={"model-advert-status " + (listing.isPublished ? "status-approved" : "status-suspended")}>{listing.isPublished ? "Subscription active · Public" : "Not public · Subscription required"}</span>
+              {!hasActiveSubscription(listing) && <p className="model-subscription-notice" role="note">This advert will remain inactive and will not be visible on Explore or the public Videos directory until you complete payment for a subscription plan. Approval may also be required before it is published.</p>}
               {(() => {
                 const subscription = listing.subscriptions?.find(item => item.status === "ACTIVE" && item.expiresAt && new Date(item.expiresAt) > new Date()) || listing.subscriptions?.[0];
                 return subscription ? <p className="model-subscription-summary">{subscription.plan?.name} · {subscription.status}{subscription.expiresAt ? " · Expires " + new Date(subscription.expiresAt).toLocaleDateString() : ""}</p> : null;
