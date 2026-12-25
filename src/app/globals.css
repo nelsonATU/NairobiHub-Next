@@ -613,3 +613,16 @@
 .model-type-options.ui-radio-group>label small{grid-column:2;color:#aaa;font-size:11px;line-height:1.5}
 .model-type-options .ui-radio-item{grid-row:span 2;margin:2px 0}
 @media(max-width:620px){.model-type-options.ui-radio-group{grid-template-columns:1fr}}
+
+
+/* Manual square cropper for the main advert photo */
+.model-crop-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.88)}
+.model-crop-dialog{width:min(100%,520px);padding:20px;background:#111;border:1px solid #554236;border-radius:12px;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+.model-crop-dialog h3{margin:0 0 6px;color:#fff;font-size:18px}
+.model-crop-dialog>p{margin:0 0 14px;color:#aaa;font-size:12px;line-height:1.5}
+.model-crop-stage{position:relative;width:100%;height:min(65vh,430px);background:#050505;overflow:hidden}
+.model-crop-zoom{display:flex;align-items:center;gap:14px;margin-top:16px;color:#ddd;font-size:12px}
+.model-crop-zoom input{flex:1;accent-color:#b07050}
+.model-crop-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.model-crop-actions button,.model-crop-again{padding:9px 13px;border:1px solid #554236;border-radius:6px;background:#17120f;color:#eee;cursor:pointer}
+.model-crop-again{width:max-content;font-size:12px}
