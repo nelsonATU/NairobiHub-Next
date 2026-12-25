@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import { upload } from "@vercel/blob/client";
 import { useMemo } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const bodyTypes = ["Skinny","Medium build","Athletic / muscular","Curvy","Big"];
@@ -356,14 +357,14 @@ export default function JoinAsModelPage() {
               <div className="model-services-options">
                 {serviceOptions.map(service => (
                   <label key={service.id} className={form.serviceIds.includes(service.id) ? "selected" : ""}>
-                    <input type="checkbox" checked={form.serviceIds.includes(service.id)} onChange={() => toggleService(service.id)} />
+                    <Checkbox checked={form.serviceIds.includes(service.id)} onCheckedChange={() => toggleService(service.id)} aria-label={service.name} />
                     <span><strong>{service.name}</strong></span>
                   </label>
                 ))}
               </div>
             ) : <p className="model-services-hint">No services are currently available. Please try again later.</p>}
           </div>
-          <div className="model-days"><span>Working days</span><div>{days.map(day => <label key={day}><input type="checkbox" checked={form.workingDays.includes(day)} onChange={() => toggleDay(day)}/>{day}</label>)}</div></div>
+          <div className="model-days"><span>Working days</span><div>{days.map(day => <label key={day}><Checkbox checked={form.workingDays.includes(day)} onCheckedChange={() => toggleDay(day)} aria-label={day} />{day}</label>)}</div></div>
         </div>
 
         <p className="model-field-hint">You must be at least 18 years old to advertise. Submit accurate information and only content you have the right to publish. Agency submissions create an Agency account; independent submissions create a Model account.</p>
