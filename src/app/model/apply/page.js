@@ -70,7 +70,8 @@ async function createCroppedProfileImage(imageSrc, cropPixels, originalName) {
   image.close?.();
   const blob = await canvasToWebp(canvas, 0.92);
   if (blob.size > MAX_IMAGE_BYTES) throw new Error("The cropped profile image exceeds 2 MB. Zoom out or choose a smaller image.");
-  return new File([blob], originalName.replace(/\\.[^.]+$/, "") + "-profile.webp", { type: "image/webp", lastModified: Date.now() });
+  const baseName = originalName.split(".").slice(0, -1).join(".") || "profile";
+  return new File([blob], baseName + "-profile.webp", { type: "image/webp", lastModified: Date.now() });
 }
 
 async function compressVideo(file) {
