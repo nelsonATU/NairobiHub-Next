@@ -626,3 +626,10 @@
 .model-crop-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .model-crop-actions button,.model-crop-again{padding:9px 13px;border:1px solid #554236;border-radius:6px;background:#17120f;color:#eee;cursor:pointer}
 .model-crop-again{width:max-content;font-size:12px}
+
+
+.model-advert-payment{display:grid;gap:8px;min-width:190px;max-width:240px}
+.model-advert-payment label{font-size:11px;color:#c9b9ac}
+.model-advert-payment select,.model-advert-payment input{width:100%;min-width:0;padding:9px;background:#0a0a0a;color:#eee;border:1px solid #49372c;border-radius:5px;font-size:12px}
+.model-advert-payment .button{font-size:12px;padding:9px 12px}
+.model-advert-payment small,.model-subscription-summary{color:#999;font-size:11px;line-height:1.5}
