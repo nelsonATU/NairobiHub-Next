@@ -7,6 +7,7 @@ import { apiRequest } from "@/lib/api";
 import { upload } from "@vercel/blob/client";
 import { useMemo } from "react";
 import Cropper from "react-easy-crop";
+import "react-easy-crop/react-easy-crop.css";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
