@@ -1056,3 +1056,34 @@
  .nh-video-modal-footer{align-items:flex-start;flex-direction:column}
  .nh-video-modal-footer button{width:100%}
 }
+
+
+/* Subscription tiers across Explore and model plan comparison. */
+.listing-tier-section{margin:30px 0 42px}
+.listing-tier-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid #302b28}
+.listing-tier-heading>div{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.listing-tier-heading h2{margin:0;font-size:22px;letter-spacing:-.025em}
+.listing-tier-heading>span{color:#999;font-size:12px;white-space:nowrap}
+.listing-tier-badge{display:inline-flex;align-items:center;justify-content:center;width:max-content;padding:5px 9px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.tier-vip{background:linear-gradient(110deg,#8b6934,#d8b76d);color:#140e06;border:1px solid #e2c47c}
+.tier-premium{background:linear-gradient(110deg,#704632,#b87955);color:#fff4eb;border:1px solid #c58c6b}
+.tier-regular{background:#282828;color:#ddd;border:1px solid #555}
+.profile-art{position:relative}
+.profile-tier-badge-wrap{position:absolute;z-index:2;top:10px;left:10px;pointer-events:none}
+.profile-tier-badge-wrap .listing-tier-badge{box-shadow:0 2px 12px #0008}
+.model-plan-guide{margin:30px 0 38px}
+.model-plan-guide>.model-dashboard-section-heading{margin-bottom:18px}
+.model-plan-guide>.model-dashboard-section-heading h2{margin:4px 0;font-size:23px}
+.model-plan-guide>.model-dashboard-section-heading p{margin:6px 0 0;color:#aaa;font-size:13px;line-height:1.6}
+.model-plan-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.model-plan-guide-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:17px;border:1px solid #38312c;border-radius:13px;background:linear-gradient(145deg,#171514,#0d0d0d)}
+.model-plan-guide-card.tier-card-vip{border-color:#8b6934;box-shadow:inset 0 2px #d1ac5b}
+.model-plan-guide-card.tier-card-premium{border-color:#76503c;box-shadow:inset 0 2px #b87955}
+.model-plan-guide-card h3{margin:12px 0 4px;font-size:19px}
+.model-plan-guide-description{min-height:42px;margin:0;color:#aaa;font-size:12px;line-height:1.5}
+.model-plan-price{display:block;margin:14px 0;color:#f4e9df;font-size:24px}
+.model-plan-price small{color:#aaa;font-size:11px;font-weight:400}
+.model-plan-guide-card ul{display:grid;gap:8px;width:100%;margin:0;padding:14px 0 14px 18px;border-top:1px solid #302b28;color:#d2cbc5;font-size:12px;line-height:1.45}
+.model-plan-placement{margin:auto 0 0;padding:9px 10px;width:100%;border-radius:7px;background:#211711;color:#d9a98b;font-size:11px;line-height:1.45}
+.admin-plan-tier-help{grid-column:1/-1;color:#a99b91;font-size:11px;line-height:1.5}
+@media(max-width:760px){.model-plan-guide-grid{grid-template-columns:1fr}.model-plan-guide-card{padding:15px}.model-plan-guide-description{min-height:0}.listing-tier-heading h2{font-size:19px}}
