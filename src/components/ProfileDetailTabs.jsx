@@ -1,6 +1,6 @@
 "use client";
 
-import {useState} from "react";
+import {useEffect, useState} from "react";
 
 const tabs = ["Profile", "Videos", "Images", "Fun Club"];
 
@@ -51,10 +51,17 @@ export default function ProfileDetailTabs({profile, photos, videos}) {
         {(profile.liveStatus || profile.liveViewers || profile.roomTokens || profile.privateRate) && <div className="nh-detail-tag-section"><h3>Live room</h3><DetailRow label="Status" value={profile.liveStatus}/><DetailRow label="Viewers" value={profile.liveViewers}/><DetailRow label="Room tokens" value={profile.roomTokens}/><DetailRow label="Private rate" value={profile.privateRate}/></div>}
         <TagSection title="Tip menu" items={profile.tipMenu}/>
       </section>}
-      {active === "Videos" && <section className="nh-tab-media-grid" aria-label="Videos">{videos.length ? videos.map((video, index) => { const src = typeof video === "string" ? video : video.url; return src ? <figure className="nh-tab-video" key={index}><video controls playsInline preload="metadata" poster={typeof video === "object" ? video.thumbnail : undefined}><source src={src}/></video></figure> : null; }) : <p className="nh-tab-empty">No videos uploaded yet.</p>}</section>}
+      {active === "Videos" && <section className="nh-tab-media-grid" aria-label="Videos">{videos.length ? videos.map((video, index) => { const src = typeof video === "string" ? video : video.url; return src ? <button className="nh-video-launcher" type="button" key={index} onClick={() => setSelectedVideo({src, poster: typeof video === "object" ? video.thumbnail : undefined, title: `${profile.name} video ${index + 1}`})} aria-label={`Play ${profile.name} video ${index + 1}`}><span className="nh-video-launcher-thumb">{typeof video === "object" && video.thumbnail ? <img src={video.thumbnail} alt="" /> : <span className="nh-video-placeholder">VIDEO</span>}<span className="nh-video-play-icon" aria-hidden="true">▶</span></span><span className="nh-video-launcher-label">Play video {index + 1}</span></button> : null; }) : <p className="nh-tab-empty">No videos uploaded yet.</p>}</section>}
       {active === "Images" && <section className="nh-tab-media-grid" aria-label="Images">{photos.length ? photos.map((src, index) => <figure className="nh-tab-image" key={index}><img src={src} alt={profile.name + " photo " + (index + 1)} loading="lazy"/></figure>) : <p className="nh-tab-empty">No images uploaded yet.</p>}</section>}
       {active === "Fun Club" && <section className="nh-fun-club"><span className="nh-fun-club-label">FUN CLUB</span><h2>Connect with {profile.name}</h2><p>Exclusive updates and new content from this profile will appear here when available.</p><p className="nh-tab-empty">No Fun Club posts yet.</p></section>}
-      <section className="nh-site-disclaimer" aria-label="Site disclaimer"><h2>Site disclaimer</h2><p>NairobiHub is an adults-only directory. Profile details, contact information and media are supplied by profile owners or advertisers and are not independently guaranteed by NairobiHub. Verify information before relying on it, respect consent and privacy, and comply with applicable laws. Do not send money or share sensitive personal information with unverified contacts. Report content that appears false, non-consensual or otherwise inappropriate.</p></section>
+      {!hideDisclaimer && <section className="nh-site-disclaimer" aria-label="Site disclaimer"><h2>Site disclaimer</h2><p>NairobiHub is an adults-only directory. Profile details, contact information and media are supplied by profile owners or advertisers and are not independently guaranteed by NairobiHub. Verify information before relying on it, respect consent and privacy, and comply with applicable laws. Do not send money or share sensitive personal information with unverified contacts. Report content that appears false, non-consensual or otherwise inappropriate.</p></section>}
     </div>
+      {selectedVideo && <div className="nh-video-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedVideo(null); }}>
+        <section className="nh-video-modal" role="dialog" aria-modal="true" aria-label="Video player">
+          <header className="nh-video-modal-header"><h2>{selectedVideo.title}</h2><button type="button" onClick={() => setSelectedVideo(null)} aria-label="Close video player">✕</button></header>
+          <div className="nh-video-modal-stage"><video key={selectedVideo.src} controls autoPlay playsInline preload="metadata" poster={selectedVideo.poster}><source src={selectedVideo.src}/>Your browser does not support HTML video.</video></div>
+          <footer className="nh-video-modal-footer"><span>Use the player controls for play, pause, seeking, volume, playback speed and full screen.</span><button type="button" onClick={() => setSelectedVideo(null)}>Close player</button></footer>
+        </section>
+      </div>}
   </>;
 }
