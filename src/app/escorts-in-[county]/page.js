@@ -60,7 +60,7 @@ export default async function CountyDirectoryPage({ params }) {
         <div className="section-heading">
           <div><div className="eyebrow">INDEPENDENT LISTINGS</div><h2>Escorts in {county.name}</h2></div>
         </div>
-        {countyProfiles.length ? <ProfileGrid profiles={countyProfiles}/> : <p className="county-empty-state">There are currently no independent profiles listed in {county.name}.</p>}
+        {countyProfiles.length ? <ProfileGrid profiles={countyProfiles} county={county.name}/> : <p className="county-empty-state">There are currently no independent profiles listed in {county.name}.</p>}
       </section>
     </main>
   );
