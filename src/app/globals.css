@@ -1087,3 +1087,12 @@
 .model-plan-placement{margin:auto 0 0;padding:9px 10px;width:100%;border-radius:7px;background:#211711;color:#d9a98b;font-size:11px;line-height:1.45}
 .admin-plan-tier-help{grid-column:1/-1;color:#a99b91;font-size:11px;line-height:1.5}
 @media(max-width:760px){.model-plan-guide-grid{grid-template-columns:1fr}.model-plan-guide-card{padding:15px}.model-plan-guide-description{min-height:0}.listing-tier-heading h2{font-size:19px}}
+
+
+/* Faint branded separators between Explore subscription tiers and directory sections. */
+.explore-tier-divider{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:104px;margin:28px 0;padding:20px 16px;overflow:hidden;border-top:1px solid #ffffff0c;border-bottom:1px solid #ffffff0c;border-radius:8px;background:linear-gradient(105deg,rgba(164,119,91,.075),rgba(255,255,255,.025) 48%,rgba(164,119,91,.075));text-align:center}
+.explore-tier-divider::before{position:absolute;z-index:-1;inset:0;content:"";background:radial-gradient(ellipse at center,rgba(190,153,125,.09),transparent 68%)}
+.explore-tier-divider-kicker{color:rgba(235,220,208,.46);font-size:clamp(12px,1.8vw,15px);font-weight:600;letter-spacing:.08em}
+.explore-tier-divider-title{max-width:900px;color:rgba(235,220,208,.32);font-size:clamp(9px,1.35vw,12px);font-weight:700;letter-spacing:.12em;line-height:1.65}
+.explore-agency-divider{margin-top:12px;margin-bottom:26px}
+@media(max-width:600px){.explore-tier-divider{min-height:88px;margin:20px 0;padding:16px 12px}.explore-tier-divider-title{letter-spacing:.07em}}
