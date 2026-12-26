@@ -1029,3 +1029,30 @@
  .model-owner-preview .nh-tab-media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .model-owner-preview .nh-site-disclaimer{padding:13px}
 }
+
+
+/* Video gallery launches a responsive, full-controls player modal. */
+.nh-video-launcher{display:block;min-width:0;padding:0;border:1px solid #383838;border-radius:10px;overflow:hidden;background:#111;color:#f5f5f5;text-align:left;cursor:pointer}
+.nh-video-launcher-thumb{position:relative;display:grid;place-items:center;aspect-ratio:4/5;background:#191919;overflow:hidden}
+.nh-video-launcher-thumb img{width:100%;height:100%;object-fit:cover}
+.nh-video-placeholder{display:grid;place-items:center;width:100%;height:100%;color:#aaa;font-size:13px;letter-spacing:.12em}
+.nh-video-play-icon{position:absolute;display:grid;place-items:center;width:54px;height:54px;padding-left:4px;border:1px solid #fff8;border-radius:50%;background:#090909c9;color:#fff;font-size:21px}
+.nh-video-launcher-label{display:block;padding:10px 12px;font-size:13px}
+.nh-video-launcher:focus-visible,.nh-video-modal button:focus-visible{outline:2px solid #c58a6b;outline-offset:3px}
+.nh-video-modal-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88);backdrop-filter:blur(5px)}
+.nh-video-modal{width:min(100%,1000px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #484848;border-radius:14px;background:#101010;box-shadow:0 24px 90px #000b}
+.nh-video-modal-header,.nh-video-modal-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px;background:#151515}
+.nh-video-modal-header{border-bottom:1px solid #333}
+.nh-video-modal-header h2{margin:0;color:#fff;font-size:16px}
+.nh-video-modal-header button{width:38px;height:38px;border:1px solid #555;border-radius:50%;background:#222;color:#fff;font-size:20px;cursor:pointer}
+.nh-video-modal-stage{min-height:0;display:grid;place-items:center;background:#000;overflow:auto}
+.nh-video-modal-stage video{display:block;width:100%;max-height:calc(100dvh - 190px);aspect-ratio:16/9;object-fit:contain;background:#000}
+.nh-video-modal-footer{border-top:1px solid #333;color:#aaa;font-size:12px}
+.nh-video-modal-footer button{flex:0 0 auto;padding:9px 15px;border:0;border-radius:7px;background:#b47758;color:#100b08;font-weight:700;cursor:pointer}
+@media(max-width:600px){
+ .nh-video-modal-backdrop{padding:8px}
+ .nh-video-modal{width:100%;max-height:calc(100dvh - 16px);border-radius:10px}
+ .nh-video-modal-stage video{max-height:calc(100dvh - 160px);aspect-ratio:auto}
+ .nh-video-modal-footer{align-items:flex-start;flex-direction:column}
+ .nh-video-modal-footer button{width:100%}
+}
