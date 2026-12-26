@@ -997,3 +997,35 @@
   .model-advert-card > img,.model-advert-placeholder { width: 64px; height: 86px; }
   .model-advert-preview-details { grid-template-columns: minmax(0,1fr); }
 }
+
+
+/* Owner dashboard advert preview follows the public profile detail page. */
+.model-owner-preview{margin-top:18px;padding:0;background:#090909;border:1px solid #333;overflow:hidden}
+.model-owner-preview .nh-profile-intro{grid-template-columns:minmax(150px,260px) minmax(0,1fr);gap:22px;margin:0;padding:18px;border:0;border-top:3px solid #b07050}
+.model-owner-preview .nh-profile-photo{height:300px;min-width:0}
+.model-owner-preview .nh-profile-intro-copy{min-width:0}
+.model-owner-preview .nh-profile-intro-copy h1{overflow-wrap:anywhere}
+.model-owner-preview .nh-detail-tabs{display:flex;gap:0;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #383838;background:#111}
+.model-owner-preview .nh-detail-tabs button{flex:1 0 auto;min-width:88px;padding:15px 13px}
+.model-owner-preview .nh-detail-tab-content{padding:18px}
+.model-owner-preview .nh-reference-information{max-width:760px;margin:0 auto}
+.model-owner-preview .nh-tab-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.model-owner-preview .nh-tab-image,.model-owner-preview .nh-tab-video{min-width:0;margin:0;overflow:hidden;background:#141414;border:1px solid #333}
+.model-owner-preview .nh-tab-image img,.model-owner-preview .nh-tab-video video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.model-owner-preview .nh-site-disclaimer{max-width:760px;margin:24px auto 0;padding:16px;background:#111;border:1px solid #503020}
+.model-preview-owner-status{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;color:#aaa;font-size:12px}
+.model-preview-payment-notice{margin:0 18px 18px;padding:14px;border:1px solid #614532;background:#1b1411}
+.model-advert-preview>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;color:#f1d0bd;font-weight:700;list-style:none}
+.model-advert-preview>summary::-webkit-details-marker{display:none}
+.model-advert-preview>summary:after{content:"＋";font-size:20px;color:#c58a6b}
+.model-advert-preview[open]>summary:after{content:"−"}
+@media(max-width:620px){
+ .model-owner-preview .nh-profile-intro{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}
+ .model-owner-preview .nh-profile-photo{height:auto;aspect-ratio:4/5;max-height:420px}
+ .model-owner-preview .nh-profile-intro-copy h1{font-size:30px}
+ .model-owner-preview .nh-detail-tab-content{padding:14px 12px}
+ .model-owner-preview .nh-detail-row{gap:12px;min-height:62px}
+ .model-owner-preview .nh-detail-row strong,.model-owner-preview .nh-detail-row span{font-size:13px}
+ .model-owner-preview .nh-tab-media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .model-owner-preview .nh-site-disclaimer{padding:13px}
+}
