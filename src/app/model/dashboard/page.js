@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import { upload } from "@vercel/blob/client";
+import ProfileDetailTabs from "@/components/ProfileDetailTabs";
 
 const statusLabels = {
   DRAFT: "Draft",
@@ -259,32 +260,51 @@ export default function ModelDashboardPage() {
               <span className={"model-advert-status " + (hasActiveSubscription(listing) ? "status-approved" : "status-suspended")}>{hasActiveSubscription(listing) ? "Active" : "Inactive"}</span>
               <details className="model-advert-preview">
                 <summary>Preview advert</summary>
-                <div className="model-advert-preview-content">
-                  <div className="model-advert-preview-heading">
-                    <div>
-                      <h4>{listing.name}</h4>
-                      <p>{[listing.area, listing.county].filter(Boolean).join(", ")}</p>
+                <div className="model-advert-preview-content nh-reference-profile model-owner-preview">
+                  <section className="nh-profile-intro">
+                    <div className="nh-profile-photo">
+                      {listing.media?.find(item => item.type === "IMAGE")?.url
+                        ? <img src={listing.media.find(item => item.type === "IMAGE").url} alt={listing.name + " profile photo"} />
+                        : <div className="nh-no-profile-photo">No profile photo</div>}
                     </div>
-                    <span className={"model-advert-status " + (hasActiveSubscription(listing) ? "status-approved" : "status-suspended")}>{hasActiveSubscription(listing) ? "Active" : "Inactive"}</span>
-                  </div>
-                  {listing.media?.filter(item => item.type === "IMAGE").length > 0 && <div className="model-advert-preview-gallery">{listing.media.filter(item => item.type === "IMAGE").map(item => <img key={item.id} src={item.url} alt={listing.name + " advert photo"} />)}</div>}
-                  {listing.shortDescription && <p className="model-advert-preview-short">{listing.shortDescription}</p>}
-                  {listing.description && <p>{listing.description}</p>}
-                  <dl className="model-advert-preview-details">
-                    {[
-                      ["Advert type", listing.listingType], ["Gender", listing.gender], ["Orientation", listing.orientation],
-                      ["Interested in", listing.interestedIn], ["Age", listing.age], ["Height", listing.heightCm ? listing.heightCm + " cm" : null],
-                      ["Weight", listing.weightKg ? listing.weightKg + " kg" : null], ["Body type", listing.bodyType], ["Nationality", listing.nationality],
-                      ["Services", listing.services?.join(", ")], ["Availability", listing.workingDays?.join(", ")],
-                      ["Working hours", listing.workingHours], ["Meeting options", listing.meetingOptions?.join(", ")],
-                      ["Incall rate", listing.incallRate ? "Ksh " + Number(listing.incallRate).toLocaleString() : null],
-                      ["Outcall rate", listing.outcallRate ? "Ksh " + Number(listing.outcallRate).toLocaleString() : null],
-                    ].filter(([, value]) => value !== null && value !== undefined && value !== "").map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                  </dl>
-                  <p className="model-advert-preview-contact">{listing.phone ? "Phone: " + listing.phone : ""}{listing.whatsapp ? " · WhatsApp: " + listing.whatsapp : ""}</p>
-                  <p className="model-subscription-notice" role="note">{hasActiveSubscription(listing) ? "This advert has an active subscription. Publication still depends on approval." : "Preview only — this advert is inactive and is not visible to the public until a subscription is paid and any required approval is granted."}</p>
-                </div>
-              </details>
+                    <div className="nh-profile-intro-copy">
+                      <h1>{listing.name}</h1>
+                      {listing.shortDescription && <p className="nh-reference-description">{listing.shortDescription}</p>}
+                      {listing.description && <p className="nh-reference-description">{listing.description}</p>}
+                      <p className="nh-reference-phone">{listing.phone || "Phone not provided"}</p>
+                      <p className="nh-profile-location">⌖ {[listing.area, listing.county].filter(Boolean).join(", ") || "Location not provided"}</p>
+                      <div className="model-preview-owner-status">
+                        <span className={"model-advert-status " + (hasActiveSubscription(listing) ? "status-approved" : "status-suspended")}>{hasActiveSubscription(listing) ? "Active" : "Inactive — Payment required"}</span>
+                        <span>{statusLabels[listing.status] || listing.status}</span>
+                      </div>
+                    </div>
+                  </section>
+                  <ProfileDetailTabs
+                    profile={{
+                      name: listing.name,
+                      age: listing.age ? `${listing.age} years old` : "",
+                      from: listing.nationality,
+                      interestedIn: listing.interestedIn,
+                      gender: listing.gender,
+                      orientation: listing.orientation,
+                      bodyType: listing.bodyType,
+                      height: listing.heightCm ? `${listing.heightCm} cm` : "",
+                      weight: listing.weightKg ? `${listing.weightKg} kg` : "",
+                      county: listing.county,
+                      area: listing.area,
+                      workingHours: listing.workingHours,
+                      services: listing.services,
+                      availableDays: listing.workingDays,
+                    }}
+                    photos={listing.media?.filter(item => item.type === "IMAGE").map(item => item.url) || []}
+                    videos={listing.media?.filter(item => item.type === "VIDEO") || []}
+                  />
+                  <p className="model-subscription-notice model-preview-payment-notice" role="note">
+                    {hasActiveSubscription(listing)
+                      ? "Owner preview. This advert has an active subscription; public publication still depends on approval."
+                      : "Owner preview only. This advert is inactive and is not visible to the public until payment is completed and any required approval is granted."}
+                  </p>
+                </div>            </details>
               <span className={"model-advert-status status-" + String(listing.status).toLowerCase()}>{statusLabels[listing.status] || listing.status}</span>
               {!hasActiveSubscription(listing) && <p className="model-subscription-notice" role="note">This advert will remain inactive and will not be visible on Explore or the public Videos directory until you complete payment for a subscription plan. Approval may also be required before it is published.</p>}
               {(() => {
