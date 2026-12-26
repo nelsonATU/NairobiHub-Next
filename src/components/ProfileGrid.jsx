@@ -12,7 +12,7 @@ function matchesCategory(profile,category){
   if(category==="all")return true;
   if(category==="girls")return value==="women"||value==="girls"||value==="female"||value==="woman";
   if(category==="trans")return value.includes("trans");
-  if(category==="gay")return value==="gay"||value==="gay men"||value==="man";
+  if(category==="gay")return value==="gay"||value==="gay men";
   return true;
 }
 function normalizeListing(listing){
