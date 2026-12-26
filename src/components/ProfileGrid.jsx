@@ -54,9 +54,12 @@ export default function ProfileGrid({profiles=[],county}){
       {modes.map(mode=><button key={mode.id} type="button" className={layout===mode.id?"active":""} aria-label={mode.label} title={mode.label} aria-pressed={layout===mode.id} onClick={()=>setLayout(mode.id)}><span className={`view-symbol ${mode.id}`}>{mode.id==="list"?"☷":mode.id}</span></button>)}
     </div></div>
     {loadError&&<p className="muted" role="status">{loadError}</p>}
-    {groups.length?groups.map(group=><section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`} key={group.tier}>
-      <header className="listing-tier-heading"><div><span className={`listing-tier-badge tier-${group.tier.toLowerCase()}`}>{tierLabels[group.tier]}</span><h2>{group.tier==="VIP"?"VIP listings":group.tier==="PREMIUM"?"Premium listings":"Regular listings"}</h2></div><span>{group.profiles.length} {group.profiles.length===1?"profile":"profiles"}</span></header>
-      <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
-    </section>):<div className="eros-filter-empty">No profiles are currently listed in this category.</div>}
+    {groups.length?groups.map((group,index)=><div key={group.tier}>
+      {index>0&&<ExploreTierDivider/>}
+      <section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`}>
+        <header className="listing-tier-heading"><div><span className={`listing-tier-badge tier-${group.tier.toLowerCase()}`}>{tierLabels[group.tier]}</span><h2>{group.tier==="VIP"?"VIP listings":group.tier==="PREMIUM"?"Premium listings":"Regular listings"}</h2></div><span>{group.profiles.length} {group.profiles.length===1?"profile":"profiles"}</span></header>
+        <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
+      </section>
+    </div>):<div className="eros-filter-empty">No profiles are currently listed in this category.</div>}
   </div>;
 }
