@@ -7,6 +7,13 @@ import { apiRequest } from "@/lib/api";
 import { upload } from "@vercel/blob/client";
 import ProfileDetailTabs from "@/components/ProfileDetailTabs";
 
+function getPlanTier(plan) {
+  const priority = Number(plan?.priority || 0);
+  if (priority >= 2 || /vip/i.test(plan?.slug || plan?.name || "")) return "VIP";
+  if (priority >= 1 || plan?.featuredPlacement || /standard|premium/i.test(plan?.slug || plan?.name || "")) return "PREMIUM";
+  return "REGULAR";
+}
+
 const statusLabels = {
   DRAFT: "Draft",
   PENDING: "Pending review",
@@ -245,6 +252,21 @@ export default function ModelDashboardPage() {
         <article><span>Pending review</span><strong>{counts.pending}</strong></article>
       </div>
       {paymentMessage && <p className="model-form-error" role="status">{paymentMessage}</p>}
+      {plans.length > 0 && <section className="model-plan-guide" aria-labelledby="model-plan-guide-title">
+        <div className="model-dashboard-section-heading"><div><span className="eyebrow">GROW YOUR VISIBILITY</span><h2 id="model-plan-guide-title">Subscription plans &amp; benefits</h2><p>Choose the visibility level that fits your advert. Higher tiers appear first in Explore.</p></div></div>
+        <div className="model-plan-guide-grid">
+          {[...plans].sort((a,b)=>({VIP:0,PREMIUM:1,REGULAR:2}[getPlanTier(a)]-({VIP:0,PREMIUM:1,REGULAR:2}[getPlanTier(b)]))).map(plan=>{
+            const tier=getPlanTier(plan);
+            return <article className={"model-plan-guide-card tier-card-"+tier.toLowerCase()} key={plan.id}>
+              <span className={"listing-tier-badge tier-"+tier.toLowerCase()}>{tier}</span>
+              <h3>{plan.name}</h3><p className="model-plan-guide-description">{plan.description || "Advert subscription plan"}</p>
+              <strong className="model-plan-price">Ksh {Number(plan.priceKsh).toLocaleString()} <small>/ {plan.durationDays} days</small></strong>
+              <ul><li>{plan.maxActiveAdverts} active advert{plan.maxActiveAdverts===1?"":"s"}</li><li>{plan.maxGalleryImages} gallery photos</li><li>{plan.maxVideos} videos</li><li>{plan.featuredPlacement?"Featured placement":"Standard placement"}</li>{(plan.features||[]).map((feature,index)=><li key={index}>{feature}</li>)}</ul>
+              <p className="model-plan-placement">{tier==="VIP"?"Displayed first in Explore":tier==="PREMIUM"?"Displayed after VIP listings":"Displayed after VIP and Premium listings"}</p>
+            </article>;
+          })}
+        </div>
+      </section>}
       <section className="model-dashboard-section">
         <div className="model-dashboard-section-heading"><h2>Your adverts</h2><span>{listings.length} total</span></div>
         {listings.length === 0 ? <div className="empty-state">
@@ -332,7 +354,7 @@ export default function ModelDashboardPage() {
             </div>
             <div className="model-advert-actions">
               {listing.isPublished && <Link href={"/author/" + listing.slug}>View advert</Link>}
-              <div className="model-advert-payment"><label htmlFor={"advert-plan-" + listing.id}>Choose subscription plan</label><select id={"advert-plan-" + listing.id} defaultValue=""><option value="" disabled>Select a plan</option>{plans.map(plan => <option key={plan.id} value={plan.id}>{plan.name} · Ksh {Number(plan.priceKsh).toLocaleString()} / {plan.durationDays} days</option>)}</select><input aria-label="M-Pesa phone number" value={paymentPhone} onChange={event => setPaymentPhone(event.target.value)} placeholder="M-Pesa number (e.g. 07...)" /><button type="button" className="button primary" disabled={payingListingId === listing.id || !plans.length} onClick={() => startCheckout(listing)}>{payingListingId === listing.id ? "Sending prompt..." : "Choose plan & pay"}</button><small>Payment is confirmed by M-Pesa. Your advert becomes public only after approval and successful payment.</small></div>
+              <div className="model-advert-payment"><label htmlFor={"advert-plan-" + listing.id}>Choose subscription plan</label><select id={"advert-plan-" + listing.id} defaultValue=""><option value="" disabled>Select a plan</option>{plans.map(plan => <option key={plan.id} value={plan.id}>{getPlanTier(plan)} · {plan.name} · Ksh {Number(plan.priceKsh).toLocaleString()} / {plan.durationDays} days</option>)}</select><input aria-label="M-Pesa phone number" value={paymentPhone} onChange={event => setPaymentPhone(event.target.value)} placeholder="M-Pesa number (e.g. 07...)" /><button type="button" className="button primary" disabled={payingListingId === listing.id || !plans.length} onClick={() => startCheckout(listing)}>{payingListingId === listing.id ? "Sending prompt..." : "Choose plan & pay"}</button><small>Payment is confirmed by M-Pesa. Your advert becomes public only after approval and successful payment.</small></div>
               <small>Updated {new Date(listing.updatedAt).toLocaleDateString()}</small>
             </div>
           </article>)}
