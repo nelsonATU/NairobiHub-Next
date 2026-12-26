@@ -274,7 +274,7 @@ export default function ModelDashboardPage() {
                     {[
                       ["Advert type", listing.listingType], ["Gender", listing.gender], ["Orientation", listing.orientation],
                       ["Interested in", listing.interestedIn], ["Age", listing.age], ["Height", listing.heightCm ? listing.heightCm + " cm" : null],
-                      ["Weight", listing.weightKg ? listing.weightKg + " kg" : null], ["Nationality", listing.nationality],
+                      ["Weight", listing.weightKg ? listing.weightKg + " kg" : null], ["Body type", listing.bodyType], ["Nationality", listing.nationality],
                       ["Services", listing.services?.join(", ")], ["Availability", listing.workingDays?.join(", ")],
                       ["Working hours", listing.workingHours], ["Meeting options", listing.meetingOptions?.join(", ")],
                       ["Incall rate", listing.incallRate ? "Ksh " + Number(listing.incallRate).toLocaleString() : null],
