@@ -13,8 +13,16 @@ function TagSection({title, items, emptyText}) {
   return <div className="nh-detail-tag-section"><h3>{title}</h3>{values.length ? <div className="nh-detail-tags">{values.map((item, index) => <span key={index}>{item}</span>)}</div> : <p className="nh-detail-empty">{emptyText || "Not provided"}</p>}</div>;
 }
 
-export default function ProfileDetailTabs({profile, photos, videos}) {
+export default function ProfileDetailTabs({profile, photos = [], videos = [], hideDisclaimer = false}) {
   const [active, setActive] = useState("Profile");
+  const [selectedVideo, setSelectedVideo] = useState(null);
+  useEffect(() => {
+    if (!selectedVideo) return;
+    const closeOnEscape = event => { if (event.key === "Escape") setSelectedVideo(null); };
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", closeOnEscape); document.body.style.overflow = ""; };
+  }, [selectedVideo]);
   const rating = profile.rating || profile.ratings;
   const ratingText = typeof rating === "object" && rating !== null ? [rating.score, rating.count ? `(${rating.count} ratings)` : ""].filter(Boolean).join(" ") : rating;
   return <>
