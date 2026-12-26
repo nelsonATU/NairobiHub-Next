@@ -19,7 +19,7 @@ function normalizeListing(listing){
   const firstImage=listing.media?.find(item=>item.type==="IMAGE")?.url;
   return {
     ...listing,id:listing.slug || listing.id,image:firstImage || "/images/profile-placeholder.webp",
-    category:listing.gender==="WOMAN"?"women":listing.gender==="TRANSGENDER"?"trans":listing.orientation==="GAY"?"gay":String(listing.gender||"").toLowerCase(),
+    category:listing.orientation==="GAY"?"gay":listing.gender==="WOMAN"?"women":listing.gender==="TRANSGENDER"?"trans":String(listing.gender||"").toLowerCase(),
     tier:listing.subscriptionTier || "REGULAR",isLiveListing:true
   };
 }
