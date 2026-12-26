@@ -87,7 +87,7 @@ export default function SubscriptionPlansAdminPage() {
         <label>Maximum active adverts<input required type="number" min="1" value={form.maxActiveAdverts} onChange={e => update("maxActiveAdverts",e.target.value)} /></label>
         <label>Gallery photo limit<input required type="number" min="0" value={form.maxGalleryImages} onChange={e => update("maxGalleryImages",e.target.value)} /></label>
         <label>Video limit<input required type="number" min="0" value={form.maxVideos} onChange={e => update("maxVideos",e.target.value)} /></label>
-        <label>Placement priority<input type="number" min="0" value={form.priority} onChange={e => update("priority",e.target.value)} /></label>
+        <label>Placement priority<input type="number" min="0" value={form.priority} onChange={e => update("priority",e.target.value)} /></label><small className="admin-plan-tier-help">Explore tier is automatic: priority 2 or higher = VIP, priority 1 = Premium, priority 0 = Regular.</small>
         <label>Display order<input type="number" min="0" value={form.sortOrder} onChange={e => update("sortOrder",e.target.value)} /></label>
       </div>
       <label>Description<textarea rows="2" value={form.description} onChange={e => update("description",e.target.value)} /></label>
