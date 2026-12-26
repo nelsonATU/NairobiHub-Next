@@ -257,6 +257,34 @@ export default function ModelDashboardPage() {
               <p>{[listing.area, listing.county].filter(Boolean).join(", ")}</p>
               {listing.shortDescription && <p>{listing.shortDescription}</p>}
               <span className={"model-advert-status " + (hasActiveSubscription(listing) ? "status-approved" : "status-suspended")}>{hasActiveSubscription(listing) ? "Active" : "Inactive"}</span>
+              <details className="model-advert-preview">
+                <summary>Preview advert</summary>
+                <div className="model-advert-preview-content">
+                  <div className="model-advert-preview-heading">
+                    <div>
+                      <h4>{listing.name}</h4>
+                      <p>{[listing.area, listing.county].filter(Boolean).join(", ")}</p>
+                    </div>
+                    <span className={"model-advert-status " + (hasActiveSubscription(listing) ? "status-approved" : "status-suspended")}>{hasActiveSubscription(listing) ? "Active" : "Inactive"}</span>
+                  </div>
+                  {listing.media?.filter(item => item.type === "IMAGE").length > 0 && <div className="model-advert-preview-gallery">{listing.media.filter(item => item.type === "IMAGE").map(item => <img key={item.id} src={item.url} alt={listing.name + " advert photo"} />)}</div>}
+                  {listing.shortDescription && <p className="model-advert-preview-short">{listing.shortDescription}</p>}
+                  {listing.description && <p>{listing.description}</p>}
+                  <dl className="model-advert-preview-details">
+                    {[
+                      ["Advert type", listing.listingType], ["Gender", listing.gender], ["Orientation", listing.orientation],
+                      ["Interested in", listing.interestedIn], ["Age", listing.age], ["Height", listing.heightCm ? listing.heightCm + " cm" : null],
+                      ["Weight", listing.weightKg ? listing.weightKg + " kg" : null], ["Nationality", listing.nationality],
+                      ["Services", listing.services?.join(", ")], ["Availability", listing.workingDays?.join(", ")],
+                      ["Working hours", listing.workingHours], ["Meeting options", listing.meetingOptions?.join(", ")],
+                      ["Incall rate", listing.incallRate ? "Ksh " + Number(listing.incallRate).toLocaleString() : null],
+                      ["Outcall rate", listing.outcallRate ? "Ksh " + Number(listing.outcallRate).toLocaleString() : null],
+                    ].filter(([, value]) => value !== null && value !== undefined && value !== "").map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                  </dl>
+                  <p className="model-advert-preview-contact">{listing.phone ? "Phone: " + listing.phone : ""}{listing.whatsapp ? " · WhatsApp: " + listing.whatsapp : ""}</p>
+                  <p className="model-subscription-notice" role="note">{hasActiveSubscription(listing) ? "This advert has an active subscription. Publication still depends on approval." : "Preview only — this advert is inactive and is not visible to the public until a subscription is paid and any required approval is granted."}</p>
+                </div>
+              </details>
               <span className={"model-advert-status status-" + String(listing.status).toLowerCase()}>{statusLabels[listing.status] || listing.status}</span>
               {!hasActiveSubscription(listing) && <p className="model-subscription-notice" role="note">This advert will remain inactive and will not be visible on Explore or the public Videos directory until you complete payment for a subscription plan. Approval may also be required before it is published.</p>}
               {(() => {
