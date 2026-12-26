@@ -298,6 +298,7 @@ export default function ModelDashboardPage() {
                     }}
                     photos={listing.media?.filter(item => item.type === "IMAGE").map(item => item.url) || []}
                     videos={listing.media?.filter(item => item.type === "VIDEO") || []}
+                    hideDisclaimer
                   />
                   <p className="model-subscription-notice model-preview-payment-notice" role="note">
                     {hasActiveSubscription(listing)
