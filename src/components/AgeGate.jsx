@@ -3,8 +3,8 @@ import {useEffect,useState} from "react";
 import Link from "next/link";
 const AGE_KEY="nairobihub-adult-confirmed";
 export default function AgeGate(){
-  const [visible,setVisible]=useState(false);
-  useEffect(()=>{try{setVisible(sessionStorage.getItem(AGE_KEY)!=="yes")}catch{setVisible(true)}},[]);
+  const [visible,setVisible]=useState(true);
+  useEffect(()=>{try{if(sessionStorage.getItem(AGE_KEY)==="yes")setVisible(false)}catch{}},[]);
   const enter=()=>{try{sessionStorage.setItem(AGE_KEY,"yes")}catch{}setVisible(false)};
   if(!visible)return null;
   return <div className="nh-age-backdrop"><section className="nh-age-dialog" role="dialog" aria-modal="true" aria-labelledby="nh-age-title">
