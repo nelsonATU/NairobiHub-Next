@@ -1195,3 +1195,8 @@
 
 .directory-load-more{display:block;min-width:190px;margin:24px auto 0;padding:12px 20px;border:1px solid #8e6048;background:#17110e;color:#e7b89e;font-size:12px;font-weight:800;cursor:pointer}
 .directory-load-more:hover{background:#b07050;color:#090909}
+
+
+/* Keyboard focus and reduced-motion support */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #e0a47e;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
