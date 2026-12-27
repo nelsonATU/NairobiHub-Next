@@ -4,12 +4,16 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api";
+import { upload } from "@vercel/blob/client";
 
 export default function AgencyRegistrationForm() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({ name: "", description: "", phone: "", email: "", area: "", areaId: "" });
   const [areas, setAreas] = useState([]);
+  const [bannerImageUrl, setBannerImageUrl] = useState("");
+  const [bannerPreview, setBannerPreview] = useState("");
+  const [uploadingBanner, setUploadingBanner] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -35,6 +39,7 @@ export default function AgencyRegistrationForm() {
 
   async function submit(event) {
     event.preventDefault();
+    if (!bannerImageUrl) { setError("Upload an agency banner image before continuing."); return; }
     if (!form.areaId) { setError("Search for and select an area from the location directory."); return; }
     setBusy(true); setError("");
     try {
@@ -46,12 +51,50 @@ export default function AgencyRegistrationForm() {
           phone: form.phone.trim(),
           email: form.email.trim() || undefined,
           areaId: form.areaId,
+          bannerImageUrl,
         }),
       });
       window.location.assign("/agency/dashboard");
     } catch (err) {
       setError(err.message || "Could not create the agency. Please try again.");
       setBusy(false);
+    }
+  }
+
+  async function handleBannerChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Choose a JPG, PNG or WebP image.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("The agency banner must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+    setError("");
+    setUploadingBanner(true);
+    const localPreview = URL.createObjectURL(file);
+    setBannerPreview(localPreview);
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const blob = await upload(`agency-banners/${Date.now()}-${safeName}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/agency-banner-upload",
+        contentType: file.type,
+      });
+      setBannerImageUrl(blob.url);
+      setBannerPreview(blob.url);
+      URL.revokeObjectURL(localPreview);
+    } catch (err) {
+      setBannerImageUrl("");
+      setBannerPreview("");
+      URL.revokeObjectURL(localPreview);
+      setError(err.message || "Banner upload failed. Please try again.");
+    } finally {
+      setUploadingBanner(false);
     }
   }
 
@@ -75,6 +118,19 @@ export default function AgencyRegistrationForm() {
           </div>
         </div>
         <div className="model-form-section">
+          <h2>Agency banner</h2>
+          <p className="model-services-hint">Upload a wide image to represent your agency. JPG, PNG or WebP, maximum 5 MB.</p>
+          <label className="model-form-field">
+            <span>Banner image <b>*</b></span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleBannerChange} disabled={uploadingBanner || busy} />
+          </label>
+          {bannerPreview && <div style={{ marginTop: 12, borderRadius: 12, overflow: "hidden", background: "#171717", aspectRatio: "16 / 5", maxHeight: 240 }}>
+            <img src={bannerPreview} alt="Agency banner preview" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          </div>}
+          {uploadingBanner && <p className="model-services-hint">Uploading banner image...</p>}
+          {bannerImageUrl && <p className="model-services-hint">Banner uploaded successfully.</p>}
+        </div>
+        <div className="model-form-section">
           <h2>Agency location</h2>
           <label className="model-form-field"><span>Area / estate / town <b>*</b></span>
             <div className="nh-area-search">
@@ -85,7 +141,7 @@ export default function AgencyRegistrationForm() {
           <p className="model-services-hint">The county is assigned automatically from the selected area.</p>
         </div>
         {error && <p className="model-form-error" role="alert">{error}</p>}
-        <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy}>{busy ? "Creating agency..." : "Create agency account"}</button></div>
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy || uploadingBanner}>{uploadingBanner ? "Uploading banner..." : busy ? "Creating agency..." : "Create agency account"}</button></div>
       </form>
     </section>
   </main>;
