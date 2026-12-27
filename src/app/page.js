@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {areas,profiles,agencies} from "../data/site-data";
+import {areas,agencies} from "../data/site-data";
 import ProfileGrid from "../components/ProfileGrid";
 
 const featuredLocations=["westlands","kilimani","cbd","kileleshwa","karen","parklands","baba-dogo","nyali","mombasa-cbd","nairobi-cbd","nakuru-town","kisumu-cbd"];
