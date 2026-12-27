@@ -59,7 +59,7 @@ export default function ProfileGrid({county}){
   const allProfiles=liveListings;
   const scoped=useMemo(()=>allProfiles.filter(profile=>!county||String(profile.county||"").toLowerCase()===county.toLowerCase()),[allProfiles,county]);
   const filteredProfiles=useMemo(()=>scoped.filter(profile=>matchesCategory(profile,category)),[scoped,category]);
-  const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:filteredProfiles.filter(profile=>tierFor(profile)===tier)})).filter(group=>group.profiles.length);
+  const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:filteredProfiles.filter(profile=>profile.tier===tier)})).filter(group=>group.profiles.length);
   return <div className="listing-results">
     <nav className="eros-category-filter" aria-label="Browse profile categories">
       {categories.map(item=><button key={item.id} type="button" className={category===item.id?"active":""} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}>{item.label}</button>)}
