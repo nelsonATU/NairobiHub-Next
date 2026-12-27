@@ -1,7 +1,7 @@
 "use client";
 
-import DirectoryEntityForm from "@/components/forms/DirectoryEntityForm";
+import AgencyRegistrationForm from "@/components/forms/AgencyRegistrationForm";
 
 export default function AgencyCreatePage() {
-  return <DirectoryEntityForm mode="agency" />;
+  return <AgencyRegistrationForm />;
 }
