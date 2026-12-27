@@ -16,19 +16,19 @@ function LocationSeoSection({location,county}) {
 function LocationFaq({location}) {
   return <section className="location-faq" aria-labelledby="location-faq-heading">
     <h2 id="location-faq-heading">Frequently asked questions about {location}</h2>
-    <details>
+    <details open>
       <summary>Why are there no listings in {location} yet?</summary>
       <p>There are currently no published listings available for this location. New listings may appear as advertisers create profiles and complete the approval and subscription requirements.</p>
     </details>
-    <details>
+    <details open>
       <summary>How can I create a listing in {location}?</summary>
       <p>Eligible advertisers can register on NairobiHub, create a profile, choose a subscription plan and submit the listing for review.</p>
     </details>
-    <details>
+    <details open>
       <summary>How do I find listings in nearby areas?</summary>
       <p>Use the county and area links on this page to explore other locations in Kenya.</p>
     </details>
-    <details>
+    <details open>
       <summary>Are listings available immediately after registration?</summary>
       <p>No. A submitted profile must meet NairobiHub's publication requirements before it appears in the public directory.</p>
     </details>
