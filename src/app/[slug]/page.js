@@ -39,12 +39,13 @@ export default function LocationPage({params}){
       </section>
       <section className="directory-section agency-section">
         <div className="section-heading"><div><div className="eyebrow">LOCAL AGENCIES</div><h2>Agencies in {county.name}</h2></div></div>
-        {countyAgencies.length?<div className="agency-grid">{countyAgencies.map(agency=><Link className="agency-card" href={agency.href} key={agency.id}><div className="agency-mark">NH</div><div><h3>{agency.name}</h3><p>{agency.area}, {agency.county}</p><small>View agency profiles →</small></div></Link>)}</div>:<p className="county-empty-state">There are currently no agencies listed in {county.name}.</p>}
+        {countyAgencies.length?<div className="agency-grid">{countyAgencies.map(agency=><Link className="agency-card" href={agency.href} key={agency.id}><div className="agency-mark">NH</div><div><h3>{agency.name}</h3><p>{agency.area}, {agency.county}</p><small>View agency profiles →</small></div></Link>)}</div>:null}
       </section>
       <section className="directory-section county-escorts-section">
         <div className="section-heading"><div><div className="eyebrow">INDEPENDENT LISTINGS</div><h2>Escorts in {county.name}</h2></div></div>
-        {countyProfiles.length?<ProfileGrid profiles={countyProfiles}/>:<p className="county-empty-state">There are currently no independent profiles listed in {county.name}.</p>}
+        {countyProfiles.length?<ProfileGrid profiles={countyProfiles}/>:null}
       </section>
+      {!countyAgencies.length&&!countyProfiles.length&&<LocationSeoSection location={county.name} county={county.name}/>}
     </main>;
   }
 
