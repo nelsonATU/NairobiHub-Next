@@ -3,11 +3,11 @@ import {useEffect,useMemo,useState} from "react";
 import ProfileCard from "./ProfileCard";
 import Link from "next/link";
 import {apiRequest} from "@/lib/api";
-import {UsersRound, Venus, Rainbow, Transgender} from "lucide-react";
+import {UsersRound, UserRound, Rainbow} from "lucide-react";
 
 
 const modes=[{id:"list",label:"List view"},{id:"2",label:"2 per row"},{id:"4",label:"4 per row"},{id:"6",label:"6 per row"}];
-const categories=[{id:"all",label:"All profiles",Icon:UsersRound},{id:"girls",label:"Girls",Icon:Venus},{id:"gay",label:"Gay",Icon:Rainbow},{id:"trans",label:"Transgender",Icon:Transgender}];
+const categories=[{id:"all",label:"All profiles",Icon:UsersRound},{id:"girls",label:"Girls",Icon:UserRound},{id:"gay",label:"Gay",Icon:Rainbow},{id:"trans",label:"Transgender",Icon:UsersRound}];
 const tierLabels={VIP:"VIP",PREMIUM:"Premium",REGULAR:"Regular"};
 
 function ExploreTierDivider({tier}){
@@ -47,11 +47,11 @@ function normalizeListing(listing){
 export default function ProfileGrid({county,favouritesOnly=false}){
   const [layout,setLayout]=useState("2");
   const [category,setCategory]=useState("all");
-    const [selectedCounty,setSelectedCounty]=useState(county||"all");
+  const [selectedCounty,setSelectedCounty]=useState(county||"all");
   const [selectedArea,setSelectedArea]=useState("");
   const [counties,setCounties]=useState([]);
   const [countyAreas,setCountyAreas]=useState([]);
-      const [favouriteIds,setFavouriteIds]=useState([]);
+  const [favouriteIds,setFavouriteIds]=useState([]);
   const [liveListings,setLiveListings]=useState([]);
   const [loadError,setLoadError]=useState("");
   const [retryCount,setRetryCount]=useState(0);
@@ -94,10 +94,10 @@ export default function ProfileGrid({county,favouritesOnly=false}){
         && (!(county||selectedCounty!=="all")||String(profile.county||"").toLowerCase()===(selectedCounty!=="all"?selectedCounty:county).toLowerCase())
         && (!selectedArea.trim()||String(profile.area||"").toLowerCase().includes(selectedArea.trim().toLowerCase()))
         && matchesCategory(profile,category)
-           && (!favouritesOnly||favouriteIds.includes(profile.id));
+        && (!favouritesOnly||favouriteIds.includes(profile.id));
     });
     return result.sort((a,b)=>{
-        const rank={VIP:0,PREMIUM:1,REGULAR:2};
+      const rank={VIP:0,PREMIUM:1,REGULAR:2};
       return (rank[a.tier]??3)-(rank[b.tier]??3);
     });
   },[allProfiles,county,selectedCounty,selectedArea,category,favouritesOnly,favouriteIds]);
@@ -123,7 +123,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
     </div>
     {loadError&&<div className="directory-feedback" role="alert"><p>{loadError}</p><button type="button" onClick={()=>setRetryCount(value=>value+1)}>Try loading again</button></div>}
     {loading&&!liveListings.length&&!loadError&&<div className="directory-loading" role="status"><span className="loading-dot"/>Loading profiles from NairobiHub…</div>}
-    {!loading&&!loadError&&groups.length?groups.map((group,index)=><div key={group.tier}>
+    {!loading&&!loadError&&groups.length?groups.map(group=><div key={group.tier}>
       <ExploreTierDivider tier={group.tier}/>
       <section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`}>
         <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
