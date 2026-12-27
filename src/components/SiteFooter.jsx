@@ -13,7 +13,6 @@ const mainLinks = [
   { href: "/videos", label: "Videos" },
   { href: "/trending-short-nudes-and-sexy-videos-in-kenya", label: "Trending videos" },
   { href: "/favourites", label: "Favourites" },
-  { href: "/advertise", label: "Advertise with us" },
   { href: "/model/apply", label: "Create a listing" },
   { href: "/signin", label: "Member sign in" },
 ];
