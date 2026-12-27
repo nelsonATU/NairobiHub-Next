@@ -3,7 +3,7 @@ import {areas} from "../data/site-data";
 import AgencyDirectory from "../components/AgencyDirectory";
 import ProfileGrid from "../components/ProfileGrid";
 
-const featuredLocations=["westlands","kilimani","cbd","kileleshwa","karen","parklands","baba-dogo","nyali","mombasa-cbd","nairobi-cbd","nakuru-town","kisumu-cbd"];
+const featuredLocations=["westlands","kilimani","cbd","kileleshwa","karen","parklands","baba-dogo","nyali","mombasa-cbd","lang-ata","nakuru-town","kisumu-cbd"];
 const popularAreas=featuredLocations.map(slug=>areas.find(area=>area.href.endsWith(slug))).filter(Boolean);
 const popularHrefs=new Set(popularAreas.map(area=>area.href));
 const otherAreas=areas.filter(area=>!popularHrefs.has(area.href));
