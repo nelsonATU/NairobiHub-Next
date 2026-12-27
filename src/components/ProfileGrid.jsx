@@ -44,7 +44,7 @@ function normalizeListing(listing){
     tier:tierForListing(listing),advertStatus:isActive?"ACTIVE":"INACTIVE",isLiveListing:true
   };
 }
-export default function ProfileGrid({county,favouritesOnly=false}){
+export default function ProfileGrid({county,favouritesOnly=false,showLocationSeo=true}){
   const [layout,setLayout]=useState("2");
   const [category,setCategory]=useState("all");
   const [selectedCounty,setSelectedCounty]=useState(county||"all");
@@ -125,7 +125,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
     </div>):!loading&&!loadError&&favouritesOnly?<div className="eros-filter-empty">
       <h3>No saved profiles yet</h3><p>Save profiles using the heart icon and they will appear here.</p><button type="button" onClick={clearFilters}>Browse profiles</button>
     </div>:null}
-    {!loading&&!loadError&&!favouritesOnly&&<section className="directory-location-intro" aria-labelledby="directory-location-heading">
+    {showLocationSeo&&!loading&&!loadError&&!favouritesOnly&&<section className="directory-location-intro" aria-labelledby="directory-location-heading">
       <h2 id="directory-location-heading">Welcome to {seoLocation}, Kenya escorts and call girls directory.</h2>
       <p>Are you an escort in {seoLocation}? Create your NairobiHub profile today and get listed in the local directory.</p>
       <p><strong>VIP listings</strong> receive priority placement in the {seoLocation} directory and a VIP badge on the profile for greater visibility.</p>
