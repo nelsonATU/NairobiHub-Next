@@ -1145,3 +1145,12 @@
 .listing-status-badge{display:inline-flex;align-items:center;padding:5px 7px;border:1px solid #ffffff35;border-radius:4px;background:#111d;color:#eee;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 2px 12px #0008}
 .listing-status-badge.status-active{background:#183323eF;border-color:#4e956b;color:#b9f1c9}
 .listing-status-badge.status-inactive{background:#38221deF;border-color:#9b5a45;color:#f1b9a6}
+
+
+.location-discovery-section{margin-top:18px}
+.all-locations-disclosure{margin-top:14px;border-top:1px solid #303030;border-bottom:1px solid #303030}
+.all-locations-disclosure summary{display:flex;justify-content:space-between;align-items:center;padding:14px 2px;color:#c9b6a7;font-size:12px;font-weight:800;cursor:pointer;list-style:none}
+.all-locations-disclosure summary::-webkit-details-marker{display:none}
+.all-locations-disclosure summary span{color:#b07050;font-size:18px}
+.all-locations-disclosure[open] summary{border-bottom:1px solid #303030;margin-bottom:13px}
+.all-locations-disclosure .area-grid{padding:0 0 15px}
