@@ -2052,3 +2052,75 @@ a{color:inherit}
  .page-content{padding-top:28px}
  .bottom-nav{padding:9px 8px calc(9px + env(safe-area-inset-bottom))}
 }
+
+
+/* FINAL BRAND OVERRIDE: NairobiHub clean white + magenta theme.
+   This intentionally neutralizes legacy black/orange rules above. */
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--panel:#ffffff;--panel2:#f7f7f9;--line:#e6e6eb;
+  --text:#202027;--muted:#777783;--yellow:#d81b60;
+  --nh-accent:#d81b60;--nh-ink:#25252d;--nh-muted:#777783;--nh-border:#e6e6eb;--nh-soft:#fff2f7;
+}
+html,body{background:#fff!important;color:#25252d!important}
+body{font-family:Arial,Helvetica,sans-serif}
+:where(header,nav,aside,main,section,article,footer,.topbar,.header,.account-drawer,.sidebar,.drawer-role,.account-chip,.demo-login,.drawer-demo,.directory-wrap,.page-content,.detail-shell,.page-wrap,.directory-search-panel,.directory-search-field,.directory-select-field,.listing-card,.profile-card,.eros-card,.agency-card,.plan-card,.model-form-section,.model-apply-card,.auth-card,.empty-state,.safety-panel,.nh-admin-table-wrap,.model-dashboard-stats article,.model-advert-card,.admin-plan-form,.admin-plan-list article,.model-crop-dialog,.nh-age-dialog,.nh-age-backdrop,.site-footer,.bottom-nav,.all-locations-disclosure,.directory-loading,.eros-filter-empty,.directory-feedback,.advertise-benefits>div,.nh-live-plan-card,.model-plan-guide-card,.model-plan-guide-card,.model-dashboard-card,.dashboard-card,.dashboard-panel,.admin-card,.admin-panel,.stat-card,.subscription-card,.payment-card,.agency-dashboard-card,.agency-member-card){
+ background:#fff!important;color:#25252d!important;
+ background-image:none!important;
+ border-color:var(--nh-border)!important;
+ box-shadow:none;
+}
+:where(.hero,.directory-hero,.listing-art,.profile-art,.eros-card-art,.agency-mark,.eros-avatar,.detail-media,.nh-age-backdrop){
+ background:#f7f7f9!important;background-image:none!important;color:var(--nh-accent)!important;
+}
+:where(h1,h2,h3,h4,h5,h6,.profile-name h3,.listing-copy h3,.agency-card h3,.auth-card h1,.directory-intro h1,.site-footer-column h2,.detail-section h2){
+ color:#25252d!important;
+}
+:where(p,small,label,.muted,.lead,.card-summary,.card-location,.profile-bottom,.directory-intro>p:last-child,.site-footer-column nav a,.site-footer-about p,.site-footer-disclaimer,.nh-advertise-note,.model-dashboard-section-heading p){
+ color:var(--nh-muted)!important;
+}
+:where(a,.eyebrow,.text-link,.back,.breadcrumbs a,.heart,.profile-bottom a,.auth-foot a,.drawer-demo button,.site-footer-brand span,.site-footer-column .site-footer-cta,.site-footer-brand-row a){
+ color:var(--nh-accent)!important;
+}
+:where(button,.button,.nh-age-enter,.drawer-action,.toplinks .primary,.nh-plan-cta,.directory-load-more,.eros-filter-empty button){
+ background:var(--nh-accent)!important;border-color:var(--nh-accent)!important;color:#fff!important;
+}
+:where(.button.outline,.drawer-action.secondary,.side-action.muted,.model-crop-actions button,.model-crop-again){
+ background:#fff!important;border:1px solid var(--nh-border)!important;color:#25252d!important;
+}
+:where(input,textarea,select,.directory-search-field input,.directory-select-field select){
+ background:#fff!important;color:#25252d!important;border:1px solid #dedee5!important;
+}
+:where(input,textarea,select)::placeholder{color:#9696a0!important}
+:where(input,textarea,select):focus{border-color:var(--nh-accent)!important;outline-color:var(--nh-accent)!important}
+:where(.chip,.area-chip,.card-highlights span,.info-grid span,.view-switch,.view-switch button,.listing-status-filter button,.eros-category-filter button,.model-type-options>label,.model-type-options.ui-radio-group>label,.model-days label,.model-media-upload,.nh-area-results,.nh-area-results button){
+ background:#f8f8fa!important;color:#555560!important;border-color:#e6e6eb!important;
+}
+:where(.chip.active,.eros-category-filter button.active,.listing-status-filter button.active,.model-type-options>label.selected,.model-type-options.ui-radio-group>label.selected){
+ background:var(--nh-soft)!important;color:var(--nh-accent)!important;border-color:var(--nh-accent)!important;
+}
+:where(.tier-tag,.tier-vip){background:var(--nh-accent)!important;color:#fff!important}
+.tier-premium{background:#f0eaf0!important;color:#4c3b49!important}
+.tier-regular{background:#ececf0!important;color:#555560!important}
+:where(.profile-favourite-button:hover,.profile-favourite-button.is-saved){color:var(--nh-accent)!important;border-color:var(--nh-accent)!important;background:#fff!important}
+:where(.safety-panel,.disclaimer,.nh-plan-featured-label,.model-plan-placement){background:#fff6f9!important;border-color:#f1c6d7!important;color:#666!important}
+:where(.nh-plan-featured-label){color:var(--nh-accent)!important}
+:where(.nh-admin-message){background:#f1faf3!important;color:#245b32!important}
+:where(.nh-admin-message.error){background:#fff4f3!important;color:#8a3028!important}
+:where(.model-advert-status){background:#fff2f7!important;color:#a3154d!important}
+:where(.model-advert-status.status-approved){background:#eef8f0!important;color:#286b3a!important}
+:where(.model-advert-status.status-rejected,.model-advert-status.status-suspended){background:#fff1f0!important;color:#a13b31!important}
+:where(.site-footer){background:#fafafd!important;border-top:1px solid var(--nh-border)!important}
+:where(.bottom-nav){background:#fff!important;border-top:1px solid var(--nh-border)!important}
+:where(.bottom-nav a,.bottom-nav a.active,.bottom-nav a:hover){color:#777783!important}
+:where(.bottom-nav a.active,.bottom-nav a:hover){color:var(--nh-accent)!important}
+:where(.explore-tier-divider){background:#fff8fb!important;border-color:#f1dce5!important}
+:where(.explore-tier-divider-kicker,.explore-tier-divider-title){color:#a36a83!important}
+:where(.nh-age-backdrop){background:#ffffffed!important;backdrop-filter:blur(8px)}
+:where(.nh-age-dialog){background:#fff!important;border:1px solid var(--nh-border)!important;border-top:3px solid var(--nh-accent)!important}
+:where(.nh-age-mark){border-color:var(--nh-accent)!important;color:var(--nh-accent)!important}
+:where(.nh-age-dialog h1){color:#25252d!important}
+:where(.nh-age-dialog>p:not(.eyebrow)){color:#777783!important}
+:where(.nh-age-leave){background:#fff!important;color:#25252d!important;border-color:var(--nh-border)!important}
+:where(.directory-load-more:hover){background:#b91550!important;color:#fff!important}
+:where(a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible){outline:2px solid var(--nh-accent)!important}
