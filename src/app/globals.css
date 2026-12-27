@@ -2264,3 +2264,71 @@ body{font-family:Arial,Helvetica,sans-serif}
  .location-breadcrumbs{margin-bottom:14px}
  .county-search-wrap{max-width:none}
 }
+
+/* Listing discussions and visitor reviews */
+.nh-listing-feedback{margin:42px 0 30px;padding:clamp(18px,3vw,30px);border:1px solid #e9e3e7;border-radius:16px;background:#fff;color:#25252d}
+.nh-feedback-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.nh-feedback-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:#d81b60}
+.nh-feedback-heading h2{margin:7px 0 5px;font-size:clamp(22px,3vw,28px);color:#25252d}
+.nh-feedback-heading p{margin:0;color:#777783;font-size:13px;line-height:1.6}
+.nh-feedback-rating-summary{min-width:116px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.nh-feedback-rating-summary>strong{font-size:30px;line-height:1;color:#25252d}
+.nh-feedback-rating-summary small{font-size:11px;color:#777783}
+.nh-feedback-stars{display:inline-flex;gap:2px;color:#e29b24;font-size:17px;letter-spacing:1px;white-space:nowrap}
+.nh-feedback-stars.interactive{gap:5px}
+.nh-feedback-stars button{padding:0;border:0;background:transparent!important;color:#e29b24!important;font-size:25px;line-height:1;cursor:pointer}
+.nh-feedback-stars button:focus-visible{outline:2px solid #d81b60!important;outline-offset:2px}
+.nh-feedback-tabs{display:flex;gap:8px;margin:22px 0 16px;padding-bottom:12px;border-bottom:1px solid #eee8ec}
+.nh-feedback-tabs button{min-height:38px;padding:8px 15px;border:1px solid #e8e3e7;border-radius:999px;background:#fff!important;color:#666!important;font-size:12px;font-weight:700;cursor:pointer}
+.nh-feedback-tabs button.active{background:#fff2f7!important;border-color:#d81b60!important;color:#c2185b!important}
+.nh-feedback-form{padding:18px;margin:16px 0 22px;border:1px solid #eee4e9;border-radius:12px;background:#fffafd}
+.nh-feedback-form h3,.nh-feedback-form-title h3{margin:0 0 14px;font-size:16px;color:#25252d}
+.nh-feedback-form-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nh-feedback-form-title button{border:0;background:transparent!important;color:#c2185b!important;font-size:12px;cursor:pointer}
+.nh-feedback-form label{display:grid;gap:7px;color:#46464f;font-size:12px;font-weight:700}
+.nh-feedback-form label span{display:inline;color:#888894;font-weight:400}
+.nh-feedback-form input,.nh-feedback-form textarea,.nh-feedback-report textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #dedee5;border-radius:8px;background:#fff!important;color:#25252d!important;font:inherit;font-size:13px;outline:none}
+.nh-feedback-form textarea,.nh-feedback-report textarea{resize:vertical;min-height:94px}
+.nh-feedback-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.nh-feedback-full-label{display:grid;margin-top:12px}
+.nh-feedback-form-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}
+.nh-feedback-form-foot small{color:#888894;font-size:11px;line-height:1.5}
+.nh-feedback-form-foot button,.nh-feedback-report button[type=submit]{min-height:40px;padding:0 17px;border:1px solid #d81b60;border-radius:8px;background:#d81b60!important;color:#fff!important;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}
+.nh-feedback-form-foot button:disabled,.nh-feedback-report button:disabled{opacity:.6;cursor:wait}
+.nh-feedback-notice,.nh-feedback-error{padding:11px 13px;border-radius:8px;font-size:12px;line-height:1.5}
+.nh-feedback-notice{background:#eff9f1;color:#286b3a!important}
+.nh-feedback-error{background:#fff2f1;color:#a13b31!important}
+.nh-feedback-list{display:grid;gap:12px}
+.nh-feedback-comment,.nh-feedback-review{padding:16px 0;border-bottom:1px solid #eee8ec}
+.nh-feedback-comment:last-child,.nh-feedback-review:last-child{border-bottom:0}
+.nh-feedback-comment-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.nh-feedback-comment-head>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.nh-feedback-comment-head strong{font-size:13px;color:#292932}
+.nh-feedback-comment-head time{font-size:11px;color:#92929b}
+.nh-feedback-comment>p,.nh-feedback-review>p,.nh-feedback-reply>p{margin:9px 0;color:#555560;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.nh-owner-label{padding:3px 7px;border-radius:999px;background:#fff2f7;color:#c2185b;font-size:10px;font-weight:750}
+.nh-feedback-reply-link,.nh-feedback-report-link{padding:0;border:0;background:transparent!important;color:#c2185b!important;font-size:11px;font-weight:700;cursor:pointer}
+.nh-feedback-reply{margin:13px 0 0 16px;padding:12px 14px;border-left:2px solid #f0c6d8;background:#fffafd;border-radius:0 8px 8px 0}
+.nh-feedback-review h4{margin:7px 0 0;font-size:14px;color:#25252d}
+.nh-feedback-empty{padding:22px 12px;text-align:center;color:#85858e;font-size:13px}
+.nh-feedback-owner-note{margin:16px 0 0;color:#85858e;font-size:11px}
+.nh-feedback-owner-note a{color:#c2185b!important;font-weight:750}
+.nh-feedback-report{margin-top:12px;padding:12px;border:1px solid #f0d6e1;border-radius:8px;background:#fffafd}
+.nh-feedback-report label{display:grid;gap:7px;color:#555560;font-size:12px}
+.nh-feedback-report>div{display:flex;gap:8px;margin-top:9px}
+.nh-feedback-report .nh-feedback-quiet{padding:0 12px;border:1px solid #e4dce1;border-radius:7px;background:#fff!important;color:#555560!important;font-size:11px;cursor:pointer}
+@media(max-width:600px){
+ .nh-listing-feedback{margin:28px 0 22px;padding:16px;border-radius:12px}
+ .nh-feedback-heading{gap:10px}
+ .nh-feedback-rating-summary{min-width:82px}
+ .nh-feedback-rating-summary>strong{font-size:25px}
+ .nh-feedback-heading p{font-size:12px}
+ .nh-feedback-tabs{gap:6px}
+ .nh-feedback-tabs button{padding:8px 11px;font-size:11px}
+ .nh-feedback-form{padding:13px}
+ .nh-feedback-form-grid{grid-template-columns:1fr;gap:10px}
+ .nh-feedback-form-foot{align-items:stretch;flex-direction:column}
+ .nh-feedback-form-foot button{width:100%}
+ .nh-feedback-comment-head>div{gap:6px}
+ .nh-feedback-reply{margin-left:8px;padding:11px}
+}
