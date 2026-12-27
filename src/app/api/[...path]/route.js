@@ -10,7 +10,7 @@ async function proxy(request, context) {
   const segments = params?.path || [];
   const target = `${API_BASE_URL}/${segments.map(encodeURIComponent).join("/")}${new URL(request.url).search}`;
   const headers = new Headers();
-  for (const key of ["accept", "content-type", "cookie", "authorization"]) {
+  for (const key of ["accept", "content-type", "cookie", "authorization", "x-forwarded-for"]) {
     const value = request.headers.get(key);
     if (value) headers.set(key, value);
   }
