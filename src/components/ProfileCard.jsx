@@ -19,11 +19,28 @@ export default function ProfileCard({profile}){
     setSaved(next.includes(profile.id));
     window.dispatchEvent(new Event("nairobihub-favourites-change"));
   };
+  const tier=String(profile.tier||"REGULAR").toUpperCase();
+  const tierLabel=tier==="VIP"?"VIP":tier==="PREMIUM"?"Premium":"Regular";
+  const verified=profile.isVerified===true||Boolean(profile.verifiedAt);
+  const online=profile.isOnline===true;
+  const location=[profile.area,profile.county].filter(Boolean).join(", ");
   return <article className="profile-card eros-card eros-minimal-card">
-    <Link className="profile-art eros-card-art eros-minimal-card-art" href={`/escort/${encodeURIComponent(profile.id)}`} aria-label={`View ${profile.name}'s profile`}>
-      <img src={profile.image} alt={`${profile.name} profile`} loading="lazy"/>
-      <span className="profile-tier-badge-wrap"><span className={"listing-tier-badge tier-" + String(profile.tier || "REGULAR").toLowerCase()}>{profile.tier || "REGULAR"}</span><span className={"listing-status-badge " + (profile.advertStatus === "ACTIVE" ? "status-active" : "status-inactive")}>{profile.advertStatus === "ACTIVE" ? "Active" : "Inactive"}</span></span>
-      <span className="eros-card-caption"><strong>{profile.name}</strong><span>{profile.area}{profile.county ? `, ${profile.county}` : ""}</span></span>
+    <Link className="profile-card-link" href={`/escort/${encodeURIComponent(profile.id)}`} aria-label={`View ${profile.name}'s profile`}>
+      <span className="profile-art eros-card-art eros-minimal-card-art">
+        <img src={profile.image||"/images/profile-placeholder.webp"} alt={`${profile.name} profile`} loading="lazy"/>
+        <span className="profile-tier-badge-wrap">
+          <span className={`listing-tier-badge tier-${tier.toLowerCase()}`}>{tierLabel}</span>
+        </span>
+        {(verified||online)&&<span className="profile-trust-indicators">
+          {verified&&<span className="profile-trust-badge verified">Verified</span>}
+          {online&&<span className="profile-trust-badge online"><i aria-hidden="true"/>Online</span>}
+        </span>}
+        <span className="eros-card-caption"><strong>{profile.name}</strong><span>{location||"Kenya"}</span></span>
+      </span>
+      <span className="profile-card-meta">
+        <strong>{profile.name}</strong>
+        <span>{location||"Kenya"}</span>
+      </span>
     </Link>
     <button type="button" className={`profile-favourite-button ${saved?"is-saved":""}`} onClick={toggleFavourite} aria-label={saved?`Remove ${profile.name} from favourites`:`Save ${profile.name} to favourites`} aria-pressed={saved}>{saved?"♥":"♡"}</button>
   </article>;
