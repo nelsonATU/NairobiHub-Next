@@ -3,6 +3,16 @@ import {notFound} from "next/navigation";
 import {counties,areas,profiles,agencies} from "../../data/site-data";
 import ProfileGrid from "../../components/ProfileGrid";
 
+function LocationSeoSection({location,county}) {
+  const applicationHref = "/model/apply" + (county ? "?county=" + encodeURIComponent(county) + "&area=" + encodeURIComponent(location) : "?area=" + encodeURIComponent(location));
+  return <section className="directory-location-intro" aria-label={`${location} escort directory information`}>
+    <h2>Welcome to {location}, {location} escorts and call girls directory.</h2>
+    <p>Are you an escort in {location}? Create your NairobiHub profile today and get listed in the local directory.</p>
+    <p><strong>VIP listings</strong> receive priority placement in the {location} directory and a VIP badge on the profile for greater visibility.</p>
+    <Link href={applicationHref} className="directory-location-cta">Register now</Link>
+  </section>;
+}
+
 const slugify=(value="")=>value.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const nairobiAreas=["CBD","Westlands","Parklands","Kilimani","Kileleshwa","Lavington","Karen","Lang'ata","Hurlingham","Eastleigh","South B","South C","Kasarani","Roysambu","Runda","Gigiri","Muthaiga","Spring Valley","Loresho","Ridgeways","Garden Estate","Embakasi","Donholm","Buruburu","Umoja","Kangemi","Dagoretti","Ngara","Pangani","Upper Hill"];
 
@@ -39,5 +49,5 @@ export default function LocationPage({params}){
   }
 
   const matches=profiles.filter(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase()||(p.county||"").toLowerCase()===loc.name.toLowerCase());
-  return <main className="page-content location-page"><div className="breadcrumbs"><Link href="/">Home</Link> / {loc.name}</div><div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p><h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:<div className="empty-state"><h2>No listings available</h2><p>There are currently no demonstration profiles for this location.</p></div>}<section className="location-content"><h2>Explore more locations</h2><div className="area-grid">{counties.slice(0,80).map(a=><Link className="area-chip" href={a.href} key={a.href}>{a.name}</Link>)}</div></section></main>;
+  return <main className="page-content location-page"><div className="breadcrumbs"><Link href="/">Home</Link> / {loc.name}</div><div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p><h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:null}<LocationSeoSection location={loc.name}/><section className="location-content"><h2>Explore more locations</h2><div className="area-grid">{counties.slice(0,80).map(a=><Link className="area-chip" href={a.href} key={a.href}>{a.name}</Link>)}</div></section></main>;
 }
