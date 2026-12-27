@@ -7,6 +7,13 @@ const modes=[{id:"list",label:"List view"},{id:"2",label:"2 per row"},{id:"4",la
 const categories=[{id:"all",label:"All"},{id:"girls",label:"Girls"},{id:"gay",label:"Gay"},{id:"trans",label:"Trans"}];
 const tierOrder={VIP:0,PREMIUM:1,REGULAR:2};
 const tierLabels={VIP:"VIP",PREMIUM:"Premium",REGULAR:"Regular"};
+
+function ExploreTierDivider(){
+  return <div className="explore-tier-divider explore-agency-divider" aria-label="VIP Escorts and Call girls in Kenya">
+    <span className="explore-tier-divider-kicker">VIP Escorts and Call girls in Kenya.</span>
+    <span className="explore-tier-divider-title">VIP ESCORTS AND CALL GIRLS ON NAIROBI HOT ESCORTS AND CALL GIRLS DIRECTORY</span>
+  </div>;
+}
 function matchesCategory(profile,category){
   const value=String(profile.category||"").toLowerCase();
   if(category==="all")return true;
