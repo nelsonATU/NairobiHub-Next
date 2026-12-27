@@ -110,12 +110,6 @@ export default function ProfileGrid({county,favouritesOnly=false}){
     : activeCountyName ? `${activeCountyName} County` : "Kenya";
   const applicationHref="/model/apply"+(activeCountyName?"?county="+encodeURIComponent(activeCountyName)+(selectedArea.trim()?"&area="+encodeURIComponent(selectedArea.trim()):""):"");
   return <div className="listing-results">
-    <section className="directory-location-intro" aria-labelledby="directory-location-heading">
-      <h2 id="directory-location-heading">Welcome to {seoLocation}, Kenya escorts and call girls directory.</h2>
-      <p>Are you an escort in {seoLocation}? Create your NairobiHub profile today and get listed in the local directory.</p>
-      <p><strong>VIP listings</strong> receive priority placement in the {seoLocation} directory and a VIP badge on the profile for greater visibility.</p>
-      <Link href={applicationHref} className="directory-location-cta">Register now</Link>
-    </section>
     <nav className="eros-category-filter" aria-label="Browse profile categories">
       {categories.map(item=>{const Icon=item.Icon;return <button key={item.id} type="button" className={category===item.id?"active":""} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}><Icon size={16} strokeWidth={2} aria-hidden="true"/><span>{item.label}</span></button>})}
     </nav>
@@ -128,21 +122,15 @@ export default function ProfileGrid({county,favouritesOnly=false}){
       <section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`}>
         <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
       </section>
-    </div>):!loading&&!loadError&&<div className="eros-filter-empty">
-      {favouritesOnly?<><h3>No saved profiles yet</h3><p>Save profiles using the heart icon and they will appear here.</p><button type="button" onClick={clearFilters}>Browse profiles</button></>:<>
-        <div className="empty-location-icon" aria-hidden="true">⌖</div>
-        <p className="eyebrow">NAIROBIHUB LOCAL DIRECTORY</p>
-        <h3>{selectedArea.trim()?"No profiles in "+selectedArea.trim()+" yet":"No profiles found"+(activeCountyName?" in "+activeCountyName+" County":" in this selection")}</h3>
-        <p>{selectedArea.trim()?"We haven’t received any advertiser profiles for "+selectedArea.trim()+" yet. You could be the first to create a profile in this area.":"There are currently no profiles matching this location. Help grow the directory by creating a profile in this area."}</p>
-        <Link className="button primary empty-location-cta" href={"/model/apply"+(activeCountyName?"?county="+encodeURIComponent(activeCountyName)+(selectedArea.trim()?"&area="+encodeURIComponent(selectedArea.trim()):""):"")}>Register {selectedArea.trim()?"in "+selectedArea.trim():"in this area"}</Link>
-        {activeCountyName&&countyAreas.length>0&&<div className="nearby-area-discovery">
-          <h4>Explore other areas in {activeCountyName} County</h4>
-          <p>There may be profiles in another area nearby. Choose an area below to check its listings.</p>
-          <div className="nearby-area-chips">{countyAreas.filter(area=>area.name.toLowerCase()!==selectedArea.trim().toLowerCase()).slice(0,12).map(area=><button type="button" key={area.id} onClick={()=>{setSelectedArea(area.name);setCategory("all");}}>{area.name}<span>View listings →</span></button>)}</div>
-        </div>}
-        <button type="button" className="empty-clear-filters" onClick={clearFilters}>Clear filters and browse all profiles</button>
-      </>}
-    </div>}
+    </div>):!loading&&!loadError&&favouritesOnly?<div className="eros-filter-empty">
+      <h3>No saved profiles yet</h3><p>Save profiles using the heart icon and they will appear here.</p><button type="button" onClick={clearFilters}>Browse profiles</button>
+    </div>:null}
+    {!loading&&!loadError&&!favouritesOnly&&<section className="directory-location-intro" aria-labelledby="directory-location-heading">
+      <h2 id="directory-location-heading">Welcome to {seoLocation}, Kenya escorts and call girls directory.</h2>
+      <p>Are you an escort in {seoLocation}? Create your NairobiHub profile today and get listed in the local directory.</p>
+      <p><strong>VIP listings</strong> receive priority placement in the {seoLocation} directory and a VIP badge on the profile for greater visibility.</p>
+      <Link href={applicationHref} className="directory-location-cta">Register now</Link>
+    </section>}
     {!loading&&!loadError&&visibleProfiles.length<filteredProfiles.length&&<button type="button" className="directory-load-more" onClick={()=>setVisibleCount(count=>count+24)}>Load more profiles</button>}
   </div>;
 }
