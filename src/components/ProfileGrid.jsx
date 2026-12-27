@@ -8,6 +8,15 @@ const categories=[{id:"all",label:"All"},{id:"girls",label:"Girls"},{id:"gay",la
 const tierOrder={VIP:0,PREMIUM:1,REGULAR:2};
 const tierLabels={VIP:"VIP",PREMIUM:"Premium",REGULAR:"Regular"};
 
+function ExploreTierDivider({tier}){
+  const planName=tierLabels[tier] || tier;
+  const directoryName=String(planName).toUpperCase();
+  return <div className="explore-tier-divider explore-agency-divider" aria-label={`${planName} Escorts and Call girls in Kenya`}>
+    <span className="explore-tier-divider-kicker">{planName} Escorts and Call girls in Kenya.</span>
+    <span className="explore-tier-divider-title">{directoryName} ESCORTS AND CALL GIRLS ON NAIROBI HUB ESCORTS AND CALL GIRLS DIRECTORY</span>
+  </div>;
+}
+
 function matchesCategory(profile,category){
   const value=String(profile.category||"").toLowerCase();
   if(category==="all")return true;
@@ -56,6 +65,7 @@ export default function ProfileGrid({profiles=[],county}){
     </div></div>
     {loadError&&<p className="muted" role="status">{loadError}</p>}
     {groups.length?groups.map((group,index)=><div key={group.tier}>
+      {index>0&&<ExploreTierDivider tier={group.tier}/>} 
       
       <section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`}>
         
