@@ -1,5 +1,6 @@
 import Link from "next/link";
-import {areas,agencies} from "../data/site-data";
+import {areas} from "../data/site-data";
+import AgencyDirectory from "../components/AgencyDirectory";
 import ProfileGrid from "../components/ProfileGrid";
 
 const featuredLocations=["westlands","kilimani","cbd","kileleshwa","karen","parklands","baba-dogo","nyali","mombasa-cbd","nairobi-cbd","nakuru-town","kisumu-cbd"];
@@ -15,7 +16,7 @@ export default function Home(){return <main className="directory-wrap"><header c
     <div className="area-grid">{popularAreas.map(area=><Link className="area-chip" href={area.href} key={area.href}>{area.name}</Link>)}</div>
     <details className="all-locations-disclosure"><summary>Browse all towns and areas <span>＋</span></summary><div className="area-grid">{otherAreas.map(area=><Link className="area-chip" href={area.href} key={area.href}>{area.name}</Link>)}</div></details>
   </section>
-  <section className="directory-section agency-section"><div className="agency-grid">{agencies.map(agency=><Link className="agency-card" href={agency.href} key={agency.id}><div className="agency-mark">NH</div><div><h3>{agency.name}</h3><p>{agency.area}, {agency.county}</p><small>View agency profiles →</small></div></Link>)}</div></section>
+  <AgencyDirectory/>
   <ExploreDirectoryDivider/>
   <section className="directory-section"><ProfileGrid profiles={profiles}/></section>
   <section id="safety" className="safety-panel"><h2>Browse responsibly</h2><p>NairobiHub is an adults-only directory. Verify information independently, protect your personal details and meet in safe public settings.</p></section>
