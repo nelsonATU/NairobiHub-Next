@@ -1,6 +1,7 @@
 import "./globals.css";
 import SiteHeader from "../components/SiteHeader";
 import BottomNav from "../components/BottomNav";
+import SiteFooter from "../components/SiteFooter";
 
 export const metadata = {
   title: "NairobiHub | Kenya Directory",
@@ -16,14 +17,7 @@ export default function RootLayout({ children }) {
         <SiteHeader />
         {children}
         <BottomNav />
-        <footer className="site-footer">
-          <div className="site-footer-inner">
-            <p className="site-footer-disclaimer">{directoryDisclaimer}</p>
-            <div className="site-footer-bottom">
-              © {new Date().getFullYear()} NairobiHub · Adults only · Respect, privacy and personal safety matter.
-            </div>
-          </div>
-        </footer>
+        <SiteFooter disclaimer={directoryDisclaimer} />
       </body>
     </html>
   );

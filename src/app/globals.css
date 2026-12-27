@@ -649,3 +649,112 @@
 .admin-plan-list h3 span{margin-left:8px;color:#aaa;font-size:11px;font-weight:400}
 .admin-plan-list p,.admin-plan-list small{margin:4px 0;color:#aaa;font-size:12px}
 @media(max-width:620px){.admin-plan-grid{grid-template-columns:1fr}.admin-plan-list article{align-items:flex-start;flex-direction:column}}
+
+/* Multi-column directory footer inspired by location-led listing directories. */
+.site-footer{padding:42px 5% 30px!important;background:#080808!important;border-top:1px solid #342920!important;text-align:left!important;color:#aaa!important}
+.site-footer-inner{width:min(100%,1380px)!important;margin:0 auto!important}
+.site-footer-brand-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:25px;border-bottom:1px solid #29231f}
+.site-footer-brand{font-size:21px;font-weight:900;letter-spacing:1.4px;color:#f5eee8}
+.site-footer-brand span{color:#b07050}
+.site-footer-brand-row p{margin:0;color:#92877e;font-size:12px}
+.site-footer-columns{display:grid;grid-template-columns:1.45fr 1fr 1fr 1.2fr;gap:34px;padding:30px 0 32px}
+.site-footer-column{min-width:0}
+.site-footer-column h2{margin:0 0 16px;color:#eee4dc;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.site-footer-column nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.site-footer-column nav a{color:#999087;font-size:11px;line-height:1.45;transition:color .15s}
+.site-footer-column nav a:hover{color:#d49a76}
+.site-footer-about p{margin:0 0 17px;color:#999087;font-size:12px;line-height:1.8}
+.site-footer-column .site-footer-cta{display:inline-flex;align-items:center;gap:10px;color:#d49a76;font-size:12px;font-weight:700}
+.site-footer-disclaimer{max-width:none!important;margin:0!important;padding:20px 0;border-top:1px solid #29231f;color:#8f8780!important;font-size:10px!important;line-height:1.8!important;text-align:left!important}
+.site-footer-bottom{display:flex;justify-content:space-between;gap:15px;padding-top:17px!important;border-top:1px solid #29231f;color:#716a64!important;font-size:10px!important;text-align:left!important}
+@media(max-width:900px){.site-footer-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.site-footer-counties nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.site-footer{padding:30px 18px calc(110px + env(safe-area-inset-bottom))!important}.site-footer-brand-row{align-items:flex-start;flex-direction:column;gap:8px}.site-footer-columns{grid-template-columns:1fr 1fr;gap:25px 16px;padding:25px 0}.site-footer-column h2{font-size:10px;letter-spacing:.7px}.site-footer-column nav{grid-template-columns:1fr;gap:9px}.site-footer-counties nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}.site-footer-column nav a{font-size:11px}.site-footer-about p{font-size:11px}.site-footer-disclaimer{font-size:10px!important}.site-footer-bottom{flex-direction:column;gap:7px;font-size:9px!important}}
+
+
+/* NairobiHub light directory theme — based on the supplied EscortsFinders mobile reference. */
+:root{--bg:#fff;--panel:#fff;--panel2:#f8f8f9;--line:#e5e5e7;--text:#171719;--muted:#77777d;--yellow:#c2185b;color-scheme:light}
+html,body{background:#fff!important;color:#171719!important}
+body{font-family:Arial,Helvetica,sans-serif}
+a{color:inherit}
+.topbar,.header{height:72px;padding:0 max(4.5vw,20px);background:#fff!important;color:#171719!important;border-bottom:1px solid #e6e6e8!important;box-shadow:none!important}
+.brand{color:#171719!important;font-size:22px;letter-spacing:-.7px}
+.brand span{color:#c2185b!important}
+.toplinks a{color:#252529!important}
+.toplinks .primary,.button.primary,.drawer-action{background:#c2185b!important;border-color:#c2185b!important;color:#fff!important}
+.user-icon,.user-trigger,.icon-button{background:#fff!important;border:0!important;color:#171719!important}
+.drawer-backdrop,.scrim{background:#0006!important}
+.account-drawer,.sidebar{background:#fff!important;color:#171719!important;border-left:1px solid #e5e5e7!important;box-shadow:-15px 0 45px #0002!important}
+.drawer-role,.account-chip,.demo-login,.demo-login,.drawer-demo{background:#f8f8f9!important;border:1px solid #e8e8ea!important;color:#171719!important}
+.drawer-note,.drawer-role small,.drawer-demo small,.side-muted,.sidebar small{color:#777!important}
+.drawer-action.secondary,.side-action.muted{background:#fff!important;color:#222!important;border:1px solid #dedee2!important}
+.page-wrap,.directory-wrap,.page-content,.detail-shell{color:#171719!important}
+.hero,.directory-hero{background:#fff!important;border:0!important;border-bottom:1px solid #e8e8ea!important;border-radius:0!important;color:#171719!important}
+.hero h1,.directory-hero h1,.page-heading h1,.page-content h1,.detail-profile h1{color:#171719!important}
+.hero h1 em,.directory-hero h1 em,.eyebrow,.text-link,.back,.breadcrumbs a{color:#c2185b!important}
+.hero p,.directory-hero p,.page-heading p,.lead,.muted{color:#777!important}
+.button,.button.outline{background:#fff!important;color:#222!important;border:1px solid #dedee2!important;border-radius:8px}
+.button.primary{color:#fff!important}
+.section-heading h2,.detail-section h2{color:#202024!important}
+.listing-card,.profile-card,.eros-card,.agency-card,.plan-card,.model-form-section,.model-apply-card,.auth-card,.empty-state,.safety-panel,.nh-admin-table-wrap,.model-dashboard-stats article,.model-advert-card,.admin-plan-form,.admin-plan-list article{background:#fff!important;color:#171719!important;border:1px solid #e5e5e7!important;border-radius:10px!important;box-shadow:0 1px 3px #00000008}
+.listing-art,.profile-art,.eros-card-art,.profile-art,.agency-mark,.profile-art,.eros-avatar,.detail-media{background:#f2f2f4!important;color:#c2185b!important}
+.profile-name h3,.eros-card .profile-name h3,.listing-copy h3,.agency-card h3,.model-advert-info h3,.auth-card h1,.detail-section h2{color:#171719!important}
+.profile-info,.eros-card-info,.listing-copy{background:#fff!important}
+.card-location,.card-summary,.profile-bottom,.listing-copy p,.empty-state p,.detail-section p,.agency-card p,.plan-card p,.auth-card p,.auth-card small,.model-advert-info p{color:#74747a!important}
+.tier-vip,.tier-tag{background:#c2185b!important;color:#fff!important}
+.tier-premium{background:#ececf0!important;color:#28282d!important}
+.tier-regular{background:#555!important;color:#fff!important}
+.card-highlights span,.info-grid span,.plan-card,.chip,.area-chip,.view-switch{background:#f7f7f8!important;color:#4c4c52!important;border:1px solid #e5e5e7!important}
+.chip.active{background:#c2185b!important;color:#fff!important;border-color:#c2185b!important}
+.area-chip:hover,.chip:hover,.listing-card:hover,.profile-card:hover,.agency-card:hover,.eros-card:hover{border-color:#c2185b!important;color:#c2185b!important}
+.heart,.profile-bottom a,.auth-foot a{color:#c2185b!important}
+.safety-panel{background:#faf7f8!important}
+.safety-panel h2{color:#c2185b!important}
+.safety-panel p,.disclaimer{color:#666!important}
+.disclaimer{background:#fafafa!important;border:1px solid #e5e5e7!important}
+.info-grid span,.plan-card{background:#fafafa!important;color:#666!important}
+.info-grid b{color:#171719!important}
+.auth-wrap{background:#fff!important}
+.auth-card{box-shadow:0 8px 30px #0000000a!important}
+.auth-card label{color:#444!important}
+.auth-card input,.auth-card textarea,.model-apply-card .model-form-field input,.model-apply-card .model-form-field textarea,.model-apply-card .model-form-field select,.admin-plan-form input:not([type=checkbox]),.admin-plan-form textarea{background:#fff!important;color:#171719!important;border:1px solid #dedee2!important;border-radius:7px!important}
+.auth-card input:focus,.auth-card textarea:focus{border-color:#c2185b!important}
+.model-type-options>label,.model-type-options.ui-radio-group>label,.model-days label,.model-media-upload{background:#fff!important;border:1px solid #e3e3e6!important;color:#333!important}
+.model-type-options>label.selected,.model-type-options.ui-radio-group>label.selected{background:#fff5f8!important;border-color:#c2185b!important}
+.model-form-section h2{color:#222!important}
+.model-form-field,.model-days{color:#444!important}
+.model-crop-dialog{background:#fff!important;color:#171719!important;border:1px solid #ddd!important}
+.model-crop-dialog h3{color:#171719!important}
+.model-crop-dialog>p{color:#666!important}
+.model-crop-actions button,.model-crop-again{background:#fff!important;color:#222!important;border:1px solid #ddd!important}
+.topbar{z-index:50}
+.bottom-nav{background:#fff!important;border-top:1px solid #e5e5e7!important;box-shadow:0 -2px 12px #00000005}
+.bottom-nav a{color:#777!important}
+.bottom-nav a.active,.bottom-nav a:hover{color:#c2185b!important}
+.site-footer{background:#f8f8f9!important;color:#666!important;border-top:1px solid #e5e5e7!important}
+.site-footer-brand{color:#171719!important}
+.site-footer-brand span,.site-footer-column .site-footer-cta{color:#c2185b!important}
+.site-footer-brand-row,.site-footer-disclaimer,.site-footer-bottom{border-color:#e5e5e7!important}
+.site-footer-column h2{color:#29292d!important}
+.site-footer-column nav a,.site-footer-about p,.site-footer-disclaimer{color:#777!important}
+.site-footer-column nav a:hover{color:#c2185b!important}
+.nh-admin-table-wrap,.nh-admin-table th,.nh-admin-table td{border-color:#e5e5e7!important}
+.nh-admin-table th{color:#777!important}
+.nh-admin-table select{background:#fff!important;color:#171719!important;border-color:#ddd!important}
+.nh-role-pill{color:#c2185b!important;border-color:#edc4d4!important}
+.nh-admin-message{background:#f1faf3!important;color:#245b32!important}
+.nh-admin-message.error{background:#fff4f3!important;color:#8a3028!important}
+.model-advert-status{background:#f7f0f3!important;color:#a3154d!important}
+.model-advert-status.status-approved{background:#eef8f0!important;color:#286b3a!important}
+.model-advert-status.status-rejected,.model-advert-status.status-suspended{background:#fff1f0!important;color:#a13b31!important}
+.nh-area-results{background:#fff!important;border-color:#ddd!important}
+.nh-area-results button{background:#fff!important;color:#171719!important;border-color:#eee!important}
+.nh-area-results button:hover{background:#f8f8f9!important}
+@media(max-width:600px){
+ .topbar{height:68px;padding:0 18px}
+ .brand{font-size:21px}
+ .directory-wrap{padding-top:20px}
+ .directory-hero{padding:34px 18px;min-height:0}
+ .directory-hero h1{font-size:36px}
+ .page-content{padding-top:28px}
+ .bottom-nav{padding:9px 8px calc(9px + env(safe-area-inset-bottom))}
+}
