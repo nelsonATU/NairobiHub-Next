@@ -332,9 +332,9 @@ export default function JoinAsModelPage() {
       <form className="model-profile-form" onSubmit={submit}>
         <div className="model-form-section">
           <h2>Advertiser type</h2>
-          <RadioGroup value={form.listingType} onValueChange={value => set("listingType", value)} className="model-type-options">
+          <RadioGroup value={form.listingType} onValueChange={value => value === "AGENCY" ? router.push("/agency/create") : set("listingType", value)} className="model-type-options">
             <label className={form.listingType === "INDEPENDENT" ? "selected" : ""}><RadioGroupItem value="INDEPENDENT" aria-label="Independent model" /><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
-            <label className={form.listingType === "AGENCY" ? "selected" : ""}><RadioGroupItem value="AGENCY" aria-label="Agency" /><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
+            <label className={form.listingType === "AGENCY" ? "selected" : ""}><RadioGroupItem value="AGENCY" aria-label="Agency" /><strong>Agency</strong><small>Register an agency account to manage a collective of individual profiles.</small></label>
           </RadioGroup>
         </div>
 
