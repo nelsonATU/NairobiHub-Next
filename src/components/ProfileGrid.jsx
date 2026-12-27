@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useState} from "react";
 import ProfileCard from "./ProfileCard";
 import {apiRequest} from "@/lib/api";
-import {counties} from "@/data/site-data";
+
 
 const modes=[{id:"list",label:"List view"},{id:"2",label:"2 per row"},{id:"4",label:"4 per row"},{id:"6",label:"6 per row"}];
 const categories=[{id:"all",label:"All profiles"},{id:"girls",label:"Women"},{id:"gay",label:"Gay"},{id:"trans",label:"Trans"}];
@@ -100,15 +100,15 @@ export default function ProfileGrid({county,favouritesOnly=false}){
       const rank={VIP:0,PREMIUM:1,REGULAR:2};
       return (rank[a.tier]??3)-(rank[b.tier]??3);
     });
-  },[allProfiles,county,selectedCounty,selectedSubCounty,selectedArea,category,status,location,query,sort,favouritesOnly,favouriteIds]);
-  useEffect(()=>{setVisibleCount(24)},[query,location,selectedCounty,selectedSubCounty,selectedArea,category,status,sort,favouritesOnly]);
+  },[allProfiles,county,selectedCounty,selectedArea,category,status,location,query,sort,favouritesOnly,favouriteIds]);
+  useEffect(()=>{setVisibleCount(24)},[query,location,selectedCounty,selectedArea,category,status,sort,favouritesOnly]);
   const visibleProfiles=filteredProfiles.slice(0,visibleCount);
   const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:visibleProfiles.filter(profile=>profile.tier===tier)})).filter(group=>group.profiles.length);
-  const clearFilters=()=>{setQuery("");setLocation("all");setSelectedCounty(county||"all");setSelectedSubCounty("all");setSelectedArea("all");setCategory("all");setStatus("all");setSort("featured");setVisibleCount(24)};
+  const clearFilters=()=>{setQuery("");setLocation("all");setSelectedCounty(county||"all");setSelectedArea("");setCategory("all");setStatus("all");setSort("featured");setVisibleCount(24)};
   return <div className="listing-results">
     {!favouritesOnly&&<div className="directory-search-panel">
       <label className="directory-search-field"><span className="sr-only">Search profiles or locations</span><span aria-hidden="true">⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search by name, area or county…" /></label>
-      <label className="directory-select-field"><span className="sr-only">Filter by county</span><select value={selectedCounty} onChange={event=>{setSelectedCounty(event.target.value);setSelectedSubCounty("all");setSelectedArea("all");setLocation("all");}}><option value="all">All 47 counties</option>{countyNames.map(name=><option key={name} value={name}>{name} County</option>)}</select></label>
+      <label className="directory-select-field"><span className="sr-only">Filter by county</span><select value={selectedCounty} onChange={event=>{setSelectedCounty(event.target.value);setSelectedArea("");setLocation("all");}}><option value="all">All 47 counties</option>{countyNames.map(name=><option key={name} value={name}>{name} County</option>)}</select></label>
       <label className="directory-select-field"><span className="sr-only">Filter by sub-county</span><select value={selectedSubCounty} onChange={event=>{setSelectedSubCounty(event.target.value);setSelectedArea("all");}} disabled={!subCounties.length}><option value="all">All sub-counties</option>{subCounties.map(name=><option key={name} value={name}>{name}</option>)}</select></label>
       <label className="directory-select-field"><span className="sr-only">Filter by area</span><select value={selectedArea} onChange={event=>setSelectedArea(event.target.value)} disabled={!areas.length}><option value="all">All areas</option>{areas.map(name=><option key={name} value={name}>{name}</option>)}</select></label>
       <label className="directory-select-field"><span className="sr-only">Sort profiles</span><select value={sort} onChange={event=>setSort(event.target.value)}><option value="featured">Featured first</option><option value="newest">Newest first</option><option value="name">Name A–Z</option></select></label>
