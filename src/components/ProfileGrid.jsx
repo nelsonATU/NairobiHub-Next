@@ -58,6 +58,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
   const [favouriteIds,setFavouriteIds]=useState([]);
   const [liveListings,setLiveListings]=useState([]);
   const [loadError,setLoadError]=useState("");
+  const [retryCount,setRetryCount]=useState(0);
   const [loading,setLoading]=useState(true);
   const [visibleCount,setVisibleCount]=useState(24);
   useEffect(()=>{
@@ -69,6 +70,8 @@ export default function ProfileGrid({county,favouritesOnly=false}){
   },[]);
   useEffect(()=>{
     let active=true;
+    setLoading(true);
+    setLoadError("");
     apiRequest("/listings").then(result=>{
       if(!active)return;
       const items=Array.isArray(result)?result:Array.isArray(result?.listings)?result.listings:[];
@@ -76,7 +79,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
     }).catch(error=>{if(active)setLoadError(error.message||"Unable to load current listings.");})
       .finally(()=>{if(active)setLoading(false)});
     return()=>{active=false;};
-  },[]);
+  },[retryCount]);
   const allProfiles=liveListings;
   useEffect(()=>{let active=true;apiRequest("/locations/counties").then(result=>{if(active)setCounties(Array.isArray(result?.counties)?result.counties:[])}).catch(()=>{});return()=>{active=false}},[]);
   const countyNames=counties.map(item=>item.name);
@@ -122,9 +125,9 @@ export default function ProfileGrid({county,favouritesOnly=false}){
     <div className="listing-filter-row"><nav className="listing-status-filter" aria-label="Advert status">{statuses.map(item=><button key={item.id} type="button" className={status===item.id?"active":""} aria-pressed={status===item.id} onClick={()=>setStatus(item.id)}>{item.label}</button>)}</nav>
       <div className="view-switch" role="group" aria-label="Listing display">{modes.map(mode=><button key={mode.id} type="button" className={layout===mode.id?"active":""} aria-label={mode.label} title={mode.label} aria-pressed={layout===mode.id} onClick={()=>setLayout(mode.id)}><span className={`view-symbol ${mode.id}`}>{mode.id==="list"?"☷":mode.id}</span></button>)}</div>
     </div>
-    {loadError&&<p className="directory-feedback" role="alert">{loadError}</p>}
+    {loadError&&<div className="directory-feedback" role="alert"><p>{loadError}</p><button type="button" onClick={()=>setRetryCount(value=>value+1)}>Try loading again</button></div>}
     {loading&&!liveListings.length&&!loadError&&<div className="directory-loading" role="status"><span className="loading-dot"/>Loading profiles from NairobiHub…</div>}
-    {!loading&&groups.length?groups.map((group,index)=><div key={group.tier}>
+    {!loading&&!loadError&&groups.length?groups.map((group,index)=><div key={group.tier}>
       {index>0&&<ExploreTierDivider tier={group.tier}/>}
       <section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`}>
         <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
@@ -144,6 +147,6 @@ export default function ProfileGrid({county,favouritesOnly=false}){
         <button type="button" className="empty-clear-filters" onClick={clearFilters}>Clear filters and browse all profiles</button>
       </>}
     </div>}
-    {!loading&&visibleProfiles.length<filteredProfiles.length&&<button type="button" className="directory-load-more" onClick={()=>setVisibleCount(count=>count+24)}>Load more profiles</button>}
+    {!loading&&!loadError&&visibleProfiles.length<filteredProfiles.length&&<button type="button" className="directory-load-more" onClick={()=>setVisibleCount(count=>count+24)}>Load more profiles</button>}
   </div>;
 }
