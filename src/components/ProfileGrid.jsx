@@ -35,7 +35,7 @@ function tierForListing(listing){
 function normalizeListing(listing){
   const firstImage=listing.media?.find(item=>item.type==="IMAGE")?.url;
   const subscription=listing.subscriptions?.[0];
-  const subscriptionActive=subscription?.status==="ACTIVE" && (!subscription.expiresAt || new Date(subscription.expiresAt).getTime()>Date.now());
+  const subscriptionActive=subscription?.status==="ACTIVE" && Boolean(subscription.expiresAt) && new Date(subscription.expiresAt).getTime()>Date.now();
   const isActive=listing.status==="APPROVED" && listing.isPublished===true && subscriptionActive;
   return {
     ...listing,id:listing.slug || listing.id,image:firstImage || listing.profilePhotoUrl || "/images/profile-placeholder.webp",
@@ -77,7 +77,6 @@ export default function ProfileGrid({county,favouritesOnly=false}){
   },[retryCount]);
   const allProfiles=liveListings;
   useEffect(()=>{let active=true;apiRequest("/locations/counties").then(result=>{if(active)setCounties(Array.isArray(result?.counties)?result.counties:[])}).catch(()=>{});return()=>{active=false}},[]);
-  const countyNames=counties.map(item=>item.name);
   const activeCountyName=selectedCounty!=="all"?selectedCounty:county;
   const activeCountyRecord=counties.find(item=>String(item.name||"").toLowerCase()===String(activeCountyName||"").toLowerCase());
   useEffect(()=>{
@@ -88,13 +87,10 @@ export default function ProfileGrid({county,favouritesOnly=false}){
       .catch(()=>{if(active)setCountyAreas([])});
     return()=>{active=false};
   },[activeCountyRecord?.slug]);
-  const locations=useMemo(()=>Array.from(new Set(allProfiles.map(p=>[p.area,p.county].filter(Boolean).join(", ")).filter(Boolean))).sort((a,b)=>a.localeCompare(b)),[allProfiles]);
   const filteredProfiles=useMemo(()=>{
-    const needle=query.trim().toLowerCase();
     const result=allProfiles.filter(profile=>{
-      const place=[profile.area,profile.county].filter(Boolean).join(", ");
-      const searchable=[profile.name,profile.displayName,profile.area,profile.county,profile.shortDescription,profile.description].filter(Boolean).join(" ").toLowerCase();
-      return (!(county||selectedCounty!=="all")||String(profile.county||"").toLowerCase()===(selectedCounty!=="all"?selectedCounty:county).toLowerCase())
+      return profile.advertStatus==="ACTIVE"
+        && (!(county||selectedCounty!=="all")||String(profile.county||"").toLowerCase()===(selectedCounty!=="all"?selectedCounty:county).toLowerCase())
         && (!selectedArea.trim()||String(profile.area||"").toLowerCase().includes(selectedArea.trim().toLowerCase()))
         && matchesCategory(profile,category)
            && (!favouritesOnly||favouriteIds.includes(profile.id));
