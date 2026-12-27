@@ -13,6 +13,29 @@ function LocationSeoSection({location,county}) {
   </section>;
 }
 
+function LocationFaq({location}) {
+  return <section className="location-faq" aria-labelledby="location-faq-heading">
+    <h2 id="location-faq-heading">Frequently asked questions about {location}</h2>
+    <details>
+      <summary>Why are there no listings in {location} yet?</summary>
+      <p>There are currently no published listings available for this location. New listings may appear as advertisers create profiles and complete the approval and subscription requirements.</p>
+    </details>
+    <details>
+      <summary>How can I create a listing in {location}?</summary>
+      <p>Eligible advertisers can register on NairobiHub, create a profile, choose a subscription plan and submit the listing for review.</p>
+    </details>
+    <details>
+      <summary>How do I find listings in nearby areas?</summary>
+      <p>Use the county and area links on this page to explore other locations in Kenya.</p>
+    </details>
+    <details>
+      <summary>Are listings available immediately after registration?</summary>
+      <p>No. A submitted profile must meet NairobiHub's publication requirements before it appears in the public directory.</p>
+    </details>
+  </section>;
+}
+
+
 const slugify=(value="")=>value.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const nairobiAreas=["CBD","Westlands","Parklands","Kilimani","Kileleshwa","Lavington","Karen","Lang'ata","Hurlingham","Eastleigh","South B","South C","Kasarani","Roysambu","Runda","Gigiri","Muthaiga","Spring Valley","Loresho","Ridgeways","Garden Estate","Embakasi","Donholm","Buruburu","Umoja","Kangemi","Dagoretti","Ngara","Pangani","Upper Hill"];
 
@@ -60,9 +83,10 @@ export default function LocationPage({params}){
         {countyProfiles.length?<ProfileGrid profiles={countyProfiles}/>:null}
       </section>
       <LocationSeoSection location={county.name} county={county.name}/>
+      {!countyProfiles.length&&!countyAgencies.length?<LocationFaq location={county.name}/>:null}
     </main>;
   }
 
   const matches=profiles.filter(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase()||(p.county||"").toLowerCase()===loc.name.toLowerCase());
-  return <main className="page-content location-page"><div className="breadcrumbs"><Link href="/">Home</Link> / {loc.name}</div><div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p><h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:null}<LocationSeoSection location={loc.name}/><section className="location-content"><h2>Explore more locations</h2><div className="area-grid">{counties.slice(0,80).map(a=><Link className="area-chip" href={a.href} key={a.href}>{a.name}</Link>)}</div></section></main>;
+  return <main className="page-content location-page"><div className="breadcrumbs"><Link href="/">Home</Link> / {loc.name}</div><div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p><h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:null}<LocationSeoSection location={loc.name}/>{!matches.length?<LocationFaq location={loc.name}/>:null}<section className="location-content"><h2>Explore more locations</h2><div className="area-grid">{counties.slice(0,80).map(a=><Link className="area-chip" href={a.href} key={a.href}>{a.name}</Link>)}</div></section></main>;
 }
