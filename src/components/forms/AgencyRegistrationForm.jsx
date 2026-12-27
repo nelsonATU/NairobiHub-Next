@@ -1,0 +1,92 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { apiRequest } from "@/lib/api";
+
+export default function AgencyRegistrationForm() {
+  const router = useRouter();
+  const [user, setUser] = useState(null);
+  const [form, setForm] = useState({ name: "", description: "", phone: "", email: "", area: "", areaId: "" });
+  const [areas, setAreas] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/auth/me").then(({ user: current }) => {
+      if (active) setUser(current);
+    }).catch(() => { if (active) setUser(null); }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (form.area.trim().length < 2 || form.areaId) { setAreas([]); return; }
+    let active = true;
+    const timer = setTimeout(() => {
+      apiRequest("/locations/areas/search?q=" + encodeURIComponent(form.area))
+        .then(result => { if (active) setAreas(result.areas || []); })
+        .catch(() => { if (active) setAreas([]); });
+    }, 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [form.area, form.areaId]);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!form.areaId) { setError("Search for and select an area from the location directory."); return; }
+    setBusy(true); setError("");
+    try {
+      await apiRequest("/agencies", {
+        method: "POST",
+        body: JSON.stringify({
+          name: form.name.trim(),
+          description: form.description.trim(),
+          phone: form.phone.trim(),
+          email: form.email.trim() || undefined,
+          areaId: form.areaId,
+        }),
+      });
+      window.location.assign("/agency/dashboard");
+    } catch (err) {
+      setError(err.message || "Could not create the agency. Please try again.");
+      setBusy(false);
+    }
+  }
+
+  if (loading) return <main className="page-content"><div className="empty-state">Checking your account...</div></main>;
+  if (!user) return <main className="page-content"><section className="auth-card wide"><h1>Create an agency</h1><p>Sign in to your NairobiHub account before registering an agency.</p><Link className="button primary" href="/signin">Sign in</Link></section></main>;
+  if (user.role !== "USER") return <main className="page-content"><section className="auth-card wide"><h1>Agency registration unavailable</h1><p>This account already has an advertiser or administrator role.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section></main>;
+
+  return <main className="page-content">
+    <section className="auth-card wide model-apply-card">
+      <div className="eyebrow">NAIROBIHUB ADVERTISER PROGRAM</div>
+      <h1>Register your agency</h1>
+      <p className="lead">Create an agency account to manage a collective of individual model profiles. You are registering as the agency manager; this form does not create a personal model profile or advertisement.</p>
+      <form className="model-profile-form" onSubmit={submit}>
+        <div className="model-form-section">
+          <h2>Agency details</h2>
+          <div className="model-form-grid">
+            <label className="model-form-field"><span>Agency name <b>*</b></span><input required minLength={2} maxLength={120} value={form.name} onChange={e => setForm(v => ({ ...v, name: e.target.value }))} placeholder="Registered or trading name" /></label>
+            <label className="model-form-field"><span>Contact phone <b>*</b></span><input required type="tel" value={form.phone} onChange={e => setForm(v => ({ ...v, phone: e.target.value }))} placeholder="+254..." /></label>
+            <label className="model-form-field"><span>Agency email</span><input type="email" value={form.email} onChange={e => setForm(v => ({ ...v, email: e.target.value }))} placeholder="agency@example.com" /></label>
+            <label className="model-form-field"><span>Agency description</span><textarea rows={4} maxLength={500} value={form.description} onChange={e => setForm(v => ({ ...v, description: e.target.value }))} placeholder="Briefly describe the agency and how it operates" /></label>
+          </div>
+        </div>
+        <div className="model-form-section">
+          <h2>Agency location</h2>
+          <label className="model-form-field"><span>Area / estate / town <b>*</b></span>
+            <div className="nh-area-search">
+              <input required autoComplete="off" value={form.area} onChange={e => setForm(v => ({ ...v, area: e.target.value, areaId: "" }))} placeholder="Search an area, estate or town" />
+              {areas.length > 0 && <div className="nh-area-results" role="listbox">{areas.map(area => <button type="button" key={area.id} onClick={() => { setForm(v => ({ ...v, area: area.name + ", " + area.county.name + " County", areaId: area.id })); setAreas([]); }}><strong>{area.name}</strong><span>{area.county.name} County</span></button>)}</div>}
+            </div>
+          </label>
+          <p className="model-services-hint">The county is assigned automatically from the selected area.</p>
+        </div>
+        {error && <p className="model-form-error" role="alert">{error}</p>}
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy}>{busy ? "Creating agency..." : "Create agency account"}</button></div>
+      </form>
+    </section>
+  </main>;
+}
