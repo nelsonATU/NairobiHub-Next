@@ -18,8 +18,7 @@ export default function CountyDirectory() {
   }, []);
   return <section id="counties" className="directory-section location-discovery-section">
     <div className="section-heading area-heading">
-      <div><div className="eyebrow">KENYA · 47 COUNTIES</div><h2>Browse by county</h2>
-      <p>Choose a county first, then narrow your search by area.</p></div>
+      <div><div className="eyebrow">KENYA · 47 COUNTIES</div><h2>Find trusted escorts in Kenya</h2></div>
     </div>
     {loading ? <p className="directory-feedback" role="status">Loading counties…</p> :
       error ? <p className="directory-feedback" role="alert">{error}</p> :
