@@ -2164,3 +2164,17 @@ body{font-family:Arial,Helvetica,sans-serif}
   .nearby-area-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nearby-area-chips button { min-width: 0; padding: 10px; }
 }
+
+
+/* Location SEO introduction and icon-led category filters */
+.directory-location-intro{margin:18px 0 20px;padding:20px 22px;background:#fff8fb;border:1px solid #f1dce5;border-radius:14px;color:#302731}
+.directory-location-intro h2{margin:0 0 9px;color:#29232a;font-size:clamp(17px,2.4vw,22px);line-height:1.35}
+.directory-location-intro p{margin:7px 0;color:#716873;font-size:13px;line-height:1.65}
+.directory-location-intro p strong{color:#d81b60}
+.directory-location-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;min-height:38px;padding:0 18px;border-radius:999px;background:#d81b60;color:#fff!important;text-decoration:none;font-size:13px;font-weight:750}
+.directory-location-cta:hover{background:#b91550}
+.eros-category-filter{border-bottom-color:#eee5e9}
+.eros-category-filter button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 15px;border-radius:999px;font-size:12px}
+.eros-category-filter button svg{flex:0 0 auto}
+.eros-category-filter button span{white-space:nowrap}
+@media(max-width:600px){.directory-location-intro{padding:16px;border-radius:12px;margin:14px 0}.eros-category-filter{gap:7px}.eros-category-filter button{padding:9px 12px;gap:6px}}
