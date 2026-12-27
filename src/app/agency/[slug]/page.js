@@ -4,6 +4,7 @@ import {useParams} from "next/navigation";
 import {useEffect,useState} from "react";
 import {apiRequest} from "@/lib/api";
 import ProfileCard from "@/components/ProfileCard";
+import ListingFeedback from "@/components/ListingFeedback";
 
 function normalizeAgencyListing(listing){
  const subscription=listing.subscriptions?.[0];
@@ -40,5 +41,6 @@ export default function AgencyPage(){
    <section className="location-content"><div className="section-heading"><h2>Agency profiles</h2></div>
     {profiles.length?<div className="profile-grid view-4">{profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>:<div className="empty-state"><h2>No profiles added yet</h2><p>Profiles associated with this agency will appear here once they are added.</p></div>}
    </section>
+   <ListingFeedback targetType="agencies" targetId={agency.id}/>
  </main>;
 }
