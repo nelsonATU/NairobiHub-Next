@@ -3,38 +3,13 @@ import {notFound} from "next/navigation";
 import {counties,areas,profiles,agencies} from "../../data/site-data";
 import ProfileGrid from "../../components/ProfileGrid";
 
-function LocationSeoSection({location,county,relatedAreas=[],countyHref}) {
+function LocationSeoSection({location,county}) {
   const applicationHref = "/model/apply" + (county ? "?county=" + encodeURIComponent(county) + "&area=" + encodeURIComponent(location) : "?area=" + encodeURIComponent(location));
-  const faqs = [
-    { question: `How can I create a profile in ${location}?`, answer: `You can register on NairobiHub and submit your profile with ${location} as your preferred location. Your listing is subject to review and the selected subscription plan.` },
-    { question: `Can an agency advertise in ${location}?`, answer: `Agency listings appear on NairobiHub county directories when agency information is available and eligible for publication.` },
-    { question: `What listing plans are available?`, answer: `NairobiHub offers Regular, Premium and VIP listing plans. VIP listings receive priority placement and a VIP badge, while plan availability and benefits are shown during registration.` },
-    { question: `How do I find listings in nearby areas?`, answer: `Use the county and area links on NairobiHub to explore other directory locations. Area pages are grouped under their county where that relationship is available.` }
-  ];
-  const structuredFaqs = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(item => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) };
   return <section className="directory-location-intro" aria-labelledby="directory-location-heading">
     <h2 id="directory-location-heading">Welcome to {location}, {location} escorts and call girls directory.</h2>
     <p>Are you an escort in {location}? Create your NairobiHub profile today and get listed in the local directory.</p>
     <p><strong>VIP listings</strong> receive priority placement in the {location} directory and a VIP badge on the profile for greater visibility.</p>
-    <div className="location-seo-actions">
-      <Link href={applicationHref} className="directory-location-cta">Register now</Link>
-      {countyHref && <Link href={countyHref} className="location-seo-secondary">Explore {county || "county"} directory</Link>}
-    </div>
-    {relatedAreas.length>0&&<div className="location-seo-block">
-      <h3>Explore areas in {county || location}</h3>
-      <p>Browse other directory locations in this county.</p>
-      <div className="location-seo-links">{relatedAreas.slice(0,16).map(area=><Link href={area.href} key={area.href}>{area.name}</Link>)}</div>
-    </div>}
-    <div className="location-seo-block">
-      <h3>Advertise on NairobiHub</h3>
-      <p>Independent advertisers can create a profile and choose an available listing plan during registration. County pages also help visitors discover agencies serving the selected location when agency listings are available.</p>
-      <Link href={applicationHref} className="location-seo-text-link">Create a listing in {location} →</Link>
-    </div>
-    <div className="location-seo-block location-seo-faq">
-      <h3>Frequently asked questions about {location}</h3>
-      {faqs.map(item=><details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
-    </div>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredFaqs)}} />
+    <Link href={applicationHref} className="directory-location-cta">Register now</Link>
   </section>;
 }
 
@@ -84,10 +59,10 @@ export default function LocationPage({params}){
         <div className="section-heading"><div><div className="eyebrow">INDEPENDENT LISTINGS</div><h2>Escorts in {county.name}</h2></div></div>
         {countyProfiles.length?<ProfileGrid profiles={countyProfiles}/>:null}
       </section>
-      <LocationSeoSection location={county.name} county={county.name} countyHref={county.href} relatedAreas={countyAreaLinks.filter(area=>area.match).map(area=>({name:area.name,href:area.match.href}))}/>
+      <LocationSeoSection location={county.name} county={county.name}/>
     </main>;
   }
 
   const matches=profiles.filter(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase()||(p.county||"").toLowerCase()===loc.name.toLowerCase());
-  return <main className="page-content location-page"><div className="breadcrumbs"><Link href="/">Home</Link> / {loc.name}</div><div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p><h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:null}<LocationSeoSection location={loc.name} county={profiles.find(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase())?.county} countyHref={counties.find(c=>c.name.toLowerCase()===String(profiles.find(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase())?.county||"").toLowerCase())?.href}/><section className="location-content"><h2>Explore more locations</h2><div className="area-grid">{counties.slice(0,80).map(a=><Link className="area-chip" href={a.href} key={a.href}>{a.name}</Link>)}</div></section></main>;
+  return <main className="page-content location-page"><div className="breadcrumbs"><Link href="/">Home</Link> / {loc.name}</div><div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p><h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:null}<LocationSeoSection location={loc.name}/><section className="location-content"><h2>Explore more locations</h2><div className="area-grid">{counties.slice(0,80).map(a=><Link className="area-chip" href={a.href} key={a.href}>{a.name}</Link>)}</div></section></main>;
 }
