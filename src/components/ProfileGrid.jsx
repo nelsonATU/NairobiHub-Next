@@ -8,12 +8,6 @@ const categories=[{id:"all",label:"All"},{id:"girls",label:"Girls"},{id:"gay",la
 const tierOrder={VIP:0,PREMIUM:1,REGULAR:2};
 const tierLabels={VIP:"VIP",PREMIUM:"Premium",REGULAR:"Regular"};
 
-function ExploreTierDivider(){
-  return <div className="explore-tier-divider explore-agency-divider" aria-label="VIP Escorts and Call girls in Kenya">
-    <span className="explore-tier-divider-kicker">VIP Escorts and Call girls in Kenya.</span>
-    <span className="explore-tier-divider-title">VIP ESCORTS AND CALL GIRLS ON NAIROBI HOT ESCORTS AND CALL GIRLS DIRECTORY</span>
-  </div>;
-}
 function matchesCategory(profile,category){
   const value=String(profile.category||"").toLowerCase();
   if(category==="all")return true;
@@ -62,9 +56,9 @@ export default function ProfileGrid({profiles=[],county}){
     </div></div>
     {loadError&&<p className="muted" role="status">{loadError}</p>}
     {groups.length?groups.map((group,index)=><div key={group.tier}>
-      {index>0&&<ExploreTierDivider/>}
+      
       <section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`}>
-        <header className="listing-tier-heading"><div><span className={`listing-tier-badge tier-${group.tier.toLowerCase()}`}>{tierLabels[group.tier]}</span><h2>{group.tier==="VIP"?"VIP listings":group.tier==="PREMIUM"?"Premium listings":"Regular listings"}</h2></div><span>{group.profiles.length} {group.profiles.length===1?"profile":"profiles"}</span></header>
+        
         <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
       </section>
     </div>):<div className="eros-filter-empty">No profiles are currently listed in this category.</div>}
