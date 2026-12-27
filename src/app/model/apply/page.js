@@ -11,6 +11,7 @@ import "react-easy-crop/react-easy-crop.css";
 import "./cropper-responsive.css";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { counties } from "@/data/site-data";
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const bodyTypes = ["Skinny","Medium build","Athletic / muscular","Curvy","Big"];
@@ -402,8 +403,8 @@ export default function JoinAsModelPage() {
         <div className="model-form-section">
           <h2>Location and availability</h2>
           <div className="model-form-grid">
-            <Field label="Area / estate" required><div className="nh-area-search"><input required autoComplete="off" value={form.area} onChange={e => { setForm(current => ({ ...current, area: e.target.value, areaId: "", county: "" })); setAreaResults([]); }} placeholder="Search an area, estate or town"/>{areaSearching && <small>Searching areas...</small>}{areaResults.length > 0 && <div className="nh-area-results" role="listbox">{areaResults.map(item => <button type="button" key={item.id} onClick={() => { setForm(current => ({ ...current, area: item.name, areaId: item.id, county: item.county.name })); setAreaResults([]); }}><strong>{item.name}</strong><span>{item.county.name} County</span></button>)}</div>}</div></Field>
-            <Field label="County (automatically filled)"><input value={form.county} readOnly placeholder="Select an area first"/></Field>
+            <Field label="County" required><select required value={form.county} onChange={e => { setForm(current => ({ ...current, county: e.target.value, area: "", areaId: "" })); setAreaResults([]); }}><option value="">Select county</option>{counties.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}</select></Field>
+            <Field label="Area / estate / town" required><div className="nh-area-search"><input required autoComplete="off" value={form.area} onChange={e => { setForm(current => ({ ...current, area: e.target.value, areaId: "" })); setAreaResults([]); }} placeholder="Search an area, estate or town"/>{areaSearching && <small>Searching areas...</small>}{areaResults.filter(item => !form.county || item.county?.name?.toLowerCase() === form.county.toLowerCase()).length > 0 && <div className="nh-area-results" role="listbox">{areaResults.filter(item => !form.county || item.county?.name?.toLowerCase() === form.county.toLowerCase()).map(item => <button type="button" key={item.id} onClick={() => { setForm(current => ({ ...current, area: item.name, areaId: item.id, county: item.county.name })); setAreaResults([]); }}><strong>{item.name}</strong><span>{item.county.name} County{item.subCounty ? " · " + item.subCounty : ""}</span></button>)}</div>}</div></Field>
             
             <Field label="Working hours"><input value={form.workingHours} onChange={e => set("workingHours",e.target.value)} placeholder="e.g. 9:00 AM - 6:00 PM"/></Field>
           </div>
