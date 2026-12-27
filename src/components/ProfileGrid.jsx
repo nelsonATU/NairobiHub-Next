@@ -64,7 +64,7 @@ export default function ProfileGrid({county}){
     <nav className="eros-category-filter" aria-label="Browse profile categories">
       {categories.map(item=><button key={item.id} type="button" className={category===item.id?"active":""} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}>{item.label}</button>)}
     </nav>
-    <div className="listing-tools"><span className="muted">{filteredProfiles.length} {filteredProfiles.length===1?"profile":"profiles"}</span><div className="view-switch" role="group" aria-label="Listing display">
+    <div className="listing-tools"><div className="view-switch" role="group" aria-label="Listing display">
       {modes.map(mode=><button key={mode.id} type="button" className={layout===mode.id?"active":""} aria-label={mode.label} title={mode.label} aria-pressed={layout===mode.id} onClick={()=>setLayout(mode.id)}><span className={`view-symbol ${mode.id}`}>{mode.id==="list"?"☷":mode.id}</span></button>)}
     </div></div>
     {loadError&&<p className="muted" role="status">{loadError}</p>}
