@@ -5,7 +5,6 @@ import {apiRequest} from "@/lib/api";
 
 const modes=[{id:"list",label:"List view"},{id:"2",label:"2 per row"},{id:"4",label:"4 per row"},{id:"6",label:"6 per row"}];
 const categories=[{id:"all",label:"All"},{id:"girls",label:"Girls"},{id:"gay",label:"Gay"},{id:"trans",label:"Trans"}];
-const tierOrder={VIP:0,PREMIUM:1,REGULAR:2};
 const tierLabels={VIP:"VIP",PREMIUM:"Premium",REGULAR:"Regular"};
 
 function ExploreTierDivider({tier}){
@@ -25,16 +24,25 @@ function matchesCategory(profile,category){
   if(category==="gay")return value==="gay"||value==="gay men";
   return true;
 }
+function tierForListing(listing){
+  const plan=listing.subscriptions?.[0]?.plan;
+  const value=String(plan?.slug || plan?.name || listing.subscriptionTier || "REGULAR").toUpperCase();
+  if(value.includes("VIP"))return "VIP";
+  if(value.includes("PREMIUM"))return "PREMIUM";
+  return "REGULAR";
+}
 function normalizeListing(listing){
   const firstImage=listing.media?.find(item=>item.type==="IMAGE")?.url;
+  const subscription=listing.subscriptions?.[0];
+  const subscriptionActive=subscription?.status==="ACTIVE" && (!subscription.expiresAt || new Date(subscription.expiresAt).getTime()>Date.now());
+  const isActive=listing.status==="APPROVED" && listing.isPublished===true && subscriptionActive;
   return {
     ...listing,id:listing.slug || listing.id,image:firstImage || "/images/profile-placeholder.webp",
     category:listing.orientation==="GAY"?"gay":listing.gender==="WOMAN"?"women":listing.gender==="TRANSGENDER"?"trans":String(listing.gender||"").toLowerCase(),
-    tier:listing.subscriptionTier || "REGULAR",isLiveListing:true
+    tier:tierForListing(listing),advertStatus:isActive?"ACTIVE":"INACTIVE",isLiveListing:true
   };
 }
-function tierFor(profile){return profile.tier || profile.subscriptionTier || "REGULAR";}
-export default function ProfileGrid({profiles=[],county}){
+export default function ProfileGrid({county}){
   const [layout,setLayout]=useState("2");
   const [category,setCategory]=useState("all");
   const [liveListings,setLiveListings]=useState([]);
@@ -48,11 +56,7 @@ export default function ProfileGrid({profiles=[],county}){
     }).catch(error=>{if(active)setLoadError(error.message||"Unable to load current listings.");});
     return()=>{active=false;};
   },[]);
-  const allProfiles=useMemo(()=>{
-    const local=(profiles||[]).map(profile=>({...profile,tier:tierFor(profile)}));
-    const slugs=new Set(liveListings.map(profile=>profile.id));
-    return [...liveListings,...local.filter(profile=>!slugs.has(profile.id))];
-  },[profiles,liveListings]);
+  const allProfiles=liveListings;
   const scoped=useMemo(()=>allProfiles.filter(profile=>!county||String(profile.county||"").toLowerCase()===county.toLowerCase()),[allProfiles,county]);
   const filteredProfiles=useMemo(()=>scoped.filter(profile=>matchesCategory(profile,category)),[scoped,category]);
   const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:filteredProfiles.filter(profile=>tierFor(profile)===tier)})).filter(group=>group.profiles.length);
