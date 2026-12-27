@@ -45,7 +45,7 @@ export default function LocationPage({params}){
         <div className="section-heading"><div><div className="eyebrow">INDEPENDENT LISTINGS</div><h2>Escorts in {county.name}</h2></div></div>
         {countyProfiles.length?<ProfileGrid profiles={countyProfiles}/>:null}
       </section>
-      {!countyAgencies.length&&!countyProfiles.length&&<LocationSeoSection location={county.name} county={county.name}/>}
+      <LocationSeoSection location={county.name} county={county.name}/>
     </main>;
   }
 
