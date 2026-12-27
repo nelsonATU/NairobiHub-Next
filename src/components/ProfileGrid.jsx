@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import ProfileCard from "./ProfileCard";
+import Link from "next/link";
 import {apiRequest} from "@/lib/api";
 
 
@@ -51,6 +52,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
   const [selectedCounty,setSelectedCounty]=useState(county||"all");
   const [selectedArea,setSelectedArea]=useState("");
   const [counties,setCounties]=useState([]);
+  const [countyAreas,setCountyAreas]=useState([]);
   const [location,setLocation]=useState("all");
   const [sort,setSort]=useState("featured");
   const [favouriteIds,setFavouriteIds]=useState([]);
@@ -78,6 +80,16 @@ export default function ProfileGrid({county,favouritesOnly=false}){
   const allProfiles=liveListings;
   useEffect(()=>{let active=true;apiRequest("/locations/counties").then(result=>{if(active)setCounties(Array.isArray(result?.counties)?result.counties:[])}).catch(()=>{});return()=>{active=false}},[]);
   const countyNames=counties.map(item=>item.name);
+  const activeCountyName=selectedCounty!=="all"?selectedCounty:county;
+  const activeCountyRecord=counties.find(item=>String(item.name||"").toLowerCase()===String(activeCountyName||"").toLowerCase());
+  useEffect(()=>{
+    let active=true;
+    if(!activeCountyRecord?.slug){setCountyAreas([]);return()=>{active=false};}
+    apiRequest("/locations/areas?county="+encodeURIComponent(activeCountyRecord.slug))
+      .then(result=>{if(active)setCountyAreas(Array.isArray(result?.areas)?result.areas:[])})
+      .catch(()=>{if(active)setCountyAreas([])});
+    return()=>{active=false};
+  },[activeCountyRecord?.slug]);
   const locations=useMemo(()=>Array.from(new Set(allProfiles.map(p=>[p.area,p.county].filter(Boolean).join(", ")).filter(Boolean))).sort((a,b)=>a.localeCompare(b)),[allProfiles]);
   const filteredProfiles=useMemo(()=>{
     const needle=query.trim().toLowerCase();
@@ -123,7 +135,21 @@ export default function ProfileGrid({county,favouritesOnly=false}){
       <section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`}>
         <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
       </section>
-    </div>):!loading&&<div className="eros-filter-empty"><h3>{favouritesOnly?"No saved profiles yet":"No matching profiles found"}</h3><p>{favouritesOnly?"Save profiles using the heart icon and they will appear here.":"Try another name, location or filter. Inactive adverts remain visible under All adverts."}</p><button type="button" onClick={clearFilters}>Clear filters</button></div>}
+    </div>):!loading&&<div className="eros-filter-empty">
+      {favouritesOnly?<><h3>No saved profiles yet</h3><p>Save profiles using the heart icon and they will appear here.</p><button type="button" onClick={clearFilters}>Browse profiles</button></>:<>
+        <div className="empty-location-icon" aria-hidden="true">⌖</div>
+        <p className="eyebrow">NAIROBIHUB LOCAL DIRECTORY</p>
+        <h3>{selectedArea.trim()?"No profiles in "+selectedArea.trim()+" yet":"No profiles found"+(activeCountyName?" in "+activeCountyName+" County":" in this selection")}</h3>
+        <p>{selectedArea.trim()?"We haven’t received any advertiser profiles for "+selectedArea.trim()+" yet. You could be the first to create a profile in this area.":"There are currently no profiles matching this location. Help grow the directory by creating a profile in this area."}</p>
+        <Link className="button primary empty-location-cta" href={"/model/apply"+(activeCountyName?"?county="+encodeURIComponent(activeCountyName)+(selectedArea.trim()?"&area="+encodeURIComponent(selectedArea.trim()):""):"")}>Register {selectedArea.trim()?"in "+selectedArea.trim():"in this area"}</Link>
+        {activeCountyName&&countyAreas.length>0&&<div className="nearby-area-discovery">
+          <h4>Explore other areas in {activeCountyName} County</h4>
+          <p>There may be profiles in another area nearby. Choose an area below to check its listings.</p>
+          <div className="nearby-area-chips">{countyAreas.filter(area=>area.name.toLowerCase()!==selectedArea.trim().toLowerCase()).slice(0,12).map(area=><button type="button" key={area.id} onClick={()=>{setSelectedArea(area.name);setLocation("all");setQuery("");setCategory("all");setStatus("all");}}>{area.name}<span>View listings →</span></button>)}</div>
+        </div>}
+        <button type="button" className="empty-clear-filters" onClick={clearFilters}>Clear filters and browse all profiles</button>
+      </>}
+    </div>}
     {!loading&&visibleProfiles.length<filteredProfiles.length&&<button type="button" className="directory-load-more" onClick={()=>setVisibleCount(count=>count+24)}>Load more profiles</button>}
   </div>;
 }
