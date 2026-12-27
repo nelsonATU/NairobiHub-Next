@@ -1154,3 +1154,8 @@
 .all-locations-disclosure summary span{color:#b07050;font-size:18px}
 .all-locations-disclosure[open] summary{border-bottom:1px solid #303030;margin-bottom:13px}
 .all-locations-disclosure .area-grid{padding:0 0 15px}
+
+
+.directory-intro{padding:20px 0 24px;border-bottom:1px solid #292929}
+.directory-intro h1{margin:7px 0 8px;font-size:clamp(25px,3.8vw,39px);line-height:1.12;letter-spacing:-.035em;color:#f6f3eb}
+.directory-intro>p:last-child{max-width:680px;margin:0;color:#aaa;font-size:13px;line-height:1.65}
