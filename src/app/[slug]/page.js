@@ -66,13 +66,14 @@ export default function LocationPage({params}){
     const countyProfiles=profiles.filter(p=>slugify(p.county||"")===countySlug);
     const countyAgencies=agencies.filter(a=>slugify(a.county||"")===countySlug);
     const profileAreas=[...new Set(countyProfiles.map(p=>p.area).filter(Boolean))];
-    const areaNames=county.name==="Nairobi"?nairobiAreas:(profileAreas.length?profileAreas:[county.name+" Town"]);
-    const countyAreaLinks=areaNames.map(name=>({name,match:areas.find(a=>a.name.toLowerCase()===name.toLowerCase())}));
+    const areaNames=county.name==="Nairobi"?nairobiAreas:profileAreas;
+    const countyAreaLinks=areaNames.map(name=>({name,match:areas.find(a=>a.name.toLowerCase()===name.toLowerCase())})).filter(area=>area.match);
 
     return <main className="directory-wrap county-directory-page">
+      <nav className="location-breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span>Kenya</span><span aria-hidden="true">/</span><span aria-current="page">{county.name}</span></nav>
       <section className="directory-section county-area-section">
-        <div className="section-heading"><div><div className="eyebrow">EXPLORE LOCATIONS</div><h1>Areas in {county.name}</h1></div></div>
-        <div className="area-grid">{countyAreaLinks.map(area=>area.match?<Link className="area-chip" href={area.match.href} key={area.name}>{area.name}</Link>:<span className="area-chip" key={area.name}>{area.name}</span>)}</div>
+        <div className="section-heading"><div><div className="eyebrow">EXPLORE {county.name.toUpperCase()}</div><h1>Areas in {county.name}</h1><p className="county-directory-hint">Select an area to narrow the directory to that location.</p></div><Link className="location-parent-link" href="/">All counties <span aria-hidden="true">→</span></Link></div>
+        {countyAreaLinks.length ? <div className="area-grid county-area-grid">{countyAreaLinks.map(area=><Link className="area-chip" href={area.match.href} key={area.name}>{area.name}<span aria-hidden="true">→</span></Link>)}</div> : <p className="county-area-empty">Area links will appear here as local areas are added to this county directory.</p>}
       </section>
       <section className="directory-section agency-section">
         <div className="section-heading"><div><div className="eyebrow">LOCAL AGENCIES</div><h2>Agencies in {county.name}</h2></div></div>
@@ -87,6 +88,17 @@ export default function LocationPage({params}){
     </main>;
   }
 
-  const matches=profiles.filter(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase()||(p.county||"").toLowerCase()===loc.name.toLowerCase());
-  return <main className="page-content location-page"><div className="breadcrumbs"><Link href="/">Home</Link> / {loc.name}</div><div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p><h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:null}<LocationSeoSection location={loc.name}/>{!matches.length?<LocationFaq location={loc.name}/>:null}<section className="location-content"><h2>Explore more locations</h2><div className="area-grid">{counties.slice(0,80).map(a=><Link className="area-chip" href={a.href} key={a.href}>{a.name}</Link>)}</div></section></main>;
+  const matches=profiles.filter(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase());
+  const parentCountyName=profiles.find(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase())?.county;
+  const parentCounty=counties.find(item=>item.name.toLowerCase()===String(parentCountyName||"").toLowerCase());
+  const siblingAreas=[...new Set(profiles.filter(p=>parentCountyName&&p.county===parentCountyName&&p.area&&p.area.toLowerCase()!==loc.name.toLowerCase()).map(p=>p.area))].map(name=>areas.find(item=>item.name.toLowerCase()===name.toLowerCase())).filter(Boolean);
+  return <main className="page-content location-page">
+    <nav className="location-breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span>{parentCounty?<><Link href={parentCounty.href}>{parentCounty.name}</Link><span aria-hidden="true">/</span></>:null}<span aria-current="page">{loc.name}</span></nav>
+    <div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p>
+    <h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:null}<LocationSeoSection location={loc.name}/>{!matches.length?<LocationFaq location={loc.name}/>:null}
+    <section className="location-content location-nearby-section">
+      <div className="section-heading"><div><div className="eyebrow">KEEP EXPLORING</div><h2>{parentCounty?"More areas in "+parentCounty.name:"Explore Kenya by county"}</h2></div>{parentCounty?<Link className="location-parent-link" href={parentCounty.href}>View county <span aria-hidden="true">→</span></Link>:null}</div>
+      {parentCounty&&siblingAreas.length?<div className="area-grid">{siblingAreas.map(area=><Link className="area-chip" href={area.href} key={area.href}>{area.name}</Link>)}</div>:!parentCounty?<div className="area-grid">{counties.map(item=><Link className="area-chip" href={item.href} key={item.href}>{item.name}</Link>)}</div>:<p className="county-area-empty">More area links will appear as local areas are added to this county directory.</p>}
+    </section>
+  </main>;
 }
