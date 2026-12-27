@@ -19,6 +19,12 @@ export default function SiteHeader() {
   const close = () => setOpen(false);
 
   useEffect(() => {
+    const handleKeyDown = event => { if (event.key === "Escape") close(); };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
     let active = true;
     apiRequest("/auth/me")
       .then(data => { if (active) setUser(data.user); })
@@ -42,13 +48,13 @@ export default function SiteHeader() {
   return <>
     <header className="header">
       <Link href="/" className="brand" onClick={close}>NAIROBI<span>HUB</span></Link>
-      <nav className="desktop-nav">
-        <Link href="/">Home</Link><Link href="/videos">Videos</Link><Link href="/favourites">Favourites</Link><Link href="/trending-short-nudes-and-sexy-videos-in-kenya">Trending</Link>
+      <nav className="desktop-nav" aria-label="Main navigation">
+        <Link href="/#directory">Explore</Link><Link href="/videos">Videos</Link><Link href="/favourites">Favourites</Link><Link href="/trending-short-nudes-and-sexy-videos-in-kenya">Trending</Link><Link href="/advertise">Advertise</Link><Link href="/#safety">Safety</Link>
       </nav>
-      <button className="user-trigger" aria-label="Open account menu" onClick={() => setOpen(true)}><UserRound size={21}/></button>
+      <button className="user-trigger" aria-label="Open account menu" aria-expanded={open} aria-controls="account-sidebar" onClick={() => setOpen(true)}><UserRound size={21}/></button>
     </header>
     {open && <div className="scrim" onClick={close}>
-      <aside className="sidebar" onClick={e => e.stopPropagation()}>
+      <aside id="account-sidebar" className="sidebar" role="dialog" aria-modal="true" aria-label="Account menu" onClick={e => e.stopPropagation()}>
         <div className="sidebar-top"><strong>Account</strong><button className="icon-button" onClick={close} aria-label="Close menu"><X/></button></div>
         {loading ? <p className="side-muted">Checking your session...</p> : user ? <>
           <div className="account-chip">
