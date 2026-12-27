@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 
-const API_BASE_URL = (
-  process.env.BACKEND_API_URL ||
-  "https://nairobihub-backend.vercel.app/api/v1"
-).replace(/\/$/, "");
+const configuredApiUrl = (process.env.BACKEND_API_URL || "https://nairobihub-backend.vercel.app").replace(/\/+$/, "");
+const API_BASE_URL = /\/api\/v1$/i.test(configuredApiUrl)
+  ? configuredApiUrl
+  : `${configuredApiUrl}/api/v1`;
 
 async function proxy(request, context) {
   const params = await context.params;
