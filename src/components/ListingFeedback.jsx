@@ -40,6 +40,8 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [replyTo, setReplyTo] = useState(null);
+  const [ownerReplyTo, setOwnerReplyTo] = useState(null);
+  const [ownerReplyContent, setOwnerReplyContent] = useState("");
   const [reportTarget, setReportTarget] = useState(null);
   const [comment, setComment] = useState({ authorName: "", authorEmail: "", content: "" });
   const [review, setReview] = useState({ authorName: "", authorEmail: "", rating: 5, title: "", content: "" });
@@ -70,6 +72,19 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
       setNotice("Your comment has been received and will appear after moderation.");
       await refresh();
     } catch (requestError) { setError(requestError.message || "Unable to submit your comment."); }
+    finally { setBusy(false); }
+  }
+
+  async function submitOwnerReply(event) {
+    event.preventDefault(); setBusy(true); setNotice(""); setError("");
+    try {
+      await apiRequest(`/feedback/comments/${encodeURIComponent(ownerReplyTo)}/replies`, {
+        method: "POST", body: JSON.stringify({ content: ownerReplyContent }),
+      });
+      setOwnerReplyTo(null); setOwnerReplyContent("");
+      setNotice("Your official response has been submitted for moderation.");
+      await refresh();
+    } catch (requestError) { setError(requestError.message || "Only the listing owner can post an official response. Sign in with the owner account."); }
     finally { setBusy(false); }
   }
 
@@ -125,10 +140,12 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
         {feedback.comments.length ? feedback.comments.map((item) => <article className="nh-feedback-comment" key={item.id}>
           <div className="nh-feedback-comment-head"><div><strong>{item.authorName}</strong>{item.isOwnerReply && <span className="nh-owner-label">Listing owner</span>}<time>{new Date(item.createdAt).toLocaleDateString()}</time></div><button type="button" className="nh-feedback-report-link" onClick={() => setReportTarget(`comments:${item.id}`)}>Report</button></div>
           <p>{item.content}</p>
-          <button type="button" className="nh-feedback-reply-link" onClick={() => { setReplyTo(item.id); document.querySelector(".nh-feedback-form")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Reply</button>
+          <div className="nh-feedback-actions"><button type="button" className="nh-feedback-reply-link" onClick={() => { setReplyTo(item.id); document.querySelector(".nh-feedback-form")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Reply</button><button type="button" className="nh-feedback-reply-link" onClick={() => { setOwnerReplyTo(ownerReplyTo === item.id ? null : item.id); setOwnerReplyContent(""); }}>Owner response</button></div>
+          {ownerReplyTo === item.id && <form className="nh-feedback-report" onSubmit={submitOwnerReply}><label>Official response<textarea required minLength={5} maxLength={1500} rows={3} value={ownerReplyContent} onChange={(event) => setOwnerReplyContent(event.target.value)} placeholder="Reply as the listing or agency owner…" /></label><small>Only the listing owner can submit this response. Sign in with the owner account.</small><div><button type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit response"}</button><button type="button" className="nh-feedback-quiet" onClick={() => setOwnerReplyTo(null)}>Cancel</button></div></form>}
           {(item.replies || []).map((reply) => <div className="nh-feedback-reply" key={reply.id}>
             <div className="nh-feedback-comment-head"><div><strong>{reply.authorName}</strong>{reply.isOwnerReply && <span className="nh-owner-label">Listing owner</span>}<time>{new Date(reply.createdAt).toLocaleDateString()}</time></div><button type="button" className="nh-feedback-report-link" onClick={() => setReportTarget(`comments:${reply.id}`)}>Report</button></div>
             <p>{reply.content}</p>
+            {reportTarget === `comments:${reply.id}` && <ReportForm target={reportTarget} onCancel={() => setReportTarget(null)} onSubmit={submitReport} />}
           </div>)}
           {reportTarget === `comments:${item.id}` && <ReportForm target={reportTarget} onCancel={() => setReportTarget(null)} onSubmit={submitReport} />}
         </article>) : <p className="nh-feedback-empty">No comments yet. Start the conversation.</p>}
