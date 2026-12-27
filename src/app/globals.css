@@ -2350,3 +2350,5 @@ body{font-family:Arial,Helvetica,sans-serif}
 .nh-feedback-admin-item button.nh-admin-danger{border-color:#b42318;background:#fff!important;color:#b42318!important}
 .nh-feedback-admin-item button:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){.nh-feedback-admin-meta time{width:100%;margin-left:0}.nh-feedback-admin-item{padding:13px}.nh-feedback-admin-item>div:last-child button{flex:1}}
+
+.nh-feedback-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
