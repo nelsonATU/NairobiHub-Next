@@ -67,7 +67,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
   async function submitComment(event) {
     event.preventDefault(); setBusy(true); setNotice(""); setError("");
     try {
-      await apiRequest(`${endpoint}/comments`, { method: "POST", body: JSON.stringify({ ...comment, parentId: replyTo || undefined, website: "" }) });
+      await apiRequest(`${endpoint}/comments`, { method: "POST", body: JSON.stringify({ ...comment, parentId: replyTo || undefined, website: event.currentTarget.elements.website?.value || "" }) });
       setComment({ authorName: "", authorEmail: "", content: "" }); setReplyTo(null);
       setNotice("Your comment has been received and will appear after moderation.");
       await refresh();
@@ -91,7 +91,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
   async function submitReview(event) {
     event.preventDefault(); setBusy(true); setNotice(""); setError("");
     try {
-      await apiRequest(`${endpoint}/reviews`, { method: "POST", body: JSON.stringify({ ...review, website: "" }) });
+      await apiRequest(`${endpoint}/reviews`, { method: "POST", body: JSON.stringify({ ...review, website: event.currentTarget.elements.website?.value || "" }) });
       setReview({ authorName: "", authorEmail: "", rating: 5, title: "", content: "" });
       setNotice("Your review has been received and will appear after moderation.");
       await refresh();
@@ -127,7 +127,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
     {notice && <p className="nh-feedback-notice" role="status">{notice}</p>}
     {error && <p className="nh-feedback-error" role="alert">{error}</p>}
     {loading ? <p className="nh-feedback-empty" role="status">Loading feedback…</p> : tab === "discussion" ? <>
-      <form className="nh-feedback-form" onSubmit={submitComment}>
+      <form className="nh-feedback-form" onSubmit={submitComment}><input className="nh-feedback-honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         <div className="nh-feedback-form-title"><h3>{replyTo ? "Reply to comment" : "Join the discussion"}</h3>{replyTo && <button type="button" onClick={() => setReplyTo(null)}>Cancel reply</button>}</div>
         <div className="nh-feedback-form-grid">
           <label>Your name<input required minLength={2} maxLength={60} value={comment.authorName} onChange={(event) => setComment({ ...comment, authorName: event.target.value })} placeholder="Display name" /></label>
@@ -152,7 +152,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
       </div>
       <p className="nh-feedback-owner-note">Listing owner? <Link href="/signin">Sign in</Link> to respond officially to comments.</p>
     </> : <>
-      <form className="nh-feedback-form" onSubmit={submitReview}>
+      <form className="nh-feedback-form" onSubmit={submitReview}><input className="nh-feedback-honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         <h3>Write a review</h3>
         <label className="nh-feedback-full-label">Your rating<Stars value={review.rating} interactive onChange={(rating) => setReview({ ...review, rating })} /></label>
         <div className="nh-feedback-form-grid">
