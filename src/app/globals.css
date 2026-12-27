@@ -2220,3 +2220,15 @@ body{font-family:Arial,Helvetica,sans-serif}
   .site-footer-bottom { flex-direction: column; text-align: left; }
   .bottom-nav { grid-template-columns: repeat(5,minmax(0,1fr)); }
 }
+
+
+/* Compact FAQs shown on empty county and area directory pages. */
+.location-faq{margin:22px 0 10px;padding:20px 22px;background:#fff;border:1px solid #eee5e9;border-radius:12px;color:#302731}
+.location-faq h2{margin:0 0 12px;color:#29232a;font-size:18px;line-height:1.4}
+.location-faq details{padding:12px 0;border-top:1px solid #f0e8ec}
+.location-faq summary{color:#37303a;font-size:13px;font-weight:700;line-height:1.5;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.location-faq summary::-webkit-details-marker{display:none}
+.location-faq summary::after{content:"+";color:#d81b60;font-size:18px;line-height:1}
+.location-faq details[open] summary::after{content:"−"}
+.location-faq details p{margin:9px 0 0;color:#716873;font-size:13px;line-height:1.7}
+@media(max-width:600px){.location-faq{padding:16px;margin:16px 0}.location-faq h2{font-size:17px}.location-faq summary{font-size:12px}}
