@@ -132,7 +132,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
       <section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`}>
         <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
       </section>
-    </div>):!loading&&<div className="eros-filter-empty">
+    </div>):!loading&&!loadError&&<div className="eros-filter-empty">
       {favouritesOnly?<><h3>No saved profiles yet</h3><p>Save profiles using the heart icon and they will appear here.</p><button type="button" onClick={clearFilters}>Browse profiles</button></>:<>
         <div className="empty-location-icon" aria-hidden="true">⌖</div>
         <p className="eyebrow">NAIROBIHUB LOCAL DIRECTORY</p>
