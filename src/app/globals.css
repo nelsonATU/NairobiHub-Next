@@ -1138,3 +1138,10 @@
 .nh-age-leave{border:1px solid #444;background:transparent;color:#ddd}
 .nh-age-dialog small{display:block;margin-top:18px;color:#777;font-size:10px;line-height:1.6}
 @media(max-width:480px){.nh-age-dialog{padding:28px 20px}.nh-age-dialog h1{font-size:29px}}
+
+
+/* Clear status labels on directory profile cards */
+.profile-tier-badge-wrap{display:flex;align-items:center;gap:5px;max-width:calc(100% - 54px)}
+.listing-status-badge{display:inline-flex;align-items:center;padding:5px 7px;border:1px solid #ffffff35;border-radius:4px;background:#111d;color:#eee;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 2px 12px #0008}
+.listing-status-badge.status-active{background:#183323eF;border-color:#4e956b;color:#b9f1c9}
+.listing-status-badge.status-inactive{background:#38221deF;border-color:#9b5a45;color:#f1b9a6}
