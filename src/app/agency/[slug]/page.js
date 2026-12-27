@@ -22,6 +22,7 @@ export default function AgencyPage(){
  useEffect(()=>{
    if(!slug)return;
    let active=true;
+   setLoading(true);setError("");setAgency(null);
    apiRequest(`/agencies/${encodeURIComponent(slug)}`).then(result=>{if(active)setAgency(result?.agency||result)})
      .catch(requestError=>{if(active)setError(requestError.message||"Unable to load this agency.")})
      .finally(()=>{if(active)setLoading(false)});
