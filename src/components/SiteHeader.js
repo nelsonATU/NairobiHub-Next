@@ -19,7 +19,7 @@ export default function SiteHeader() {
   const close = () => setOpen(false);
 
   useEffect(() => {
-    const handleKeyDown = event => { if (event.key === "Escape") close(); };
+    const handleKeyDown = event => { if (event.key === "Escape") setOpen(false); };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
