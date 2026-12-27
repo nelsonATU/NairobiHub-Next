@@ -41,6 +41,20 @@ function LocationSeoSection({location,county,relatedAreas=[],countyHref}) {
 const slugify=(value="")=>value.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const nairobiAreas=["CBD","Westlands","Parklands","Kilimani","Kileleshwa","Lavington","Karen","Lang'ata","Hurlingham","Eastleigh","South B","South C","Kasarani","Roysambu","Runda","Gigiri","Muthaiga","Spring Valley","Loresho","Ridgeways","Garden Estate","Embakasi","Donholm","Buruburu","Umoja","Kangemi","Dagoretti","Ngara","Pangani","Upper Hill"];
 
+export function generateMetadata({params}) {
+  const slug=params.slug;
+  const location=[...counties,...areas].find(item=>item.href.split("/").filter(Boolean)[0]===slug);
+  if(!location)return {title:"Kenya location directory | NairobiHub"};
+  const county=counties.find(item=>item.href===location.href);
+  const title=county
+    ? `Escorts in ${location.name} County, Kenya | NairobiHub`
+    : `Escorts in ${location.name}, Kenya | NairobiHub`;
+  const description=county
+    ? `Explore agency and independent directory listings in ${location.name} County, Kenya. Browse local areas and create a NairobiHub profile.`
+    : `Explore directory listings in ${location.name}, Kenya. Browse local information and create a NairobiHub profile.`;
+  return {title,description,alternates:{canonical:`https://nairobihub2-iota.vercel.app${location.href}`}};
+}
+
 export function generateStaticParams(){return [...counties,...areas].map(x=>({slug:x.href.split("/").filter(Boolean)[0]}))}
 
 export default function LocationPage({params}){
