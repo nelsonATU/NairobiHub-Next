@@ -11,7 +11,7 @@ import "react-easy-crop/react-easy-crop.css";
 import "./cropper-responsive.css";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { counties } from "@/data/site-data";
+
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const bodyTypes = ["Skinny","Medium build","Athletic / muscular","Curvy","Big"];
@@ -157,6 +157,7 @@ export default function JoinAsModelPage() {
   const [error, setError] = useState("");
   const [form, setForm] = useState(initial);
   const [areaResults, setAreaResults] = useState([]);
+  const [counties, setCounties] = useState([]);
   const [areaSearching, setAreaSearching] = useState(false);
   const [serviceOptions, setServiceOptions] = useState([]);
   const [servicesLoading, setServicesLoading] = useState(true);
@@ -175,6 +176,12 @@ export default function JoinAsModelPage() {
   const galleryPreviews = useMemo(() => galleryFiles.map(file => URL.createObjectURL(file)), [galleryFiles]);
   const videoPreviews = useMemo(() => videoFiles.map(file => URL.createObjectURL(file)), [videoFiles]);
   useEffect(() => () => { [profilePreview, pendingProfilePreview, ...videoPreviews, ...galleryPreviews].filter(Boolean).forEach(url => URL.revokeObjectURL(url)); }, [profilePreview, pendingProfilePreview, videoPreviews, galleryPreviews]);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/locations/counties").then(result => { if (active) setCounties(Array.isArray(result?.counties) ? result.counties : []); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
