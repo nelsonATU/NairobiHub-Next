@@ -53,6 +53,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
   const [liveListings,setLiveListings]=useState([]);
   const [loadError,setLoadError]=useState("");
   const [loading,setLoading]=useState(true);
+  const [visibleCount,setVisibleCount]=useState(24);
   useEffect(()=>{
     try{setFavouriteIds(JSON.parse(localStorage.getItem("nairobihub-favourites")||"[]"))}catch{setFavouriteIds([])}
     const sync=()=>{try{setFavouriteIds(JSON.parse(localStorage.getItem("nairobihub-favourites")||"[]"))}catch{setFavouriteIds([])}};
@@ -91,8 +92,10 @@ export default function ProfileGrid({county,favouritesOnly=false}){
       return (rank[a.tier]??3)-(rank[b.tier]??3);
     });
   },[allProfiles,county,category,status,location,query,sort,favouritesOnly,favouriteIds]);
-  const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:filteredProfiles.filter(profile=>profile.tier===tier)})).filter(group=>group.profiles.length);
-  const clearFilters=()=>{setQuery("");setLocation("all");setCategory("all");setStatus("all");setSort("featured")};
+  useEffect(()=>{setVisibleCount(24)},[query,location,category,status,sort,favouritesOnly]);
+  const visibleProfiles=filteredProfiles.slice(0,visibleCount);
+  const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:visibleProfiles.filter(profile=>profile.tier===tier)})).filter(group=>group.profiles.length);
+  const clearFilters=()=>{setQuery("");setLocation("all");setCategory("all");setStatus("all");setSort("featured");setVisibleCount(24)};
   return <div className="listing-results">
     {!favouritesOnly&&<div className="directory-search-panel">
       <label className="directory-search-field"><span className="sr-only">Search profiles or locations</span><span aria-hidden="true">⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search by name, area or county…" /></label>
@@ -113,5 +116,6 @@ export default function ProfileGrid({county,favouritesOnly=false}){
         <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
       </section>
     </div>):!loading&&<div className="eros-filter-empty"><h3>{favouritesOnly?"No saved profiles yet":"No matching profiles found"}</h3><p>{favouritesOnly?"Save profiles using the heart icon and they will appear here.":"Try another name, location or filter. Inactive adverts remain visible under All adverts."}</p><button type="button" onClick={clearFilters}>Clear filters</button></div>}
+    {!loading&&visibleProfiles.length<filteredProfiles.length&&<button type="button" className="directory-load-more" onClick={()=>setVisibleCount(count=>count+24)}>Load more profiles</button>}
   </div>;
 }
