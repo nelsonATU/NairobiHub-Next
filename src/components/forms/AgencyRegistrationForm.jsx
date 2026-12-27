@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import { upload } from "@vercel/blob/client";
 
 export default function AgencyRegistrationForm() {
-  const router = useRouter();
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({ name: "", description: "", phone: "", email: "", area: "", areaId: "" });
   const [areas, setAreas] = useState([]);
