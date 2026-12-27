@@ -116,12 +116,6 @@ export default function ProfileGrid({county,favouritesOnly=false}){
   const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:visibleProfiles.filter(profile=>profile.tier===tier)})).filter(group=>group.profiles.length);
   const clearFilters=()=>{setQuery("");setLocation("all");setSelectedCounty(county||"all");setSelectedArea("");setCategory("all");setStatus("all");setSort("featured");setVisibleCount(24)};
   return <div className="listing-results">
-    {!favouritesOnly&&<div className="directory-search-panel">
-      <label className="directory-search-field"><span className="sr-only">Search profiles or locations</span><span aria-hidden="true">⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search by name, area or county…" /></label>
-      <label className="directory-select-field"><span className="sr-only">Filter by county</span><select value={selectedCounty} onChange={event=>{setSelectedCounty(event.target.value);setSelectedArea("");setLocation("all");}}><option value="all">All 47 counties</option>{countyNames.map(name=><option key={name} value={name}>{name} County</option>)}</select></label>
-      <label className="directory-select-field"><span className="sr-only">Filter by area</span><input value={selectedArea} onChange={event=>setSelectedArea(event.target.value)} placeholder="Filter by area / estate…" /></label>
-      <label className="directory-select-field"><span className="sr-only">Sort profiles</span><select value={sort} onChange={event=>setSort(event.target.value)}><option value="featured">Featured first</option><option value="newest">Newest first</option><option value="name">Name A–Z</option></select></label>
-    </div>}
     <nav className="eros-category-filter" aria-label="Browse profile categories">
       {categories.map(item=><button key={item.id} type="button" className={category===item.id?"active":""} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}>{item.label}</button>)}
     </nav>
