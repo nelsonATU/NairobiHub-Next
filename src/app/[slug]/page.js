@@ -7,7 +7,7 @@ function LocationSeoSection({location,county,relatedAreas=[],countyHref}) {
   const applicationHref = "/model/apply" + (county ? "?county=" + encodeURIComponent(county) + "&area=" + encodeURIComponent(location) : "?area=" + encodeURIComponent(location));
   const faqs = [
     { question: `How can I create a profile in ${location}?`, answer: `You can register on NairobiHub and submit your profile with ${location} as your preferred location. Your listing is subject to review and the selected subscription plan.` },
-    { question: `Can an agency advertise in ${location}?`, answer: `Agencies can use NairobiHub to create an agency presence and publish eligible listings for the locations they serve.` },
+    { question: `Can an agency advertise in ${location}?`, answer: `Agency listings appear on NairobiHub county directories when agency information is available and eligible for publication.` },
     { question: `What listing plans are available?`, answer: `NairobiHub offers Regular, Premium and VIP listing plans. VIP listings receive priority placement and a VIP badge, while plan availability and benefits are shown during registration.` },
     { question: `How do I find listings in nearby areas?`, answer: `Use the county and area links on NairobiHub to explore other directory locations. Area pages are grouped under their county where that relationship is available.` }
   ];
@@ -27,7 +27,7 @@ function LocationSeoSection({location,county,relatedAreas=[],countyHref}) {
     </div>}
     <div className="location-seo-block">
       <h3>Advertise on NairobiHub</h3>
-      <p>Independent advertisers can create a profile and choose an available listing plan during registration. Agency representatives can also submit an advertising profile for review.</p>
+      <p>Independent advertisers can create a profile and choose an available listing plan during registration. County pages also help visitors discover agencies serving the selected location when agency listings are available.</p>
       <Link href={applicationHref} className="location-seo-text-link">Create a listing in {location} →</Link>
     </div>
     <div className="location-seo-block location-seo-faq">
