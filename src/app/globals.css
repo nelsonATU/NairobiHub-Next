@@ -1159,3 +1159,28 @@
 .directory-intro{padding:20px 0 24px;border-bottom:1px solid #292929}
 .directory-intro h1{margin:7px 0 8px;font-size:clamp(25px,3.8vw,39px);line-height:1.12;letter-spacing:-.035em;color:#f6f3eb}
 .directory-intro>p:last-child{max-width:680px;margin:0;color:#aaa;font-size:13px;line-height:1.65}
+
+
+/* Live advertiser plan comparison */
+.nh-advertise-page .page-heading{padding-bottom:24px}
+.advertise-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 40px}
+.advertise-benefits>div{display:flex;align-items:center;gap:12px;padding:15px;background:#111;border:1px solid #303030;color:#c9c2b8;font-size:12px;line-height:1.5}
+.advertise-benefits strong{color:#b07050;font-size:19px}
+.nh-plan-heading{margin:0 0 16px}
+.nh-live-plan-grid{align-items:stretch}
+.nh-live-plan-card{position:relative;display:flex;flex-direction:column;min-height:100%;padding:23px}
+.nh-live-plan-card.is-featured{border-color:#b07050;box-shadow:0 0 0 1px #b0705030}
+.nh-plan-featured-label{align-self:flex-start;margin:-23px -23px 18px;padding:7px 12px;background:#b07050;color:#090909;font-size:9px;font-weight:900;letter-spacing:.1em}
+.nh-live-plan-card h2{margin:0 0 8px}
+.nh-plan-description{min-height:42px;color:#aaa;font-size:12px;line-height:1.6}
+.nh-plan-price{margin:14px 0 16px;color:#f2d3bd;font-size:29px;font-weight:900}
+.nh-plan-price small{font-size:11px;color:#999;font-weight:500}
+.nh-plan-limits,.nh-plan-features{display:grid;gap:9px;margin:0 0 17px;padding:0;list-style:none}
+.nh-plan-limits li,.nh-plan-features li{position:relative;padding-left:19px;color:#d0c9bf;font-size:12px;line-height:1.5}
+.nh-plan-limits li:before,.nh-plan-features li:before{position:absolute;left:0;content:"✓";color:#b07050;font-weight:900}
+.nh-plan-features{padding-top:14px;border-top:1px solid #333}
+.nh-plan-cta{width:100%;margin-top:auto}
+.nh-advertise-note{margin-top:20px;color:#89837a;font-size:11px;line-height:1.7}
+.plan-load-error{padding:20px;border:1px solid #70452f;background:#1a1210;color:#e6c1ad}
+.plan-load-error button{padding:9px 14px;border:1px solid #b07050;background:#b07050;color:#090909;font-weight:800;cursor:pointer}
+@media(max-width:720px){.advertise-benefits{grid-template-columns:1fr}.nh-live-plan-grid{grid-template-columns:1fr}.nh-live-plan-card{min-height:0}}
