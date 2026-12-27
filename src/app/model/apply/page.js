@@ -185,6 +185,27 @@ export default function JoinAsModelPage() {
 
   useEffect(() => {
     let active = true;
+    const params = new URLSearchParams(window.location.search);
+    const requestedCounty = params.get("county") || "";
+    const requestedArea = params.get("area") || "";
+    if (!requestedCounty && !requestedArea) return () => { active = false; };
+    if (requestedCounty) setForm(current => ({ ...current, county: requestedCounty }));
+    if (requestedArea) {
+      setForm(current => ({ ...current, area: requestedArea, areaId: "" }));
+      apiRequest("/locations/areas/search?q=" + encodeURIComponent(requestedArea)).then(result => {
+        if (!active) return;
+        const match = (result?.areas || []).find(item =>
+          item.name.toLowerCase() === requestedArea.toLowerCase() &&
+          (!requestedCounty || item.county?.name?.toLowerCase() === requestedCounty.toLowerCase())
+        );
+        if (match) setForm(current => ({ ...current, county: match.county.name, area: match.name, areaId: match.id }));
+      }).catch(() => {});
+    }
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     apiRequest("/auth/me").then(({ user: current }) => {
       if (!active) return;
       setUser(current);
