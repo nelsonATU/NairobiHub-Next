@@ -1,21 +1,12 @@
-import Link from "next/link";
-import {areas} from "../data/site-data";
 import AgencyDirectory from "../components/AgencyDirectory";
+import CountyDirectory from "../components/CountyDirectory";
 import ProfileGrid from "../components/ProfileGrid";
-
-const featuredLocations=["westlands","kilimani","cbd","kileleshwa","karen","parklands","baba-dogo","nyali","mombasa-cbd","lang-ata","nakuru-town","kisumu-cbd"];
-const popularAreas=featuredLocations.map(slug=>areas.find(area=>area.href.endsWith(slug))).filter(Boolean);
-const popularHrefs=new Set(popularAreas.map(area=>area.href));
-const otherAreas=areas.filter(area=>!popularHrefs.has(area.href));
 
 function ExploreDirectoryDivider(){return <div className="explore-tier-divider explore-agency-divider" aria-label="VIP Escorts and Call girls in Kenya"><span className="explore-tier-divider-kicker">VIP Escorts and Call girls in Kenya.</span><span className="explore-tier-divider-title">VIP ESCORTS AND CALL GIRLS ON NAIROBI HOT ESCORTS AND CALL GIRLS DIRECTORY</span></div>}
 
-export default function Home(){return <main className="directory-wrap"><header className="directory-intro"><p className="eyebrow">NAIROBIHUB · KENYA</p><h1>Kenya’s adult advertising directory</h1><p>Browse independent profiles and agencies by location. Listings are provided by third-party advertisers.</p></header>
-  <section id="directory" className="directory-section location-discovery-section">
-    <div className="section-heading area-heading"><div><div className="eyebrow">KENYA DIRECTORY</div><h2>Popular locations</h2></div></div>
-    <div className="area-grid">{popularAreas.map(area=><Link className="area-chip" href={area.href} key={area.href}>{area.name}</Link>)}</div>
-    <details className="all-locations-disclosure"><summary>Browse all towns and areas <span>＋</span></summary><div className="area-grid">{otherAreas.map(area=><Link className="area-chip" href={area.href} key={area.href}>{area.name}</Link>)}</div></details>
-  </section>
+export default function Home(){return <main className="directory-wrap">
+  <header className="directory-intro"><p className="eyebrow">NAIROBIHUB · KENYA</p><h1>Kenya’s adult advertising directory</h1><p>Browse independent profiles and agencies by county, sub-county and area. Listings are provided by third-party advertisers.</p></header>
+  <CountyDirectory/>
   <AgencyDirectory/>
   <ExploreDirectoryDivider/>
   <section className="directory-section"><ProfileGrid/></section>
