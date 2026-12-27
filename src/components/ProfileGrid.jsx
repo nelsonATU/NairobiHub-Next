@@ -7,7 +7,6 @@ import {apiRequest} from "@/lib/api";
 
 const modes=[{id:"list",label:"List view"},{id:"2",label:"2 per row"},{id:"4",label:"4 per row"},{id:"6",label:"6 per row"}];
 const categories=[{id:"all",label:"All profiles"},{id:"girls",label:"Women"},{id:"gay",label:"Gay"},{id:"trans",label:"Trans"}];
-const statuses=[{id:"all",label:"All adverts"},{id:"ACTIVE",label:"Active"},{id:"INACTIVE",label:"Inactive"}];
 const tierLabels={VIP:"VIP",PREMIUM:"Premium",REGULAR:"Regular"};
 
 function ExploreTierDivider({tier}){
@@ -47,15 +46,11 @@ function normalizeListing(listing){
 export default function ProfileGrid({county,favouritesOnly=false}){
   const [layout,setLayout]=useState("2");
   const [category,setCategory]=useState("all");
-  const [status,setStatus]=useState("all");
-  const [query,setQuery]=useState("");
-  const [selectedCounty,setSelectedCounty]=useState(county||"all");
+    const [selectedCounty,setSelectedCounty]=useState(county||"all");
   const [selectedArea,setSelectedArea]=useState("");
   const [counties,setCounties]=useState([]);
   const [countyAreas,setCountyAreas]=useState([]);
-  const [location,setLocation]=useState("all");
-  const [sort,setSort]=useState("featured");
-  const [favouriteIds,setFavouriteIds]=useState([]);
+      const [favouriteIds,setFavouriteIds]=useState([]);
   const [liveListings,setLiveListings]=useState([]);
   const [loadError,setLoadError]=useState("");
   const [retryCount,setRetryCount]=useState(0);
@@ -102,33 +97,27 @@ export default function ProfileGrid({county,favouritesOnly=false}){
       return (!(county||selectedCounty!=="all")||String(profile.county||"").toLowerCase()===(selectedCounty!=="all"?selectedCounty:county).toLowerCase())
         && (!selectedArea.trim()||String(profile.area||"").toLowerCase().includes(selectedArea.trim().toLowerCase()))
         && matchesCategory(profile,category)
-        && (status==="all"||profile.advertStatus===status)
-        && (location==="all"||place===location)
-        && (!needle||searchable.includes(needle))
-        && (!favouritesOnly||favouriteIds.includes(profile.id));
+           && (!favouritesOnly||favouriteIds.includes(profile.id));
     });
     return result.sort((a,b)=>{
-      if(sort==="name")return String(a.name||"").localeCompare(String(b.name||""));
-      if(sort==="newest")return new Date(b.createdAt||0)-new Date(a.createdAt||0);
-      const rank={VIP:0,PREMIUM:1,REGULAR:2};
+        const rank={VIP:0,PREMIUM:1,REGULAR:2};
       return (rank[a.tier]??3)-(rank[b.tier]??3);
     });
-  },[allProfiles,county,selectedCounty,selectedArea,category,status,location,query,sort,favouritesOnly,favouriteIds]);
-  useEffect(()=>{setVisibleCount(24)},[query,location,selectedCounty,selectedArea,category,status,sort,favouritesOnly]);
+  },[allProfiles,county,selectedCounty,selectedArea,category,favouritesOnly,favouriteIds]);
+  useEffect(()=>{setVisibleCount(24)},[selectedCounty,selectedArea,category,favouritesOnly]);
   const visibleProfiles=filteredProfiles.slice(0,visibleCount);
   const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:visibleProfiles.filter(profile=>profile.tier===tier)})).filter(group=>group.profiles.length);
-  const clearFilters=()=>{setQuery("");setLocation("all");setSelectedCounty(county||"all");setSelectedArea("");setCategory("all");setStatus("all");setSort("featured");setVisibleCount(24)};
+  const clearFilters=()=>{setSelectedCounty(county||"all");setSelectedArea("");setCategory("all");setVisibleCount(24)};
   return <div className="listing-results">
     <nav className="eros-category-filter" aria-label="Browse profile categories">
       {categories.map(item=><button key={item.id} type="button" className={category===item.id?"active":""} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}>{item.label}</button>)}
     </nav>
-    <div className="listing-filter-row"><nav className="listing-status-filter" aria-label="Advert status">{statuses.map(item=><button key={item.id} type="button" className={status===item.id?"active":""} aria-pressed={status===item.id} onClick={()=>setStatus(item.id)}>{item.label}</button>)}</nav>
-      <div className="view-switch" role="group" aria-label="Listing display">{modes.map(mode=><button key={mode.id} type="button" className={layout===mode.id?"active":""} aria-label={mode.label} title={mode.label} aria-pressed={layout===mode.id} onClick={()=>setLayout(mode.id)}><span className={`view-symbol ${mode.id}`}>{mode.id==="list"?"☷":mode.id}</span></button>)}</div>
+    <div className="listing-filter-row"><div className="view-switch" role="group" aria-label="Listing display">{modes.map(mode=><button key={mode.id} type="button" className={layout===mode.id?"active":""} aria-label={mode.label} title={mode.label} aria-pressed={layout===mode.id} onClick={()=>setLayout(mode.id)}><span className={`view-symbol ${mode.id}`}>{mode.id==="list"?"☷":mode.id}</span></button>)}</div>
     </div>
     {loadError&&<div className="directory-feedback" role="alert"><p>{loadError}</p><button type="button" onClick={()=>setRetryCount(value=>value+1)}>Try loading again</button></div>}
     {loading&&!liveListings.length&&!loadError&&<div className="directory-loading" role="status"><span className="loading-dot"/>Loading profiles from NairobiHub…</div>}
     {!loading&&!loadError&&groups.length?groups.map((group,index)=><div key={group.tier}>
-      {index>0&&<ExploreTierDivider tier={group.tier}/>}
+      <ExploreTierDivider tier={group.tier}/>
       <section className={`listing-tier-section tier-section-${group.tier.toLowerCase()}`}>
         <div className={`profile-grid view-${layout}`}>{group.profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>
       </section>
@@ -142,7 +131,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
         {activeCountyName&&countyAreas.length>0&&<div className="nearby-area-discovery">
           <h4>Explore other areas in {activeCountyName} County</h4>
           <p>There may be profiles in another area nearby. Choose an area below to check its listings.</p>
-          <div className="nearby-area-chips">{countyAreas.filter(area=>area.name.toLowerCase()!==selectedArea.trim().toLowerCase()).slice(0,12).map(area=><button type="button" key={area.id} onClick={()=>{setSelectedArea(area.name);setLocation("all");setQuery("");setCategory("all");setStatus("all");}}>{area.name}<span>View listings →</span></button>)}</div>
+          <div className="nearby-area-chips">{countyAreas.filter(area=>area.name.toLowerCase()!==selectedArea.trim().toLowerCase()).slice(0,12).map(area=><button type="button" key={area.id} onClick={()=>{setSelectedArea(area.name);setCategory("all");}}>{area.name}<span>View listings →</span></button>)}</div>
         </div>}
         <button type="button" className="empty-clear-filters" onClick={clearFilters}>Clear filters and browse all profiles</button>
       </>}
