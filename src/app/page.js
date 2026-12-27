@@ -18,6 +18,6 @@ export default function Home(){return <main className="directory-wrap"><header c
   </section>
   <AgencyDirectory/>
   <ExploreDirectoryDivider/>
-  <section className="directory-section"><ProfileGrid profiles={profiles}/></section>
+  <section className="directory-section"><ProfileGrid/></section>
   <section id="safety" className="safety-panel"><h2>Browse responsibly</h2><p>NairobiHub is an adults-only directory. Verify information independently, protect your personal details and meet in safe public settings.</p></section>
 </main>}
