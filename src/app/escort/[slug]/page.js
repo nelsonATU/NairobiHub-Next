@@ -5,6 +5,7 @@ import {useParams} from "next/navigation";
 import {useEffect, useMemo, useState} from "react";
 import {apiRequest} from "@/lib/api";
 import ProfileDetailTabs from "@/components/ProfileDetailTabs";
+import ListingFeedback from "@/components/ListingFeedback";
 
 export default function ProfileDetail() {
   const params = useParams();
@@ -71,5 +72,6 @@ export default function ProfileDetail() {
       availableDays: profile.availableDays || profile.available_days,
       nearbyAreas: profile.nearbyAreas || profile.nearby_areas,
     }} photos={photos} videos={videos}/>
+    <ListingFeedback targetType="listings" targetId={profile.id}/>
   </main>;
 }
