@@ -2352,3 +2352,41 @@ body{font-family:Arial,Helvetica,sans-serif}
 @media(max-width:600px){.nh-feedback-admin-meta time{width:100%;margin-left:0}.nh-feedback-admin-item{padding:13px}.nh-feedback-admin-item>div:last-child button{flex:1}}
 
 .nh-feedback-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+
+
+/* Consistent, accessible listing cards */
+.profile-card.eros-card{position:relative;min-width:0;border:1px solid #e5e5e8;border-radius:12px;background:#fff;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.profile-card.eros-card:hover{transform:translateY(-2px);border-color:#d81b60;box-shadow:0 8px 22px rgba(25,25,35,.09)}
+.profile-card-link{display:block;color:inherit;text-decoration:none;min-width:0}
+.profile-card .profile-art{position:relative;display:block;width:100%;height:auto;aspect-ratio:4/5;overflow:hidden;background:#f1f1f3}
+.profile-card .profile-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.profile-tier-badge-wrap{position:absolute;top:10px;left:10px;z-index:2}
+.listing-tier-badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border-radius:5px;font-size:11px;font-weight:800;line-height:1;letter-spacing:.35px;text-transform:uppercase;box-shadow:0 1px 4px #0002}
+.listing-tier-badge.tier-vip{background:#d81b60;color:#fff}
+.listing-tier-badge.tier-premium{background:#303b70;color:#fff}
+.listing-tier-badge.tier-regular{background:#e9e9ed;color:#333}
+.profile-trust-indicators{position:absolute;top:10px;right:10px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.profile-trust-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border-radius:4px;background:#fff;color:#30323a;font-size:10px;font-weight:700;box-shadow:0 1px 4px #0002}
+.profile-trust-badge.verified{color:#126b48}
+.profile-trust-badge.online{color:#126b48}
+.profile-trust-badge.online i{width:6px;height:6px;border-radius:50%;background:#16a36a}
+.profile-card .eros-card-caption{position:absolute;inset:auto 0 0;padding:28px 11px 10px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;display:flex;flex-direction:column;gap:4px}
+.profile-card .eros-card-caption strong{font-size:14px;line-height:1.25}
+.profile-card .eros-card-caption span{font-size:11px;color:#f0f0f0}
+.profile-card-meta{display:flex;flex-direction:column;gap:4px;padding:10px 11px}
+.profile-card-meta strong{font-size:13px;color:#24242b}
+.profile-card-meta span{font-size:11px;color:#71717a;line-height:1.4}
+.profile-favourite-button{position:absolute;z-index:4;top:9px;right:9px;width:34px;height:34px;border:1px solid #ffffffb8;border-radius:50%;background:#fff;color:#d81b60;font-size:21px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 5px #0002}
+.profile-trust-indicators{right:51px}
+.profile-favourite-button.is-saved{background:#d81b60;color:#fff;border-color:#d81b60}
+.profile-card-link:focus-visible,.profile-favourite-button:focus-visible{outline:3px solid #d81b60;outline-offset:2px}
+@media(max-width:600px){
+ .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .profile-card .profile-art{aspect-ratio:4/5;height:auto}
+ .profile-card-meta{padding:8px}
+ .profile-card-meta strong{font-size:12px}
+ .profile-card-meta span{font-size:10px}
+ .listing-tier-badge{font-size:9px;padding:5px 7px}
+ .profile-favourite-button{width:30px;height:30px;font-size:19px}
+ .profile-trust-indicators{right:45px;top:9px}
+}
