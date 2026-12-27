@@ -3,10 +3,11 @@ import {useEffect,useMemo,useState} from "react";
 import ProfileCard from "./ProfileCard";
 import Link from "next/link";
 import {apiRequest} from "@/lib/api";
+import {UsersRound, Venus, Rainbow, Transgender} from "lucide-react";
 
 
 const modes=[{id:"list",label:"List view"},{id:"2",label:"2 per row"},{id:"4",label:"4 per row"},{id:"6",label:"6 per row"}];
-const categories=[{id:"all",label:"All profiles"},{id:"girls",label:"Women"},{id:"gay",label:"Gay"},{id:"trans",label:"Trans"}];
+const categories=[{id:"all",label:"All profiles",Icon:UsersRound},{id:"girls",label:"Girls",Icon:Venus},{id:"gay",label:"Gay",Icon:Rainbow},{id:"trans",label:"Transgender",Icon:Transgender}];
 const tierLabels={VIP:"VIP",PREMIUM:"Premium",REGULAR:"Regular"};
 
 function ExploreTierDivider({tier}){
@@ -104,9 +105,19 @@ export default function ProfileGrid({county,favouritesOnly=false}){
   const visibleProfiles=filteredProfiles.slice(0,visibleCount);
   const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:visibleProfiles.filter(profile=>profile.tier===tier)})).filter(group=>group.profiles.length);
   const clearFilters=()=>{setSelectedCounty(county||"all");setSelectedArea("");setCategory("all");setVisibleCount(24)};
+  const seoLocation=selectedArea.trim()
+    ? `${selectedArea.trim()} in ${activeCountyName || county || "Kenya"}`
+    : activeCountyName ? `${activeCountyName} County` : "Kenya";
+  const applicationHref="/model/apply"+(activeCountyName?"?county="+encodeURIComponent(activeCountyName)+(selectedArea.trim()?"&area="+encodeURIComponent(selectedArea.trim()):""):"");
   return <div className="listing-results">
+    <section className="directory-location-intro" aria-labelledby="directory-location-heading">
+      <h2 id="directory-location-heading">Welcome to {seoLocation}, Kenya escorts and call girls directory.</h2>
+      <p>Are you an escort in {seoLocation}? Create your NairobiHub profile today and get listed in the local directory.</p>
+      <p><strong>VIP listings</strong> receive priority placement in the {seoLocation} directory and a VIP badge on the profile for greater visibility.</p>
+      <Link href={applicationHref} className="directory-location-cta">Register now</Link>
+    </section>
     <nav className="eros-category-filter" aria-label="Browse profile categories">
-      {categories.map(item=><button key={item.id} type="button" className={category===item.id?"active":""} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}>{item.label}</button>)}
+      {categories.map(item=>{const Icon=item.Icon;return <button key={item.id} type="button" className={category===item.id?"active":""} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}><Icon size={16} strokeWidth={2} aria-hidden="true"/><span>{item.label}</span></button>})}
     </nav>
     <div className="listing-filter-row"><div className="view-switch" role="group" aria-label="Listing display">{modes.map(mode=><button key={mode.id} type="button" className={layout===mode.id?"active":""} aria-label={mode.label} title={mode.label} aria-pressed={layout===mode.id} onClick={()=>setLayout(mode.id)}><span className={`view-symbol ${mode.id}`}>{mode.id==="list"?"☷":mode.id}</span></button>)}</div>
     </div>
