@@ -2481,15 +2481,15 @@ body{font-family:Arial,Helvetica,sans-serif}
   color: #a3154d !important;
 }
 
-/* Reusable agency banner template picker */
-.agency-banner-template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-.agency-banner-template{display:grid;gap:8px;text-align:left;padding:10px;background:#111;border:1px solid #383838;border-radius:12px;color:#f5f5f5;cursor:pointer;min-width:0}
-.agency-banner-template img{border-radius:7px!important;aspect-ratio:16/5;object-fit:cover}
-.agency-banner-template strong{font-size:14px}
-.agency-banner-template span{font-size:12px;color:#aaa}
-.agency-banner-template.selected{border:2px solid #d81b60;padding:9px;box-shadow:0 0 0 2px #d81b6020}
-.agency-banner-selected-preview{display:grid;gap:12px;margin-top:22px;padding:14px;background:#191919;border:1px solid #383838;border-radius:12px}
-.agency-banner-selected-preview img{width:100%;aspect-ratio:16/5;object-fit:cover}
+/* Agency banner picker: show the finished banner artwork, not a nested magenta card. */
+.agency-banner-template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.agency-banner-template{display:grid;grid-template-rows:auto auto;gap:0;text-align:center;padding:7px;background:#fff;border:1px solid #d9d9e2;border-radius:12px;color:#20202a;cursor:pointer;min-width:0;overflow:hidden}
+.agency-banner-template img{display:block;width:100%;aspect-ratio:16/5;object-fit:cover;border-radius:7px!important}
+.agency-banner-template .agency-banner-select-label{display:block;padding:10px 6px 7px;font-size:13px;font-weight:650;color:#33334a}
+.agency-banner-template.selected{border:2px solid #d81b60;padding:6px;box-shadow:0 0 0 2px #d81b6020}
+.agency-banner-selected-preview{display:grid;gap:12px;margin-top:22px;padding:14px;background:#fff;border:1px solid #d9d9e2;border-radius:12px}
+.agency-banner-selected-preview img{display:block;width:100%;aspect-ratio:16/5;object-fit:cover}
+@media(max-width:900px){.agency-banner-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.agency-banner-template-grid{grid-template-columns:1fr}.agency-banner-template-grid img{aspect-ratio:16/5}}
 
 
