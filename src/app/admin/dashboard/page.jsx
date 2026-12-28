@@ -12,6 +12,7 @@ const sections = [
   ["agencies", "Agencies", "⌂"],
   ["subscriptions", "Plans", "◇"],
   ["payments", "Payments", "↗"],
+  ["mpesa", "M-Pesa settings", "▣"],
   ["reports", "Reports", "⚑"],
   ["activity", "Audit activity", "◷"],
 ];
@@ -31,6 +32,8 @@ export default function AdminDashboardPage() {
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const [planForm, setPlanForm] = useState({ name: "", priceKsh: "", durationDays: "30", maxActiveAdverts: "1", maxGalleryImages: "10", maxVideos: "5", priority: "0" });
+  const [mpesaStatus, setMpesaStatus] = useState(null);
+  const [mpesaForm, setMpesaForm] = useState({ environment: "sandbox", consumerKey: "", consumerSecret: "", shortcode: "", passkey: "", callbackUrl: "", callbackToken: "" });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,6 +54,7 @@ export default function AdminDashboardPage() {
         apiRequest("/v1/subscriptions/admin/plans"),
         apiRequest("/v1/admin/dashboard/payments"),
         apiRequest("/v1/admin/dashboard/analytics"),
+        apiRequest("/v1/subscriptions/admin/mpesa-settings"),
       ]);
       const value = requests.map((item) => item.status === "fulfilled" ? item.value : null);
       setData({
@@ -62,6 +66,7 @@ export default function AdminDashboardPage() {
         plans: Array.isArray(value[4]) ? value[4] : value[4]?.plans || [],
         payments: Array.isArray(value[5]) ? value[5] : value[5]?.payments || [],
       });
+      if (value[7]) { setMpesaStatus(value[7]); setMpesaForm((previous) => ({ ...previous, environment: value[7].environment || "sandbox", shortcode: value[7].shortcode || "", callbackUrl: value[7].callbackUrl || "" })); }
       const failed = requests.find((item) => item.status === "rejected");
       if (failed) setError("Some dashboard data could not be loaded. Check the backend deployment and try refreshing.");
     } catch (e) {
@@ -102,6 +107,24 @@ export default function AdminDashboardPage() {
     const body = { ...planForm, priceKsh: Number(planForm.priceKsh), durationDays: Number(planForm.durationDays), maxActiveAdverts: Number(planForm.maxActiveAdverts), maxGalleryImages: Number(planForm.maxGalleryImages), maxVideos: Number(planForm.maxVideos), priority: Number(planForm.priority), isActive: true };
     await act("create-plan", () => apiRequest("/v1/subscriptions/admin/plans", { method: "POST", body: JSON.stringify(body) }), "Subscription plan created.");
     setPlanForm({ name: "", priceKsh: "", durationDays: "30", maxActiveAdverts: "1", maxGalleryImages: "10", maxVideos: "5", priority: "0" });
+  }
+
+
+  async function saveMpesaSettings(event) {
+    event.preventDefault();
+    setBusy("mpesa-settings"); setError(""); setNotice("");
+    try {
+      const result = await apiRequest("/v1/subscriptions/admin/mpesa-settings", {
+        method: "PUT",
+        body: JSON.stringify(mpesaForm),
+      });
+      setMpesaStatus(result);
+      setMpesaForm((previous) => ({ ...previous, consumerKey: "", consumerSecret: "", passkey: "", callbackToken: "" }));
+      setNotice("M-Pesa settings saved securely. Saved secrets are not displayed again.");
+      await load();
+    } catch (e) {
+      setError(e.message || "Unable to save M-Pesa settings.");
+    } finally { setBusy(""); }
   }
 
   async function togglePlan(plan) {
@@ -171,7 +194,25 @@ export default function AdminDashboardPage() {
 
       {section === "payments" && <div className="nh-admin-content"><div className="nh-admin-section-intro"><div><h2>Payment records</h2><p>Read-only view of M-Pesa payment attempts and confirmed receipts.</p></div><span>{data.payments.length} records (latest 100)</span></div><SearchBox query={query} setQuery={setQuery} /><div className="nh-admin-table-wrap"><table><thead><tr><th>Advert / account</th><th>Amount</th><th>Provider</th><th>Receipt</th><th>Status</th><th>Date</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.id}><td><b>{item.subscription?.listing?.name || "—"}</b><small className="nh-admin-subtext">{item.subscription?.listing?.owner?.displayName || item.phoneNumber}</small></td><td>{money(item.amountKsh)}</td><td>{item.provider}</td><td>{item.mpesaReceiptNumber || "—"}</td><td><span className={`nh-admin-status ${item.status === "SUCCESS" ? "good" : item.status === "FAILED" ? "bad" : "pending"}`}>{titleCase(item.status)}</span></td><td>{date(item.createdAt)}</td></tr>)}</tbody></table>{!filtered.length && <p className="nh-admin-empty">No payments match this search.</p>}</div></div>}
 
-      {section === "reports" && <Placeholder title="Reports & safety queue" description="A reports workflow is not yet backed by a reports table or API in the current backend. This section is intentionally empty rather than showing sample or fabricated reports." />}
+
+      {section === "mpesa" && <div className="nh-admin-content">
+        <div className="nh-admin-section-intro"><div><h2>Daraja API configuration</h2><p>Configure the credentials used by NairobiHub to initiate M-Pesa STK Push payments for advert subscriptions.</p></div><span>{mpesaStatus?.configured ? "Checkout configured" : "Setup required"}</span></div>
+        <form className="nh-admin-plan-form nh-admin-mpesa-form" onSubmit={saveMpesaSettings}>
+          <div className="nh-admin-mpesa-heading"><div><h3>M-Pesa integration</h3><p>Credentials are encrypted on the backend. Leave a secret field blank to keep its existing value.</p></div><span className={mpesaStatus?.configured ? "nh-admin-status good" : "nh-admin-status pending"}>{mpesaStatus?.configured ? "Configured" : "Not configured"}</span></div>
+          <div className="nh-admin-form-grid">
+            <label>Environment<select value={mpesaForm.environment} onChange={(e) => setMpesaForm({ ...mpesaForm, environment: e.target.value })}><option value="sandbox">Sandbox / testing</option><option value="production">Production / live</option></select></label>
+            <label>PayBill / Till shortcode<input required value={mpesaForm.shortcode} onChange={(e) => setMpesaForm({ ...mpesaForm, shortcode: e.target.value })} placeholder="Business shortcode" /></label>
+            <label>Consumer key<input type="password" autoComplete="new-password" value={mpesaForm.consumerKey} onChange={(e) => setMpesaForm({ ...mpesaForm, consumerKey: e.target.value })} placeholder={mpesaStatus?.secrets?.consumerKey ? "Saved — leave blank to keep" : "Daraja consumer key"} /></label>
+            <label>Consumer secret<input type="password" autoComplete="new-password" value={mpesaForm.consumerSecret} onChange={(e) => setMpesaForm({ ...mpesaForm, consumerSecret: e.target.value })} placeholder={mpesaStatus?.secrets?.consumerSecret ? "Saved — leave blank to keep" : "Daraja consumer secret"} /></label>
+            <label>Passkey<input type="password" autoComplete="new-password" value={mpesaForm.passkey} onChange={(e) => setMpesaForm({ ...mpesaForm, passkey: e.target.value })} placeholder={mpesaStatus?.secrets?.passkey ? "Saved — leave blank to keep" : "STK Push passkey"} /></label>
+            <label>Callback security token<input type="password" autoComplete="new-password" value={mpesaForm.callbackToken} onChange={(e) => setMpesaForm({ ...mpesaForm, callbackToken: e.target.value })} placeholder={mpesaStatus?.secrets?.callbackToken ? "Saved — leave blank to keep" : "Create a long random token"} /></label>
+            <label className="nh-admin-mpesa-wide">Callback URL<input type="url" required value={mpesaForm.callbackUrl} onChange={(e) => setMpesaForm({ ...mpesaForm, callbackUrl: e.target.value })} placeholder="https://your-backend-domain/api/v1/subscriptions/mpesa/callback/YOUR_TOKEN" /></label>
+          </div>
+          <div className="nh-admin-mpesa-note"><b>Callback URL format</b><span>Use your deployed backend domain and append <code>/api/v1/subscriptions/mpesa/callback/</code> followed by the same callback security token entered above. Register this exact HTTPS URL in the Safaricom Daraja portal.</span></div>
+          <button className="nh-admin-primary" type="submit" disabled={busy === "mpesa-settings"}>{busy === "mpesa-settings" ? "Saving securely…" : "Save M-Pesa settings"}</button>
+        </form>
+      </div>}
+\n      {section === "reports" && <Placeholder title="Reports & safety queue" description="A reports workflow is not yet backed by a reports table or API in the current backend. This section is intentionally empty rather than showing sample or fabricated reports." />}
       {section === "activity" && <Placeholder title="Audit activity" description="An immutable admin audit log is not yet implemented in the database. Administrative actions currently use the existing protected API endpoints; this section will populate after audit events are added." />}
       <footer className="nh-admin-footer">NairobiHub Control Centre <span>·</span> Privileged access is monitored</footer>
     </section>
