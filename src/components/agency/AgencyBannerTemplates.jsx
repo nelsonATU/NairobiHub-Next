@@ -36,18 +36,18 @@ function photoLayer(index, layout) {
   const x = -col * 620;
   const y = -row * 775;
   if (layout === "arch") {
-    return '<defs><clipPath id="photo"><path d="M0 500V190C0 35 110 0 260 0S520 35 520 190V500Z"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
+    return '<defs><clipPath id="photo"><path d="M0 500V190C0 35 110 0 260 0S520 35 520 190V500Z"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" xlink:href="' + AGENCY_PHOTO_SPRITE + '"' x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
   }
   if (layout === "circle") {
-    return '<defs><clipPath id="photo"><circle cx="300" cy="250" r="238"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" x="' + (x - 40) + '" y="' + (y - 100) + '" width="1860" height="1550" preserveAspectRatio="none"/></g><circle cx="300" cy="250" r="242" fill="none" stroke="#d6b46a" stroke-width="8"/>';
+    return '<defs><clipPath id="photo"><circle cx="300" cy="250" r="238"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" xlink:href="' + AGENCY_PHOTO_SPRITE + '"' x="' + (x - 40) + '" y="' + (y - 100) + '" width="1860" height="1550" preserveAspectRatio="none"/></g><circle cx="300" cy="250" r="242" fill="none" stroke="#d6b46a" stroke-width="8"/>';
   }
   if (layout === "diagonal") {
-    return '<defs><clipPath id="photo"><path d="M0 0H570L760 500H0Z"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
+    return '<defs><clipPath id="photo"><path d="M0 0H570L760 500H0Z"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" xlink:href="' + AGENCY_PHOTO_SPRITE + '"' x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
   }
   if (layout === "right") {
-    return '<defs><clipPath id="photo"><path d="M1030 0H1600V500H900Z"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
+    return '<defs><clipPath id="photo"><path d="M1030 0H1600V500H900Z"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" xlink:href="' + AGENCY_PHOTO_SPRITE + '"' x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
   }
-  return '<defs><clipPath id="photo"><rect x="0" y="0" width="610" height="500" rx="0"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
+  return '<defs><clipPath id="photo"><rect x="0" y="0" width="610" height="500" rx="0"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" xlink:href="' + AGENCY_PHOTO_SPRITE + '"' x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
 }
 
 function renderBanner({ templateId, name, location, services, phone }) {
