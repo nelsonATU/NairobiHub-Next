@@ -4,15 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import { agencySchema } from "@/lib/validation/application-schemas";
-import { upload } from "@vercel/blob/client";
+import { AGENCY_BANNER_TEMPLATES, AgencyBannerPreview, createAgencyBannerDataUrl } from "@/components/agency/AgencyBannerTemplates";
 
 export default function AgencyRegistrationForm({ embedded = false }) {
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({ name: "", description: "", phone: "", email: "", area: "", areaId: "" });
   const [areas, setAreas] = useState([]);
-  const [bannerImageUrl, setBannerImageUrl] = useState("");
-  const [bannerPreview, setBannerPreview] = useState("");
-  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [bannerTemplate, setBannerTemplate] = useState("noir-gold");
+  const [services, setServices] = useState("Appointments • Companionship • Reservations");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -44,7 +43,7 @@ export default function AgencyRegistrationForm({ embedded = false }) {
       phone: form.phone,
       email: form.email,
       areaId: form.areaId,
-      bannerImageUrl,
+      bannerImageUrl: createAgencyBannerDataUrl({ templateId: bannerTemplate, name: form.name, location: form.area, services, phone: form.phone }),
     });
     if (!validation.success) {
       setError(validation.error.issues[0]?.message || "Check the agency details and try again.");
@@ -129,17 +128,19 @@ export default function AgencyRegistrationForm({ embedded = false }) {
           </div>
         </div>
         <div className="model-form-section">
-          <h2>Agency banner</h2>
-          <p className="model-services-hint">Upload a wide image to represent your agency. JPG, PNG or WebP, maximum 5 MB.</p>
-          <label className="model-form-field">
-            <span>Banner image <b>*</b></span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleBannerChange} disabled={uploadingBanner || busy} />
-          </label>
-          {bannerPreview && <div style={{ marginTop: 12, borderRadius: 12, overflow: "hidden", background: "#171717", aspectRatio: "16 / 5", maxHeight: 240 }}>
-            <img src={bannerPreview} alt="Agency banner preview" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-          </div>}
-          {uploadingBanner && <p className="model-services-hint">Uploading banner image...</p>}
-          {bannerImageUrl && <p className="model-services-hint">Banner uploaded successfully.</p>}
+          <h2>Choose your agency banner</h2>
+          <p className="model-services-hint">Choose a ready-made design. Your agency name, location, services and phone number are placed into the banner automatically.</p>
+          <div className="agency-banner-template-grid">
+            {AGENCY_BANNER_TEMPLATES.map(template => <button type="button" key={template.id} className={`agency-banner-template ${bannerTemplate === template.id ? "selected" : ""}`} onClick={() => setBannerTemplate(template.id)} aria-pressed={bannerTemplate === template.id}>
+              <AgencyBannerPreview templateId={template.id} name={form.name} location={form.area} services={services} phone={form.phone} />
+              <strong>{template.name}</strong><span>{template.description}</span>
+            </button>)}
+          </div>
+          <label className="model-form-field"><span>Services shown on banner</span><input value={services} maxLength={100} onChange={e => setServices(e.target.value)} placeholder="e.g. Appointments • Companionship • Reservations" /></label>
+          <div className="agency-banner-selected-preview">
+            <span className="eyebrow">LIVE BANNER PREVIEW</span>
+            <AgencyBannerPreview templateId={bannerTemplate} name={form.name} location={form.area} services={services} phone={form.phone} />
+          </div>
         </div>
         <div className="model-form-section">
           <h2>Agency location</h2>
@@ -152,7 +153,7 @@ export default function AgencyRegistrationForm({ embedded = false }) {
           <p className="model-services-hint">The county is assigned automatically from the selected area.</p>
         </div>
         {error && <p className="model-form-error" role="alert">{error}</p>}
-        <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy || uploadingBanner}>{uploadingBanner ? "Uploading banner..." : busy ? "Creating agency..." : "Create agency account"}</button></div>
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy}>{busy ? "Creating agency..." : "Create agency account"}</button></div>
       </form>
     </section>;
   return embedded ? agencyForm : <main className="page-content">{agencyForm}</main>;
