@@ -8,9 +8,8 @@ import { upload } from "@vercel/blob/client";
 import { useMemo } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
-import "./cropper-responsive.css";
+import "@/app/model/apply/cropper-responsive.css";
 import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const bodyTypes = ["Skinny","Medium build","Athletic / muscular","Curvy","Big"];
