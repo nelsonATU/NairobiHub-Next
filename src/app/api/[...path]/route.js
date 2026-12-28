@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const configuredApiUrl = (process.env.BACKEND_API_URL || "https://nairobihub-backend-qwa8ww6mr-nelsons-projects-9fe36c38.vercel.app").replace(/\/+$/, "");
+const configuredApiUrl = (process.env.BACKEND_API_URL || "https://nairobihub-backend-ii9a4e2nz-nelsons-projects-9fe36c38.vercel.app").replace(/\/+$/, "");
 const API_BASE_URL = /\/api\/v1$/i.test(configuredApiUrl)
   ? configuredApiUrl
   : `${configuredApiUrl}/api/v1`;
@@ -8,7 +8,9 @@ const API_BASE_URL = /\/api\/v1$/i.test(configuredApiUrl)
 async function proxy(request, context) {
   const params = await context.params;
   const segments = params?.path || [];
-  const target = `${API_BASE_URL}/${segments.map(encodeURIComponent).join("/")}${new URL(request.url).search}`;
+  // Requests arrive as /api/v1/...; the backend base already includes /api/v1.
+  const normalizedSegments = segments[0]?.toLowerCase() === "v1" ? segments.slice(1) : segments;
+  const target = `${API_BASE_URL}/${normalizedSegments.map(encodeURIComponent).join("/")}${new URL(request.url).search}`;
   const headers = new Headers();
   for (const key of ["accept", "content-type", "cookie", "authorization", "x-forwarded-for"]) {
     const value = request.headers.get(key);
