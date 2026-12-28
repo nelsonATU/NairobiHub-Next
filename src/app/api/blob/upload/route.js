@@ -17,8 +17,8 @@ export async function POST(request) {
     });
     if (!sessionResponse.ok) return NextResponse.json({ error: "Your session has expired. Sign in again." }, { status: 401 });
     const { user } = await sessionResponse.json();
-    if (!user?.id || user.role !== "USER") {
-      return NextResponse.json({ error: "Only signed-in member accounts can upload profile media." }, { status: 403 });
+    if (!user?.id || !["USER", "AGENCY_ADMIN"].includes(user.role)) {
+      return NextResponse.json({ error: "Sign in with a member or agency administrator account to upload profile media." }, { status: 403 });
     }
 
     const result = await handleUpload({
