@@ -139,3 +139,13 @@ body:has(.nh-admin-shell){background:#f7f7f9}
   .nh-admin-form-grid{grid-template-columns:minmax(0,1fr)}
   .nh-admin-topbar h1{font-size:16px}
 }
+
+.nh-admin-mpesa-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:17px}
+.nh-admin-mpesa-heading h3{margin:0;font-size:15px}
+.nh-admin-mpesa-heading p{margin:6px 0 0;color:#777783;font-size:10px;line-height:1.6}
+.nh-admin-mpesa-wide{grid-column:1/-1}
+.nh-admin-form-grid select{width:100%;min-width:0;height:36px;padding:0 9px;border:1px solid #dedee5;border-radius:6px;background:#fff;color:#25252d;font:inherit;font-size:11px}
+.nh-admin-mpesa-note{display:grid;gap:5px;margin:4px 0 16px;padding:12px;border:1px solid #f0d8e2;border-radius:8px;background:#fff8fb;color:#666671;font-size:10px;line-height:1.6}
+.nh-admin-mpesa-note b{color:#a3154d;font-size:10px}
+.nh-admin-mpesa-note code{overflow-wrap:anywhere;font-size:9px}
+@media(max-width:560px){.nh-admin-mpesa-heading{align-items:flex-start;flex-direction:column}.nh-admin-mpesa-wide{grid-column:auto}}
