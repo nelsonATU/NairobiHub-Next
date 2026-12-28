@@ -45,7 +45,7 @@ function photoLayer(index, layout) {
     return '<defs><clipPath id="photo"><path d="M0 0H570L760 500H0Z"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
   }
   if (layout === "right") {
-    return '<defs><clipPath id="photo"><path d="M1030 0H1600V500H900Z"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
+    return '<defs><clipPath id="photo"><path d="M1030 0H1600V500H900Z"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
   }
   return '<defs><clipPath id="photo"><rect x="0" y="0" width="610" height="500" rx="0"/></clipPath></defs><g clip-path="url(#photo)"><image href="' + AGENCY_PHOTO_SPRITE + '" x="' + x + '" y="' + y + '" width="1860" height="1550" preserveAspectRatio="none"/></g>';
 }
@@ -58,7 +58,7 @@ function renderBanner({ templateId, name, location, services, phone }) {
   const contact = esc((phone || "Contact number").slice(0, 24));
   const servicePills = serviceList.length
     ? serviceList.map((s, i) => '<rect x="' + (750 + (i % 3) * 245) + '" y="' + (315 + Math.floor(i / 3) * 48) + '" width="225" height="36" rx="18" fill="' + theme.accent + '" fill-opacity=".16" stroke="' + theme.accent + '" stroke-opacity=".65"/>' + text(esc(s.slice(0, 25)), 862 + (i % 3) * 245, 339 + Math.floor(i / 3) * 48, 17, theme.text, "Arial,sans-serif", 600, 'text-anchor="middle"'))
-    : text("Select services to display them here", 760, 350, 19, theme.sub, "Arial,sans-serif", 500);
+    : [text("Select services to display them here", 760, 350, 19, theme.sub, "Arial,sans-serif", 500)];
 
   let artwork = "";
   if (theme.style === "elite") {
