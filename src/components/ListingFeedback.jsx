@@ -69,7 +69,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
     try {
       await apiRequest(`${endpoint}/comments`, { method: "POST", body: JSON.stringify({ ...comment, parentId: replyTo || undefined, website: event.currentTarget.elements.website?.value || "" }) });
       setComment({ authorName: "", authorEmail: "", content: "" }); setReplyTo(null);
-      setNotice("Your comment has been received and will appear after moderation.");
+      setNotice("Your comment is now published.");
       await refresh();
     } catch (requestError) { setError(requestError.message || "Unable to submit your comment."); }
     finally { setBusy(false); }
@@ -82,7 +82,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
         method: "POST", body: JSON.stringify({ content: ownerReplyContent }),
       });
       setOwnerReplyTo(null); setOwnerReplyContent("");
-      setNotice("Your official response has been submitted for moderation.");
+      setNotice("Your official response is now published.");
       await refresh();
     } catch (requestError) { setError(requestError.message || "Only the listing owner can post an official response. Sign in with the owner account."); }
     finally { setBusy(false); }
@@ -93,7 +93,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
     try {
       await apiRequest(`${endpoint}/reviews`, { method: "POST", body: JSON.stringify({ ...review, website: event.currentTarget.elements.website?.value || "" }) });
       setReview({ authorName: "", authorEmail: "", rating: 5, title: "", content: "" });
-      setNotice("Your review has been received and will appear after moderation.");
+      setNotice("Your review is now published.");
       await refresh();
     } catch (requestError) { setError(requestError.message || "Unable to submit your review."); }
     finally { setBusy(false); }
@@ -134,7 +134,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
           <label>Email <span>(optional, not displayed)</span><input type="email" maxLength={254} value={comment.authorEmail} onChange={(event) => setComment({ ...comment, authorEmail: event.target.value })} placeholder="you@example.com" /></label>
         </div>
         <label className="nh-feedback-full-label">Comment<textarea required minLength={5} maxLength={1500} rows={4} value={comment.content} onChange={(event) => setComment({ ...comment, content: event.target.value })} placeholder={replyTo ? "Write your reply…" : "Ask a question or share relevant feedback…"} /></label>
-        <div className="nh-feedback-form-foot"><small>Guest comments are allowed. Comments appear after moderation.</small><button type="submit" disabled={busy}>{busy ? "Submitting…" : replyTo ? "Submit reply" : "Post comment"}</button></div>
+        <div className="nh-feedback-form-foot"><small>Guest comments are published immediately.</small><button type="submit" disabled={busy}>{busy ? "Submitting…" : replyTo ? "Submit reply" : "Post comment"}</button></div>
       </form>
       <div className="nh-feedback-list">
         {feedback.comments.length ? feedback.comments.map((item) => <article className="nh-feedback-comment" key={item.id}>
@@ -161,7 +161,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
         </div>
         <label className="nh-feedback-full-label">Review title <span>(optional)</span><input maxLength={100} value={review.title} onChange={(event) => setReview({ ...review, title: event.target.value })} placeholder="Summarise your experience" /></label>
         <label className="nh-feedback-full-label">Your review<textarea required minLength={10} maxLength={1500} rows={4} value={review.content} onChange={(event) => setReview({ ...review, content: event.target.value })} placeholder="Share useful, respectful feedback…" /></label>
-        <div className="nh-feedback-form-foot"><small>One review per connection per day. Reviews appear after moderation.</small><button type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit review"}</button></div>
+        <div className="nh-feedback-form-foot"><small>One review per connection per day. Reviews are published immediately.</small><button type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit review"}</button></div>
       </form>
       <div className="nh-feedback-list">
         {feedback.reviews.length ? feedback.reviews.map((item) => <article className="nh-feedback-review" key={item.id}>
