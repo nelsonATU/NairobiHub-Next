@@ -1,7 +1,7 @@
 "use client";
 
-import AgencyEscortForm from "@/components/forms/AgencyEscortForm";
+import ListingApplicationForm from "@/components/forms/ListingApplicationForm";
 
 export default function AgencyAddEscortPage() {
-  return <AgencyEscortForm />;
+  return <ListingApplicationForm mode="AGENCY" />;
 }
