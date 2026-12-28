@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import { agencySchema } from "@/lib/validation/application-schemas";
-import { AGENCY_BANNER_TEMPLATES, AgencyBannerPreview, createAgencyBannerDataUrl } from "@/components/agency/AgencyBannerTemplates";
+import { upload } from "@vercel/blob/client";
+import { AGENCY_BANNER_TEMPLATES, AgencyBannerPreview, createAgencyBannerDataUrl, createAgencyBannerFile } from "@/components/agency/AgencyBannerTemplates";
 
 export default function AgencyRegistrationForm({ embedded = false }) {
   const [user, setUser] = useState(null);
@@ -37,22 +38,39 @@ export default function AgencyRegistrationForm({ embedded = false }) {
 
   async function submit(event) {
     event.preventDefault();
-    const validation = agencySchema.safeParse({
+    const bannerValues = { templateId: bannerTemplate, name: form.name, location: form.area, services, phone: form.phone };
+    const initialValidation = agencySchema.safeParse({
       name: form.name,
       description: form.description,
       phone: form.phone,
       email: form.email,
       areaId: form.areaId,
-      bannerImageUrl: createAgencyBannerDataUrl({ templateId: bannerTemplate, name: form.name, location: form.area, services, phone: form.phone }),
+      bannerImageUrl: "https://placeholder.invalid/agency-banner.svg",
     });
-    if (!validation.success) {
-      setError(validation.error.issues[0]?.message || "Check the agency details and try again.");
+    if (!initialValidation.success) {
+      setError(initialValidation.error.issues[0]?.message || "Check the agency details and try again.");
       return;
     }
 
     setBusy(true);
     setError("");
     try {
+      const bannerFile = createAgencyBannerFile(bannerValues);
+      const banner = await upload(`agency-banners/${Date.now()}-agency-banner.svg`, bannerFile, {
+        access: "public",
+        handleUploadUrl: "/api/agency-banner-upload",
+        contentType: "image/svg+xml",
+      });
+      const validation = agencySchema.safeParse({
+        name: form.name,
+        description: form.description,
+        phone: form.phone,
+        email: form.email,
+        areaId: form.areaId,
+        bannerImageUrl: banner.url,
+      });
+      if (!validation.success) throw new Error(validation.error.issues[0]?.message || "The generated banner could not be saved.");
+
       const agency = validation.data;
       await apiRequest("/agencies", {
         method: "POST",
