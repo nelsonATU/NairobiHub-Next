@@ -24,6 +24,8 @@ export default function ProfileCard({profile}){
   const verified=profile.isVerified===true||Boolean(profile.verifiedAt);
   const online=profile.isOnline===true;
   const location=[profile.area,profile.county].filter(Boolean).join(", ");
+  const phone=String(profile.phone||profile.whatsapp||"").trim();
+  const phoneHref=phone.replace(/[^+\\d]/g,"");
   return <article className="profile-card eros-card eros-minimal-card">
     <Link className="profile-card-link" href={`/escort/${encodeURIComponent(profile.id)}`} aria-label={`View ${profile.name}'s profile`}>
       <span className="profile-art eros-card-art eros-minimal-card-art">
