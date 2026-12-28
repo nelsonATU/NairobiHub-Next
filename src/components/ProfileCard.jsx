@@ -30,6 +30,7 @@ export default function ProfileCard({profile}){
         <img src={profile.image||"/images/profile-placeholder.webp"} alt={`${profile.name} profile`} loading="lazy"/>
         <span className="profile-tier-badge-wrap">
           <span className={`listing-tier-badge tier-${tier.toLowerCase()}`}>{tierLabel}</span>
+            {profile.advertStatus==="INACTIVE"&&<span className="listing-status-badge inactive">Inactive · Testing</span>}
         </span>
         {(verified||online)&&<span className="profile-trust-indicators">
           {verified&&<span className="profile-trust-badge verified">Verified</span>}
