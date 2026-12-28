@@ -39,6 +39,8 @@ export default function AgencyPage(){
    <div className="eyebrow">AGENCY DIRECTORY</div>
    <h1>{agency.name}</h1>
    <p className="lead">{[agency.area,agency.county].filter(Boolean).join(", ")}</p>
+   {agency.phone&&<p className="nh-agency-phone"><strong>Phone:</strong> <a href={`tel:${agency.phone}`}>{agency.phone}</a></p>}
+   {agency.email&&<p className="nh-agency-email"><strong>Email:</strong> <a href={`mailto:${agency.email}`}>{agency.email}</a></p>}
    {agency.description&&<p className="nh-agency-description">{agency.description}</p>}
    <section className="location-content"><div className="section-heading"><h2>Agency profiles</h2></div>
     {profiles.length?<div className="profile-grid view-4">{profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>:<div className="empty-state"><h2>No profiles added yet</h2><p>Profiles associated with this agency will appear here once they are added.</p></div>}
