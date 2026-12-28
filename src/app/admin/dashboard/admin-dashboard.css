@@ -35,3 +35,20 @@ body:has(.nh-admin-shell){background:#f7f7f9}
 .nh-admin-account-toggle{padding:6px 9px;border:1px solid #f0d1d0;border-radius:5px;background:#fff;color:#b42318;font:inherit;font-size:9px;font-weight:750;cursor:pointer}
 .nh-admin-account-toggle.restore{border-color:#bfe4d0;color:#16734a}
 .nh-admin-account-toggle:disabled{opacity:.45;cursor:not-allowed}
+
+.nh-admin-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.nh-admin-chart-panel{min-height:245px}
+.nh-admin-chart-panel .nh-admin-panel-head>strong{font-size:18px;color:#25252d;white-space:nowrap}
+.nh-admin-bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-items:end;gap:8px;height:150px;padding:12px 0 0}
+.nh-admin-bar-column{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;height:100%}
+.nh-admin-bar-column>span{height:13px;max-width:100%;overflow:hidden;color:#8b8b95;font-size:8px;white-space:nowrap}
+.nh-admin-bar-column>i{display:flex;align-items:flex-end;justify-content:center;width:100%;height:105px;overflow:hidden;border-radius:4px 4px 0 0;background:#f8edf2}
+.nh-admin-bar-column>i>b{display:block;width:70%;min-height:3px;border-radius:4px 4px 0 0;background:#d81b60}
+.nh-admin-bar-column>small{color:#9999a2;font-size:8px;white-space:nowrap}
+.nh-admin-status-panel{grid-column:1/-1;min-height:0}
+.nh-admin-status-line{display:grid;grid-template-columns:120px 45px minmax(0,1fr);align-items:center;gap:12px;margin:12px 0;color:#686873;font-size:10px}
+.nh-admin-status-line>b{color:#25252d;font-size:11px}
+.nh-admin-status-line>i{height:8px;overflow:hidden;border-radius:10px;background:#f0f0f3}
+.nh-admin-status-line>i>span{display:block;height:100%;border-radius:10px;background:#d81b60}
+@media(max-width:800px){.nh-admin-analytics-grid{grid-template-columns:1fr}.nh-admin-status-panel{grid-column:auto}}
+@media(max-width:560px){.nh-admin-bars{gap:4px;height:130px}.nh-admin-bar-column>i{height:90px}.nh-admin-bar-column>small{font-size:7px}.nh-admin-status-line{grid-template-columns:95px 30px minmax(0,1fr);gap:8px}}
