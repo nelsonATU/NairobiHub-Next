@@ -19,7 +19,7 @@ export default function ProfileDetail() {
     let active = true;
     setLoading(true);
     setError("");
-    apiRequest(`/listings/${encodeURIComponent(slug)}`)
+    apiRequest(`/listings/${encodeURIComponent(slug)}?includeInactive=true`)
       .then((result) => {
         if (active) setProfile(result?.listing || result);
       })
