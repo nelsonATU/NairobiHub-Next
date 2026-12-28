@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-const configuredApiUrl = (process.env.BACKEND_API_URL || "https://nairobihub-backend-ii9a4e2nz-nelsons-projects-9fe36c38.vercel.app").replace(/\/+$/, "");
+// Keep this QA branch pinned to its matching feedback-enabled backend preview.
+const configuredApiUrl = "https://nairobihub-backend-doqf2j8lr-nelsons-projects-9fe36c38.vercel.app";
 const API_BASE_URL = /\/api\/v1$/i.test(configuredApiUrl)
   ? configuredApiUrl
   : `${configuredApiUrl}/api/v1`;
