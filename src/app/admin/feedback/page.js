@@ -41,7 +41,7 @@ export default function FeedbackModerationPage() {
     finally { setSaving(""); }
   }
 
-  async function resolveReport(id, status) {
+  async function deleteFeedback(kind, id) {\n    if (!window.confirm("Permanently delete this feedback? This cannot be undone.")) return;\n    setSaving(id); setMessage("");\n    try {\n      await apiRequest(`/feedback/admin/${kind}/${encodeURIComponent(id)}`, { method: "DELETE" });\n      await load();\n      setMessage("Feedback deleted.");\n    } catch (error) { setMessage(error.message || "Unable to delete this feedback."); }\n    finally { setSaving(""); }\n  }\n\n  async function resolveReport(id, status) {
     setSaving(id); setMessage("");
     try {
       await apiRequest(`/feedback/admin/reports/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ status }) });
@@ -57,27 +57,27 @@ export default function FeedbackModerationPage() {
     <p><a href="/admin/users">User management</a> · <a href="/admin/subscription-plans">Subscription plans</a></p>
     <div className="eyebrow">PLATFORM ADMINISTRATION</div>
     <h1>Comments &amp; reviews moderation</h1>
-    <p className="lead">Review guest submissions and reports before publishing feedback on listing and agency pages.</p>
+    <p className="lead">Manage published comments, reviews and visitor reports. New feedback appears immediately; super admins can remove inappropriate content.</p>
     {message && <p className="nh-feedback-notice" role="status">{message}</p>}
 
     <section>
-      <div className="section-heading"><h2>Pending comments ({items.comments.length})</h2></div>
+      <div className="section-heading"><h2>Published comments ({items.comments.length})</h2></div>
       {items.comments.length ? items.comments.map((item) => <article className="nh-feedback-admin-item" key={item.id}>
         <div className="nh-feedback-admin-meta"><strong>{item.authorName}</strong><span>{item.listing?.name || item.agency?.name || "Listing"}</span><time>{new Date(item.createdAt).toLocaleString()}</time></div>
         <p>{item.content}</p>
         <small>{item._count?.reports || 0} report(s) · {item.isOwnerReply ? "Owner response" : "Guest comment"}</small>
-        <div><button disabled={saving === item.id} onClick={() => moderate("comments", item.id, "APPROVED")}>Approve</button><button className="nh-admin-secondary" disabled={saving === item.id} onClick={() => moderate("comments", item.id, "HIDDEN")}>Hide</button><button className="nh-admin-danger" disabled={saving === item.id} onClick={() => moderate("comments", item.id, "REJECTED")}>Reject</button></div>
-      </article>) : <p className="nh-feedback-empty">No comments awaiting moderation.</p>}
+        <div><button disabled={saving === item.id} onClick={() => moderate("comments", item.id, "APPROVED")}>Approve</button><button className="nh-admin-secondary" disabled={saving === item.id} onClick={() => moderate("comments", item.id, "HIDDEN")}>Hide</button><button className="nh-admin-danger" disabled={saving === item.id} onClick={() => deleteFeedback("comments", item.id)}>Delete</button></div>
+      </article>) : <p className="nh-feedback-empty">No comments have been posted yet.</p>}
     </section>
 
     <section>
-      <div className="section-heading"><h2>Pending reviews ({items.reviews.length})</h2></div>
+      <div className="section-heading"><h2>Published reviews ({items.reviews.length})</h2></div>
       {items.reviews.length ? items.reviews.map((item) => <article className="nh-feedback-admin-item" key={item.id}>
         <div className="nh-feedback-admin-meta"><strong>{item.authorName}</strong><span>{item.listing?.name || item.agency?.name || "Listing"}</span><time>{new Date(item.createdAt).toLocaleString()}</time></div>
         <div className="nh-feedback-admin-stars">{"★".repeat(item.rating)}{"☆".repeat(5 - item.rating)} · {item.rating}/5</div>
         {item.title && <h3>{item.title}</h3>}<p>{item.content}</p><small>{item._count?.reports || 0} report(s)</small>
-        <div><button disabled={saving === item.id} onClick={() => moderate("reviews", item.id, "APPROVED")}>Approve</button><button className="nh-admin-secondary" disabled={saving === item.id} onClick={() => moderate("reviews", item.id, "HIDDEN")}>Hide</button><button className="nh-admin-danger" disabled={saving === item.id} onClick={() => moderate("reviews", item.id, "REJECTED")}>Reject</button></div>
-      </article>) : <p className="nh-feedback-empty">No reviews awaiting moderation.</p>}
+        <div><button disabled={saving === item.id} onClick={() => moderate("reviews", item.id, "APPROVED")}>Approve</button><button className="nh-admin-secondary" disabled={saving === item.id} onClick={() => moderate("reviews", item.id, "HIDDEN")}>Hide</button><button className="nh-admin-danger" disabled={saving === item.id} onClick={() => deleteFeedback("reviews", item.id)}>Delete</button></div>
+      </article>) : <p className="nh-feedback-empty">No reviews have been posted yet.</p>}
     </section>
 
     <section>
