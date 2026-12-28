@@ -41,6 +41,7 @@ export default function FeedbackModerationPage() {
     finally { setSaving(""); }
   }
 
+  // Published feedback is managed by super admins; removal is permanent.
   async function deleteFeedback(kind, id) {
     if (!window.confirm("Permanently delete this feedback? This cannot be undone.")) return;
     setSaving(id); setMessage("");
