@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-const configuredApiUrl = (process.env.BACKEND_API_URL || "https://nairobihub-backend.vercel.app").replace(/\\/+$/, "");
-const API_BASE_URL = /\\/api\\/v1$/i.test(configuredApiUrl) ? configuredApiUrl : configuredApiUrl + "/api/v1";
+const configuredApiUrl = (process.env.BACKEND_API_URL || "https://nairobihub-backend.vercel.app").replace(/\/+$/, "");
+const API_BASE_URL = /\/api\/v1$/i.test(configuredApiUrl) ? configuredApiUrl : configuredApiUrl + "/api/v1";
 
 export const dynamic = "force-dynamic";
 
