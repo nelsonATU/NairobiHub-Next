@@ -1,27 +1,56 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import { agencySchema } from "@/lib/validation/application-schemas";
 import { upload } from "@vercel/blob/client";
-import { AGENCY_BANNER_TEMPLATES, AgencyBannerPreview, createAgencyBannerDataUrl, createAgencyBannerFile } from "@/components/agency/AgencyBannerTemplates";
+import { AGENCY_BANNER_TEMPLATES, AgencyBannerPreview, createAgencyBannerFile } from "@/components/agency/AgencyBannerTemplates";
 
 export default function AgencyRegistrationForm({ embedded = false }) {
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({ name: "", description: "", phone: "", email: "", area: "", areaId: "" });
   const [areas, setAreas] = useState([]);
+  const [serviceCatalog, setServiceCatalog] = useState([]);
+  const [selectedServiceIds, setSelectedServiceIds] = useState([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [servicesError, setServicesError] = useState("");
   const [bannerTemplate, setBannerTemplate] = useState("noir-gold");
-  const [services, setServices] = useState("Appointments • Companionship • Reservations");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const selectedServices = useMemo(
+    () => serviceCatalog.filter(service => selectedServiceIds.includes(service.id)),
+    [serviceCatalog, selectedServiceIds],
+  );
+  const bannerServices = selectedServices.map(service => service.name).join(" • ");
 
   useEffect(() => {
     let active = true;
     apiRequest("/auth/me").then(({ user: current }) => {
       if (active) setUser(current);
     }).catch(() => { if (active) setUser(null); }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setServicesLoading(true);
+    apiRequest("/services")
+      .then(result => {
+        if (!active) return;
+        const items = Array.isArray(result?.services) ? result.services : [];
+        setServiceCatalog(items.filter(service => service?.id && service?.name));
+        setServicesError(items.length ? "" : "No active services are available at the moment.");
+      })
+      .catch(() => {
+        if (active) {
+          setServiceCatalog([]);
+          setServicesError("We couldn't load services from the database. Please try again.");
+        }
+      })
+      .finally(() => { if (active) setServicesLoading(false); });
     return () => { active = false; };
   }, []);
 
@@ -36,9 +65,21 @@ export default function AgencyRegistrationForm({ embedded = false }) {
     return () => { active = false; clearTimeout(timer); };
   }, [form.area, form.areaId]);
 
+  function toggleService(serviceId) {
+    setSelectedServiceIds(current => current.includes(serviceId)
+      ? current.filter(id => id !== serviceId)
+      : [...current, serviceId]);
+  }
+
   async function submit(event) {
     event.preventDefault();
-    const bannerValues = { templateId: bannerTemplate, name: form.name, location: form.area, services, phone: form.phone };
+    const bannerValues = {
+      templateId: bannerTemplate,
+      name: form.name,
+      location: form.area,
+      services: bannerServices,
+      phone: form.phone,
+    };
     const initialValidation = agencySchema.safeParse({
       name: form.name,
       description: form.description,
@@ -49,6 +90,14 @@ export default function AgencyRegistrationForm({ embedded = false }) {
     });
     if (!initialValidation.success) {
       setError(initialValidation.error.issues[0]?.message || "Check the agency details and try again.");
+      return;
+    }
+    if (servicesLoading) {
+      setError("Please wait while the service list loads.");
+      return;
+    }
+    if (servicesError) {
+      setError("Services could not be loaded from the database. Reload the page before creating the agency.");
       return;
     }
 
@@ -109,18 +158,30 @@ export default function AgencyRegistrationForm({ embedded = false }) {
           </div>
         </div>
         <div className="model-form-section">
+          <h2>Choose services</h2>
+          <p className="model-services-hint">Select the services your agency offers. Only service names are shown; your selections appear on the banner.</p>
+          {servicesLoading ? <p className="model-services-hint" role="status">Loading services from the database...</p> : servicesError ? <p className="model-form-error" role="alert">{servicesError}</p> : (
+            <div className="agency-service-checkbox-grid">
+              {serviceCatalog.map(service => <label className="agency-service-checkbox" key={service.id}>
+                <input type="checkbox" checked={selectedServiceIds.includes(service.id)} onChange={() => toggleService(service.id)} />
+                <span>{service.name}</span>
+              </label>)}
+            </div>
+          )}
+          {selectedServices.length > 0 && <p className="model-services-hint">{selectedServices.length} service{selectedServices.length === 1 ? "" : "s"} selected.</p>}
+        </div>
+        <div className="model-form-section">
           <h2>Choose your agency banner</h2>
-          <p className="model-services-hint">Choose a ready-made design. Your agency name, location, services and phone number are placed into the banner automatically.</p>
+          <p className="model-services-hint">Choose a ready-made design. Your agency name, location, selected services and phone number are placed into the banner automatically.</p>
           <div className="agency-banner-template-grid">
             {AGENCY_BANNER_TEMPLATES.map(template => <button type="button" key={template.id} className={`agency-banner-template ${bannerTemplate === template.id ? "selected" : ""}`} onClick={() => setBannerTemplate(template.id)} aria-pressed={bannerTemplate === template.id}>
-              <AgencyBannerPreview templateId={template.id} name={form.name} location={form.area} services={services} phone={form.phone} />
+              <AgencyBannerPreview templateId={template.id} name={form.name} location={form.area} services={bannerServices} phone={form.phone} />
               <strong>{template.name}</strong><span>{template.description}</span>
             </button>)}
           </div>
-          <label className="model-form-field"><span>Services shown on banner</span><input value={services} maxLength={100} onChange={e => setServices(e.target.value)} placeholder="e.g. Appointments • Companionship • Reservations" /></label>
           <div className="agency-banner-selected-preview">
             <span className="eyebrow">LIVE BANNER PREVIEW</span>
-            <AgencyBannerPreview templateId={bannerTemplate} name={form.name} location={form.area} services={services} phone={form.phone} />
+            <AgencyBannerPreview templateId={bannerTemplate} name={form.name} location={form.area} services={bannerServices} phone={form.phone} />
           </div>
         </div>
         <div className="model-form-section">
@@ -134,7 +195,7 @@ export default function AgencyRegistrationForm({ embedded = false }) {
           <p className="model-services-hint">The county is assigned automatically from the selected area.</p>
         </div>
         {error && <p className="model-form-error" role="alert">{error}</p>}
-        <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy}>{busy ? "Creating agency..." : "Create agency account"}</button></div>
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy || servicesLoading || !!servicesError}>{busy ? "Creating agency..." : "Create agency account"}</button></div>
       </form>
     </section>;
   return embedded ? agencyForm : <main className="page-content">{agencyForm}</main>;
