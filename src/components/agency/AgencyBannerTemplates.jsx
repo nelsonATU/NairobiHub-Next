@@ -1,7 +1,5 @@
 "use client";
 
-import React from "react";
-
 export const AGENCY_BANNER_TEMPLATES = [
   { id: "noir-gold", name: "Noir Gold", description: "Premium black and gold" },
   { id: "rose", name: "Rose", description: "Soft rose and charcoal" },
