@@ -6,13 +6,21 @@ import { apiRequest } from "@/lib/api";
 
 export default function AgencyDashboardPage() {
   const [agency, setAgency] = useState(null);
+  const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    apiRequest("/agencies/mine")
-      .then(({ agency: current }) => { if (active) setAgency(current); })
+    Promise.all([
+      apiRequest("/agencies/mine"),
+      apiRequest("/agencies/mine/listings"),
+    ])
+      .then(([agencyResult, listingResult]) => {
+        if (!active) return;
+        setAgency(agencyResult.agency);
+        setListings(Array.isArray(listingResult.listings) ? listingResult.listings : []);
+      })
       .catch((err) => { if (active) setError(err.message || "Could not load your agency."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -22,8 +30,6 @@ export default function AgencyDashboardPage() {
   if (error) return <main className="page-content"><section className="auth-card wide"><h1>Agency dashboard</h1><p className="model-form-error">{error}</p><Link className="button primary" href="/agency/create">Register an agency</Link></section></main>;
   if (!agency) return null;
 
-  const members = agency.memberships || [];
-  const listings = agency.listings || [];
   return <main className="page-content">
     <section className="auth-card wide" style={{ padding: 0, overflow: "hidden" }}>
       <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 5", minHeight: 150, maxHeight: 340, background: "#171717" }}>
@@ -47,7 +53,7 @@ export default function AgencyDashboardPage() {
         <section className="model-form-section" style={{ marginTop: 24 }}>
           <h2>Escorts managed by this agency</h2>
           {listings.length === 0
-            ? <div className="empty-state"><p>You have not added any escort profiles yet.</p><p>Use “Add escort profile” to create the first listing under this agency.</p></div>
+            ? <div className="empty-state"><p>You have not added any escort profiles yet.</p><p>Use “Add escort profile” to create the first listing under your agency.</p></div>
             : <div className="model-form-grid">{listings.map(listing => <article key={listing.id} className="auth-card" style={{ display: "flex", gap: 14, alignItems: "center" }}>
                 {listing.media?.[0]?.url && <img src={listing.media[0].url} alt="" style={{ width: 76, height: 88, objectFit: "cover", borderRadius: 8 }} />}
                 <div><strong>{listing.name}</strong>
