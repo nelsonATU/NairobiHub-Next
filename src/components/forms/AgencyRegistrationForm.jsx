@@ -6,7 +6,7 @@ import { apiRequest } from "@/lib/api";
 import { agencySchema } from "@/lib/validation/application-schemas";
 import { upload } from "@vercel/blob/client";
 
-export default function AgencyRegistrationForm() {
+export default function AgencyRegistrationForm({ embedded = false }) {
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({ name: "", description: "", phone: "", email: "", area: "", areaId: "" });
   const [areas, setAreas] = useState([]);
@@ -110,12 +110,11 @@ export default function AgencyRegistrationForm() {
     }
   }
 
-  if (loading) return <main className="page-content"><div className="empty-state">Checking your account...</div></main>;
-  if (!user) return <main className="page-content"><section className="auth-card wide"><h1>Create an agency</h1><p>Sign in to your NairobiHub account before registering an agency.</p><Link className="button primary" href="/signin">Sign in</Link></section></main>;
-  if (user.role !== "USER") return <main className="page-content"><section className="auth-card wide"><h1>Agency registration unavailable</h1><p>This account already has an advertiser or administrator role.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section></main>;
+  if (loading) return embedded ? <div className="empty-state">Checking your account...</div> : <main className="page-content"><div className="empty-state">Checking your account...</div></main>;
+  if (!user) return embedded ? <section className="auth-card wide"><h1>Create an agency</h1><p>Sign in to your NairobiHub account before registering an agency.</p><Link className="button primary" href="/signin">Sign in</Link></section> : <main className="page-content"><section className="auth-card wide"><h1>Create an agency</h1><p>Sign in to your NairobiHub account before registering an agency.</p><Link className="button primary" href="/signin">Sign in</Link></section></main>;
+  if (user.role !== "USER") return embedded ? <section className="auth-card wide"><h1>Agency registration unavailable</h1><p>This account already has an advertiser or administrator role.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section> : <main className="page-content"><section className="auth-card wide"><h1>Agency registration unavailable</h1><p>This account already has an advertiser or administrator role.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section></main>;
 
-  return <main className="page-content">
-    <section className="auth-card wide model-apply-card">
+  const agencyForm = <section className="auth-card wide model-apply-card">
       <div className="eyebrow">NAIROBIHUB ADVERTISER PROGRAM</div>
       <h1>Register your agency</h1>
       <p className="lead">Create your agency account using its business and contact details. You can add and manage escort profiles separately from your agency dashboard after registration.</p>
@@ -155,6 +154,6 @@ export default function AgencyRegistrationForm() {
         {error && <p className="model-form-error" role="alert">{error}</p>}
         <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy || uploadingBanner}>{uploadingBanner ? "Uploading banner..." : busy ? "Creating agency..." : "Create agency account"}</button></div>
       </form>
-    </section>
-  </main>;
+    </section>;
+  return embedded ? agencyForm : <main className="page-content">{agencyForm}</main>;
 }
