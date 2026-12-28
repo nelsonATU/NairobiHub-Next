@@ -23,15 +23,18 @@ export const escortProfileSchema = z.object({
   adultConfirmed: z.literal(true, { errorMap: () => ({ message: "Confirm the profile is for an adult aged 18 or over." }) }),
 });
 
+// Agency registration creates the agency account only. Escort profile data,
+// media, services and subscription choices are collected later in the agency dashboard.
 export const agencySchema = z.object({
-  agencyName: z.string().trim().min(2, "Enter the agency name.").max(100),
-  contactName: z.string().trim().min(2, "Enter the administrator name.").max(80),
-  phone: z.string().trim().min(9, "Enter a valid phone number.").max(20),
-  email: z.string().trim().email("Enter a valid email address."),
-  county: z.string().trim().min(2, "Enter a county."),
-  area: z.string().trim().min(2, "Enter an area or town."),
-  description: z.string().trim().max(600).optional().default(""),
-  logo: imageFile.nullable().optional(),
+  name: z.string().trim().min(2, "Enter the agency name.").max(120),
+  phone: z.string().trim().min(9, "Enter a valid agency contact phone number.").max(20),
+  email: z.union([
+    z.string().trim().email("Enter a valid agency email address."),
+    z.literal(""),
+  ]).optional(),
+  description: z.string().trim().max(500, "Agency description must be 500 characters or fewer.").optional().default(""),
+  areaId: z.string().trim().min(1, "Select an area from the location directory."),
+  bannerImageUrl: z.string().url("Upload an agency banner image before continuing."),
 });
 
 export const escortStepFields = [

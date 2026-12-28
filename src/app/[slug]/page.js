@@ -81,7 +81,7 @@ export default function LocationPage({params}){
       </section>
       <section className="directory-section county-escorts-section">
         <div className="section-heading"><div><div className="eyebrow">INDEPENDENT LISTINGS</div><h2>Escorts in {county.name}</h2></div></div>
-        {countyProfiles.length?<ProfileGrid profiles={countyProfiles}/>:null}
+        {countyProfiles.length?<ProfileGrid profiles={countyProfiles} county={county.name} showLocationSeo={false}/>:null}
       </section>
       <LocationSeoSection location={county.name} county={county.name}/>
       {!countyProfiles.length&&!countyAgencies.length?<LocationFaq location={county.name}/>:null}
@@ -95,7 +95,7 @@ export default function LocationPage({params}){
   return <main className="page-content location-page">
     <nav className="location-breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span>{parentCounty?<><Link href={parentCounty.href}>{parentCounty.name}</Link><span aria-hidden="true">/</span></>:null}<span aria-current="page">{loc.name}</span></nav>
     <div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p>
-    <h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches}/>:null}<LocationSeoSection location={loc.name}/>{!matches.length?<LocationFaq location={loc.name}/>:null}
+    <h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches} showLocationSeo={false}/>:null}<LocationSeoSection location={loc.name}/>{!matches.length?<LocationFaq location={loc.name}/>:null}
     <section className="location-content location-nearby-section">
       <div className="section-heading"><div><div className="eyebrow">KEEP EXPLORING</div><h2>{parentCounty?"More areas in "+parentCounty.name:"Explore Kenya by county"}</h2></div>{parentCounty?<Link className="location-parent-link" href={parentCounty.href}>View county <span aria-hidden="true">→</span></Link>:null}</div>
       {parentCounty&&siblingAreas.length?<div className="area-grid">{siblingAreas.map(area=><Link className="area-chip" href={area.href} key={area.href}>{area.name}</Link>)}</div>:!parentCounty?<div className="area-grid">{counties.map(item=><Link className="area-chip" href={item.href} key={item.href}>{item.name}</Link>)}</div>:<p className="county-area-empty">More area links will appear as local areas are added to this county directory.</p>}

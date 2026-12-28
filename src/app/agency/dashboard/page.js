@@ -6,13 +6,21 @@ import { apiRequest } from "@/lib/api";
 
 export default function AgencyDashboardPage() {
   const [agency, setAgency] = useState(null);
+  const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    apiRequest("/agencies/mine")
-      .then(({ agency: current }) => { if (active) setAgency(current); })
+    Promise.all([
+      apiRequest("/agencies/mine"),
+      apiRequest("/agencies/mine/listings"),
+    ])
+      .then(([agencyResult, listingResult]) => {
+        if (!active) return;
+        setAgency(agencyResult.agency);
+        setListings(Array.isArray(listingResult.listings) ? listingResult.listings : []);
+      })
       .catch((err) => { if (active) setError(err.message || "Could not load your agency."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -22,7 +30,6 @@ export default function AgencyDashboardPage() {
   if (error) return <main className="page-content"><section className="auth-card wide"><h1>Agency dashboard</h1><p className="model-form-error">{error}</p><Link className="button primary" href="/agency/create">Register an agency</Link></section></main>;
   if (!agency) return null;
 
-  const members = agency.memberships || [];
   return <main className="page-content">
     <section className="auth-card wide" style={{ padding: 0, overflow: "hidden" }}>
       <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 5", minHeight: 150, maxHeight: 340, background: "#171717" }}>
@@ -35,18 +42,25 @@ export default function AgencyDashboardPage() {
         <h1>{agency.name}</h1>
         <p className="lead">{agency.area || "Location not set"}{agency.county ? ", " + agency.county + " County" : ""}</p>
         {agency.description && <p>{agency.description}</p>}
+        <div className="model-form-actions" style={{ justifyContent: "flex-start", marginTop: 24 }}>
+          <Link className="button primary" href="/agency/escorts/new">Add escort profile</Link>
+        </div>
         <div className="model-form-grid" style={{ marginTop: 24 }}>
-          <div><strong>{members.filter(member => member.status === "ACTIVE").length}</strong><p>Active members</p></div>
-          <div><strong>{members.filter(member => member.status === "PENDING").length}</strong><p>Pending invitations</p></div>
+          <div><strong>{listings.length}</strong><p>Agency profiles</p></div>
+          <div><strong>{listings.filter(listing => listing.status === "APPROVED" && listing.isPublished).length}</strong><p>Approved and published</p></div>
+          <div><strong>{listings.filter(listing => listing.status !== "APPROVED" || !listing.isPublished).length}</strong><p>Pending / inactive</p></div>
         </div>
         <section className="model-form-section" style={{ marginTop: 24 }}>
-          <h2>Agency members</h2>
-          {members.length === 0
-            ? <div className="empty-state"><p>No model profiles have joined this agency yet.</p><p>Invite existing profile owners and they must accept before appearing as members.</p></div>
-            : <div className="model-form-grid">{members.map(member => <article key={member.id} className="auth-card">
-                <strong>{member.modelProfile?.displayName || "Model profile"}</strong>
-                <p>{member.modelProfile?.area || ""}{member.modelProfile?.county ? ", " + member.modelProfile.county : ""}</p>
-                <span className="eyebrow">{member.status}</span>
+          <h2>Escorts managed by this agency</h2>
+          {listings.length === 0
+            ? <div className="empty-state"><p>You have not added any escort profiles yet.</p><p>Use “Add escort profile” to create the first listing under your agency.</p></div>
+            : <div className="model-form-grid">{listings.map(listing => <article key={listing.id} className="auth-card" style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                {listing.media?.[0]?.url && <img src={listing.media[0].url} alt="" style={{ width: 76, height: 88, objectFit: "cover", borderRadius: 8 }} />}
+                <div><strong>{listing.name}</strong>
+                  <p>{listing.area}, {listing.county}</p>
+                  <span className="eyebrow">{listing.status}{listing.isPublished ? " · PUBLISHED" : " · NOT PUBLISHED"}</span>
+                  <p><Link href={"/escort/" + listing.slug}>View profile</Link></p>
+                </div>
               </article>)}</div>}
         </section>
       </div>

@@ -33,9 +33,14 @@ export default function AgencyPage(){
  const profiles=(agency.listings||[]).map(normalizeAgencyListing);
  return <main className="page-content nh-agency-page">
    <Link className="back" href="/">← Back to directory</Link>
+   {agency.bannerImageUrl && <div className="nh-agency-banner" style={{ width: "100%", aspectRatio: "16 / 5", maxHeight: 340, minHeight: 150, overflow: "hidden", borderRadius: 16, marginBottom: 24, background: "#f3f4f6" }}>
+     <img src={agency.bannerImageUrl} alt={agency.name + " agency banner"} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+   </div>}
    <div className="eyebrow">AGENCY DIRECTORY</div>
    <h1>{agency.name}</h1>
    <p className="lead">{[agency.area,agency.county].filter(Boolean).join(", ")}</p>
+   {agency.phone&&<p className="nh-agency-phone"><strong>Phone:</strong> <a href={`tel:${agency.phone}`}>{agency.phone}</a></p>}
+   {agency.email&&<p className="nh-agency-email"><strong>Email:</strong> <a href={`mailto:${agency.email}`}>{agency.email}</a></p>}
    {agency.description&&<p className="nh-agency-description">{agency.description}</p>}
    <section className="location-content"><div className="section-heading"><h2>Agency profiles</h2></div>
     {profiles.length?<div className="profile-grid view-4">{profiles.map(profile=><ProfileCard key={profile.id} profile={profile}/>)}</div>:<div className="empty-state"><h2>No profiles added yet</h2><p>Profiles associated with this agency will appear here once they are added.</p></div>}

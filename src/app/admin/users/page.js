@@ -48,7 +48,7 @@ export default function AdminUsersPage() {
   return (
     <main className="page-content">
       <div className="eyebrow">PLATFORM ADMINISTRATION</div>
-      <h1>User management</h1>\n      <p><a href="/admin/subscription-plans">Manage advert subscription plans</a></p>
+      <h1>User management</h1>\n      <p><a href="/admin/subscription-plans">Manage advert subscription plans</a> · <a href="/admin/feedback">Moderate comments &amp; reviews</a></p>
       <p className="lead">Review registered accounts and assign platform roles.</p>
       {error && <div className="nh-admin-message error" role="alert">{error}</div>}
       {notice && <div className="nh-admin-message" role="status">{notice}</div>}

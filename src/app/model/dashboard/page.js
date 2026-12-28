@@ -100,6 +100,7 @@ export default function ModelDashboardPage() {
   const [payingListingId, setPayingListingId] = useState("");
   const [paymentMessage, setPaymentMessage] = useState("");
   const [awaitingPayment, setAwaitingPayment] = useState(false);
+  const [paymentStage, setPaymentStage] = useState("");
   const [waitingListingId, setWaitingListingId] = useState("");
   const [mediaBusyListingId, setMediaBusyListingId] = useState("");
 
@@ -203,13 +204,14 @@ export default function ModelDashboardPage() {
   async function startCheckout(listing) {
     const selectedPlanId = document.getElementById("advert-plan-" + listing.id)?.value;
     if (!selectedPlanId) { setPaymentMessage("Choose a subscription plan first."); return; }
-    setPayingListingId(listing.id); setPaymentMessage("");
+    setPayingListingId(listing.id); setPaymentStage("sending"); setPaymentMessage("");
     try {
       const result = await apiRequest("/subscriptions/checkout", { method: "POST", body: JSON.stringify({ listingId: listing.id, planId: selectedPlanId, phoneNumber: paymentPhone || listing.phone }) });
       setPaymentMessage(result.message || "M-Pesa payment request sent. Complete the prompt on your phone.");
       setWaitingListingId(listing.id);
+      setPaymentStage("waiting");
       setAwaitingPayment(true);
-    } catch (err) { setPaymentMessage(err.message || "Could not start payment."); }
+    } catch (err) { setPaymentStage("failed"); setPaymentMessage(err.message || "Could not start payment."); }
     finally { setPayingListingId(""); }
   }
 
@@ -223,7 +225,7 @@ export default function ModelDashboardPage() {
         const nextListings = Array.isArray(result.listings) ? result.listings : [];
         setListings(nextListings);
         const paid = nextListings.some(item => item.id === waitingListingId && item.subscriptions?.some(sub => sub.status === "ACTIVE" && sub.expiresAt && new Date(sub.expiresAt) > new Date()));
-        if (paid) { setPaymentMessage("Payment confirmed. Your advert subscription is active."); setAwaitingPayment(false); setWaitingListingId(""); }
+        if (paid) { setPaymentMessage("Payment confirmed. Your advert subscription is active."); setPaymentStage("confirmed"); setAwaitingPayment(false); setWaitingListingId(""); }
       } catch {}
     }, 5000);
     return () => { active = false; clearInterval(timer); };
@@ -252,6 +254,23 @@ export default function ModelDashboardPage() {
         <article><span>Pending review</span><strong>{counts.pending}</strong></article>
       </div>
       {paymentMessage && <p className="model-form-error" role="status">{paymentMessage}</p>}
+    {(payingListingId || awaitingPayment) && <div className="nh-payment-overlay" role="dialog" aria-modal="true" aria-live="polite" aria-label="M-Pesa payment status">
+      <div className="nh-payment-dialog">
+        <div className="nh-payment-orbit"><span></span><span></span><span></span><div className="nh-payment-phone">KSh</div></div>
+        <div className="eyebrow">SECURE M-PESA CHECKOUT</div>
+        <h2>{paymentStage === "sending" ? "Starting your payment" : "Complete payment on your phone"}</h2>
+        <p>{paymentStage === "sending" ? "Connecting securely to M-Pesa and sending your payment prompt…" : "Check your phone for the STK prompt, enter your M-Pesa PIN, and keep this page open while we confirm your payment."}</p>
+        <div className="nh-payment-steps">
+          <div className="is-complete"><span>✓</span><small>Request sent</small></div>
+          <div className={paymentStage === "waiting" ? "is-current" : ""}><span className="nh-payment-step-dot"></span><small>Waiting for PIN</small></div>
+          <div><span className="nh-payment-step-dot"></span><small>Confirming</small></div>
+        </div>
+        <div className="nh-payment-progress"><span></span></div>
+        <small className="nh-payment-footnote">Do not close this page. Your advert activates after Safaricom confirms the transaction.</small>
+        <button type="button" className="button outline" onClick={() => { setAwaitingPayment(false); setWaitingListingId(""); setPaymentStage(""); }}>Close status</button>
+      </div>
+    </div>}
+
       {plans.length > 0 && <section className="model-plan-guide" aria-labelledby="model-plan-guide-title">
         <div className="model-dashboard-section-heading"><div><span className="eyebrow">GROW YOUR VISIBILITY</span><h2 id="model-plan-guide-title">Subscription plans &amp; benefits</h2><p>Choose the visibility level that fits your advert. Higher tiers appear first in Explore.</p></div></div>
         <div className="model-plan-guide-grid">
@@ -361,5 +380,25 @@ export default function ModelDashboardPage() {
         </div>}
       </section>
     </>}
+
+    <style jsx global>{`
+      .nh-payment-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;background:rgba(17,17,24,.72);backdrop-filter:blur(7px)}
+      .nh-payment-dialog{width:min(100%,440px);padding:30px 26px;border-radius:22px;background:#fff;color:#25232a;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.28);animation:nhPaymentEnter .35s ease-out}
+      .nh-payment-dialog h2{font-size:23px;margin:12px 0 8px}.nh-payment-dialog p{color:#68636b;line-height:1.6;margin:0 auto 22px;max-width:340px}
+      .nh-payment-orbit{width:86px;height:86px;margin:0 auto 18px;position:relative;display:grid;place-items:center;border:1px solid #f5c4d8;border-radius:50%;animation:nhPaymentBreathe 2s ease-in-out infinite}
+      .nh-payment-orbit span{position:absolute;inset:7px;border:2px solid transparent;border-top-color:#d81b60;border-radius:50%;animation:nhPaymentSpin 1.2s linear infinite}
+      .nh-payment-orbit span:nth-child(2){inset:-2px;border-top-color:transparent;border-right-color:#f0a0bf;animation-duration:2s;animation-direction:reverse}
+      .nh-payment-orbit span:nth-child(3){inset:15px;border-top-color:transparent;border-bottom-color:#d81b60;animation-duration:1.7s}
+      .nh-payment-phone{width:42px;height:42px;border-radius:13px;background:#fce8f0;color:#bd1552;font-weight:800;display:grid;place-items:center;font-size:13px}
+      .nh-payment-steps{display:flex;justify-content:space-between;gap:8px;margin:22px 0 12px}
+      .nh-payment-steps>div{display:grid;justify-items:center;gap:7px;flex:1;color:#a19aa1}.nh-payment-steps span{width:25px;height:25px;border:1px solid #ded9de;border-radius:50%;display:grid;place-items:center;font-size:12px}
+      .nh-payment-steps .is-complete{color:#16834b}.nh-payment-steps .is-complete span{background:#e5f6ed;border-color:#16834b}
+      .nh-payment-steps .is-current{color:#d81b60}.nh-payment-steps .is-current span{border:3px solid #f3b7ce;border-top-color:#d81b60;animation:nhPaymentSpin 1s linear infinite}
+      .nh-payment-steps small{font-size:11px;font-weight:650}
+      .nh-payment-progress{height:5px;border-radius:10px;background:#f1edf0;overflow:hidden;margin:14px 0 18px}.nh-payment-progress span{display:block;width:35%;height:100%;border-radius:10px;background:#d81b60;animation:nhPaymentProgress 1.8s ease-in-out infinite}
+      .nh-payment-footnote{display:block;color:#827b83;line-height:1.5;margin-bottom:18px}
+      @keyframes nhPaymentSpin{to{transform:rotate(360deg)}}@keyframes nhPaymentBreathe{50%{transform:scale(1.05)}}@keyframes nhPaymentProgress{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}@keyframes nhPaymentEnter{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+      @media(prefers-reduced-motion:reduce){.nh-payment-orbit,.nh-payment-orbit span,.nh-payment-progress span{animation:none}}
+    `}</style>
   </main>;
 }
