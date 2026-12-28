@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 // Keep this QA branch pinned to its matching feedback-enabled backend preview.
-const configuredApiUrl = "https://nairobihub-backend-doqf2j8lr-nelsons-projects-9fe36c38.vercel.app";
+const configuredApiUrl = "https://nairobihub-backend-jc9s1x9ko-nelsons-projects-9fe36c38.vercel.app";
 const API_BASE_URL = /\/api\/v1$/i.test(configuredApiUrl)
   ? configuredApiUrl
   : `${configuredApiUrl}/api/v1`;
