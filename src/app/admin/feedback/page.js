@@ -41,7 +41,18 @@ export default function FeedbackModerationPage() {
     finally { setSaving(""); }
   }
 
-  async function deleteFeedback(kind, id) {\n    if (!window.confirm("Permanently delete this feedback? This cannot be undone.")) return;\n    setSaving(id); setMessage("");\n    try {\n      await apiRequest(`/feedback/admin/${kind}/${encodeURIComponent(id)}`, { method: "DELETE" });\n      await load();\n      setMessage("Feedback deleted.");\n    } catch (error) { setMessage(error.message || "Unable to delete this feedback."); }\n    finally { setSaving(""); }\n  }\n\n  async function resolveReport(id, status) {
+  async function deleteFeedback(kind, id) {
+    if (!window.confirm("Permanently delete this feedback? This cannot be undone.")) return;
+    setSaving(id); setMessage("");
+    try {
+      await apiRequest(`/feedback/admin/${kind}/${encodeURIComponent(id)}`, { method: "DELETE" });
+      await load();
+      setMessage("Feedback deleted.");
+    } catch (error) { setMessage(error.message || "Unable to delete this feedback."); }
+    finally { setSaving(""); }
+  }
+
+  async function resolveReport(id, status) {
     setSaving(id); setMessage("");
     try {
       await apiRequest(`/feedback/admin/reports/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ status }) });
