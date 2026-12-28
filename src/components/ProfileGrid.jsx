@@ -68,7 +68,7 @@ export default function ProfileGrid({county,favouritesOnly=false,showLocationSeo
     let active=true;
     setLoading(true);
     setLoadError("");
-    apiRequest("/listings").then(result=>{
+    apiRequest("/listings?includeInactive=true").then(result=>{
       if(!active)return;
       const items=Array.isArray(result)?result:Array.isArray(result?.listings)?result.listings:[];
       setLiveListings(items.map(normalizeListing));
@@ -90,8 +90,7 @@ export default function ProfileGrid({county,favouritesOnly=false,showLocationSeo
   },[activeCountyRecord?.slug]);
   const filteredProfiles=useMemo(()=>{
     const result=allProfiles.filter(profile=>{
-      return profile.advertStatus==="ACTIVE"
-        && (!(county||selectedCounty!=="all")||String(profile.county||"").toLowerCase()===(selectedCounty!=="all"?selectedCounty:county).toLowerCase())
+      return (!(county||selectedCounty!=="all")||String(profile.county||"").toLowerCase()===(selectedCounty!=="all"?selectedCounty:county).toLowerCase())
         && (!selectedArea.trim()||String(profile.area||"").toLowerCase().includes(selectedArea.trim().toLowerCase()))
         && matchesCategory(profile,category)
         && (!favouritesOnly||favouriteIds.includes(profile.id));
