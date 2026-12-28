@@ -22,7 +22,7 @@ const escapeXml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;",
 }[char]));
 
-export function createAgencyBannerDataUrl({ templateId = "noir-gold", name, location, services, phone }) {
+export function createAgencyBannerSvg({ templateId = "noir-gold", name, location, services, phone }) {
   const [background, accent, foreground] = THEMES[templateId] || THEMES["noir-gold"];
   const serviceText = Array.isArray(services) ? services.join(" • ") : services;
   const isLight = templateId === "modern";
@@ -44,7 +44,15 @@ export function createAgencyBannerDataUrl({ templateId = "noir-gold", name, loca
     <text x="1370" y="382" text-anchor="middle" fill="${background}" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="2">CALL / WHATSAPP</text>
     <text x="1370" y="410" text-anchor="middle" fill="${background}" font-family="Arial,sans-serif" font-size="24" font-weight="800">${safePhone.slice(0, 22)}</text>
   </svg>`;
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  return svg;
+}
+
+export function createAgencyBannerDataUrl(values) {
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(createAgencyBannerSvg(values));
+}
+
+export function createAgencyBannerFile(values) {
+  return new File([createAgencyBannerSvg(values)], "agency-banner.svg", { type: "image/svg+xml" });
 }
 
 export function AgencyBannerPreview({ templateId, name, location, services, phone, className = "" }) {
