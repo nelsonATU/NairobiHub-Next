@@ -2491,3 +2491,12 @@ body{font-family:Arial,Helvetica,sans-serif}
 .agency-banner-selected-preview{display:grid;gap:12px;margin-top:22px;padding:14px;background:#191919;border:1px solid #383838;border-radius:12px}
 .agency-banner-selected-preview img{width:100%;aspect-ratio:16/5;object-fit:cover}
 @media(max-width:560px){.agency-banner-template-grid{grid-template-columns:1fr}.agency-banner-template-grid img{aspect-ratio:16/5}}
+
+
+/* Database-backed agency service selector */
+.agency-service-checkbox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.agency-service-checkbox{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 12px;border:1px solid #dedee5;border-radius:9px;background:#fff;color:#30303a;cursor:pointer}
+.agency-service-checkbox:has(input:checked){border-color:#d81b60;background:#fff4f8}
+.agency-service-checkbox input{width:17px;height:17px;flex:0 0 auto;accent-color:#d81b60}
+.agency-service-checkbox span{font-size:13px;font-weight:600}
+@media(max-width:560px){.agency-service-checkbox-grid{grid-template-columns:1fr}}
