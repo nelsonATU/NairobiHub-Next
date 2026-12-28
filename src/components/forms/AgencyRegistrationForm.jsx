@@ -72,43 +72,6 @@ export default function AgencyRegistrationForm({ embedded = false }) {
     }
   }
 
-  async function handleBannerChange(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setError("Choose a JPG, PNG or WebP image.");
-      event.target.value = "";
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setError("The agency banner must be 5 MB or smaller.");
-      event.target.value = "";
-      return;
-    }
-    setError("");
-    setUploadingBanner(true);
-    const localPreview = URL.createObjectURL(file);
-    setBannerPreview(localPreview);
-    try {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      const blob = await upload(`agency-banners/${Date.now()}-${safeName}`, file, {
-        access: "public",
-        handleUploadUrl: "/api/agency-banner-upload",
-        contentType: file.type,
-      });
-      setBannerImageUrl(blob.url);
-      setBannerPreview(blob.url);
-      URL.revokeObjectURL(localPreview);
-    } catch (err) {
-      setBannerImageUrl("");
-      setBannerPreview("");
-      URL.revokeObjectURL(localPreview);
-      setError(err.message || "Banner upload failed. Please try again.");
-    } finally {
-      setUploadingBanner(false);
-    }
-  }
-
   if (loading) return embedded ? <div className="empty-state">Checking your account...</div> : <main className="page-content"><div className="empty-state">Checking your account...</div></main>;
   if (!user) return embedded ? <section className="auth-card wide"><h1>Create an agency</h1><p>Sign in to your NairobiHub account before registering an agency.</p><Link className="button primary" href="/signin">Sign in</Link></section> : <main className="page-content"><section className="auth-card wide"><h1>Create an agency</h1><p>Sign in to your NairobiHub account before registering an agency.</p><Link className="button primary" href="/signin">Sign in</Link></section></main>;
   if (user.role !== "USER") return embedded ? <section className="auth-card wide"><h1>Agency registration unavailable</h1><p>This account already has an advertiser or administrator role.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section> : <main className="page-content"><section className="auth-card wide"><h1>Agency registration unavailable</h1><p>This account already has an advertiser or administrator role.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section></main>;
