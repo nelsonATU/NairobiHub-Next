@@ -11,6 +11,7 @@ import "react-easy-crop/react-easy-crop.css";
 import "./cropper-responsive.css";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import AgencyRegistrationForm from "@/components/forms/AgencyRegistrationForm";
 
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
@@ -352,6 +353,22 @@ export default function JoinAsModelPage() {
   if (loading) return <main className="page-content"><div className="empty-state">Checking your account...</div></main>;
   if (!user) return <main className="page-content"><section className="auth-card wide model-apply-card"><h1>Join NairobiHub</h1><p>Sign in to your member account before creating a model or agency profile.</p><div className="model-form-actions"><Link className="button primary" href="/signin">Sign in</Link><Link className="button" href="/create-account">Create account</Link></div></section></main>;
   if (user.role !== "USER") return <main className="page-content"><section className="auth-card wide model-apply-card"><h1>Account already upgraded</h1><p>This account already has the role {user.role}.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section></main>;
+
+  if (form.listingType === "AGENCY") return <main className="page-content">
+    <section className="auth-card wide model-apply-card">
+      <div className="eyebrow">NAIROBIHUB ADVERTISER PROGRAM</div>
+      <h1>Register your agency</h1>
+      <p className="lead">Enter your agency details below. After registration, you can add and manage individual listings from your agency dashboard.</p>
+      <div className="model-form-section">
+        <h2>Advertiser type</h2>
+        <RadioGroup value={form.listingType} onValueChange={value => set("listingType", value)} className="model-type-options">
+          <label className="selected"><RadioGroupItem value="INDEPENDENT" aria-label="Independent model" /><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
+          <label className="selected"><RadioGroupItem value="AGENCY" aria-label="Agency" /><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
+        </RadioGroup>
+      </div>
+    </section>
+    <AgencyRegistrationForm embedded />
+  </main>;
 
   return <main className="page-content">
     <section className="auth-card wide model-apply-card">
