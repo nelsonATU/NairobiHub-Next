@@ -362,8 +362,8 @@ export default function JoinAsModelPage() {
       <div className="model-form-section">
         <h2>Advertiser type</h2>
         <RadioGroup value={form.listingType} onValueChange={value => set("listingType", value)} className="model-type-options">
-          <label className="selected"><RadioGroupItem value="INDEPENDENT" aria-label="Independent model" /><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
-          <label className="selected"><RadioGroupItem value="AGENCY" aria-label="Agency" /><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
+          <label className={form.listingType === "INDEPENDENT" ? "selected" : ""}><RadioGroupItem value="INDEPENDENT" aria-label="Independent model" /><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
+          <label className={form.listingType === "AGENCY" ? "selected" : ""}><RadioGroupItem value="AGENCY" aria-label="Agency" /><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
         </RadioGroup>
       </div>
     </section>
