@@ -24,7 +24,7 @@ const titleCase = (value = "") => String(value).replaceAll("_", " ").toLowerCase
 export default function AdminDashboardPage() {
   const [section, setSection] = useState("overview");
   const [user, setUser] = useState(null);
-  const [data, setData] = useState({ overview: null, users: [], listings: [], agencies: [], plans: [], payments: [] });
+  const [data, setData] = useState({ overview: null, analytics: null, users: [], listings: [], agencies: [], plans: [], payments: [] });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -50,10 +50,12 @@ export default function AdminDashboardPage() {
         apiRequest("/v1/admin/dashboard/agencies"),
         apiRequest("/v1/subscriptions/admin/plans"),
         apiRequest("/v1/admin/dashboard/payments"),
+        apiRequest("/v1/admin/dashboard/analytics"),
       ]);
       const value = requests.map((item) => item.status === "fulfilled" ? item.value : null);
       setData({
         overview: value[0] || null,
+        analytics: value[6] || null,
         users: Array.isArray(value[1]) ? value[1] : value[1]?.users || [],
         listings: Array.isArray(value[2]) ? value[2] : value[2]?.listings || [],
         agencies: Array.isArray(value[3]) ? value[3] : value[3]?.agencies || [],
@@ -134,6 +136,21 @@ export default function AdminDashboardPage() {
         <div className="nh-admin-metrics">
           {[["Subscription revenue", money(metrics.revenueKsh), "Confirmed successful subscription payments", "KSh"], ["Total users", metrics.users, "All registered accounts", "♙"], ["Model accounts", metrics.models, "Registered model users", "◎"], ["Regular users", metrics.regularUsers, "Standard user accounts", "♧"], ["Active listings", metrics.activeListings, "Approved, published and paid", "✓"], ["Inactive listings", metrics.inactiveListings, "Not currently visible publicly", "▣"], ["Agencies", metrics.agencies, "Registered agency accounts", "⌂"], ["Pending review", metrics.pendingListings, "Awaiting admin approval", "◷"]].map(([label, value, note, icon]) => <article className="nh-admin-metric" key={label}><div><span>{label}</span><i>{icon}</i></div><strong>{value ?? "—"}</strong><small>{note}</small></article>)}
         </div>
+        <div className="nh-admin-analytics-grid">
+          <section className="nh-admin-panel nh-admin-chart-panel">
+            <div className="nh-admin-panel-head"><div><h3>Revenue collection · last 30 days</h3><p>Confirmed successful advert subscription payments</p></div><strong>{money(data.analytics?.totals?.collectedRevenueKsh ?? metrics.revenueKsh)}</strong></div>
+            <DailyBars data={data.analytics?.daily || []} valueKey="revenueKsh" format={money} />
+          </section>
+          <section className="nh-admin-panel nh-admin-chart-panel">
+            <div className="nh-admin-panel-head"><div><h3>Account growth · last 30 days</h3><p>New user registrations per day</p></div><strong>{data.analytics?.totals?.newUsers ?? "—"}</strong></div>
+            <DailyBars data={data.analytics?.daily || []} valueKey="users" />
+          </section>
+          <section className="nh-admin-panel nh-admin-chart-panel nh-admin-status-panel">
+            <div className="nh-admin-panel-head"><div><h3>Listing status breakdown</h3><p>All adverts currently in the database</p></div></div>
+            {(data.analytics?.listingStatuses || []).map((item) => <div className="nh-admin-status-line" key={item.status}><span>{titleCase(item.status)}</span><b>{item.count}</b><i><span style={{ width: `${Math.min(100, metrics.listings ? item.count / metrics.listings * 100 : 0)}%` }} /></i></div>)}
+            {!data.analytics?.listingStatuses?.length && <p className="nh-admin-empty">No listing status data available.</p>}
+          </section>
+        </div>
         <div className="nh-admin-overview-grid">
           <section className="nh-admin-panel"><div className="nh-admin-panel-head"><div><h3>Recently registered users</h3><p>Latest accounts on NairobiHub</p></div><button onClick={() => setSection("users")}>View all →</button></div>
             {data.overview?.recentUsers?.length ? data.overview.recentUsers.map((item) => <div className="nh-admin-list-row" key={item.id}><span className="nh-admin-mini-avatar">{(item.displayName || item.email || "U").slice(0,1).toUpperCase()}</span><div><b>{item.displayName || "Unnamed account"}</b><small>{item.email || "No email"} · {titleCase(item.role)}</small></div><time>{date(item.createdAt)}</time></div>) : <p className="nh-admin-empty">No recent user data available.</p>}
@@ -159,6 +176,19 @@ export default function AdminDashboardPage() {
       <footer className="nh-admin-footer">NairobiHub Control Centre <span>·</span> Privileged access is monitored</footer>
     </section>
   </main>;
+}
+
+
+function DailyBars({ data, valueKey, format = (value) => String(value) }) {
+  const max = Math.max(1, ...data.map((item) => Number(item[valueKey] || 0)));
+  const visible = data.filter((_, index) => index % 3 === 0 || index === data.length - 1);
+  return <div className="nh-admin-bars" role="img" aria-label={`${valueKey} over the last 30 days`}>
+    {visible.map((item) => <div className="nh-admin-bar-column" key={item.date} title={`${item.date}: ${format(item[valueKey] || 0)}`}>
+      <span>{Number(item[valueKey] || 0) ? format(item[valueKey]) : ""}</span>
+      <i><b style={{ height: `${Math.max(3, Number(item[valueKey] || 0) / max * 100)}%` }} /></i>
+      <small>{new Date(item.date + "T00:00:00Z").toLocaleDateString("en-KE", { day: "numeric", month: "short", timeZone: "UTC" })}</small>
+    </div>)}
+  </div>;
 }
 
 function SearchBox({ query, setQuery }) {
