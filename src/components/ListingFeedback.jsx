@@ -69,7 +69,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
     try {
       await apiRequest(`${endpoint}/comments`, { method: "POST", body: JSON.stringify({ ...comment, parentId: replyTo || undefined, website: event.currentTarget.elements.website?.value || "" }) });
       setComment({ authorName: "", authorEmail: "", content: "" }); setReplyTo(null);
-      setNotice("Your comment is now published.");
+      setNotice("Posted successfully — your comment is visible immediately.");
       await refresh();
     } catch (requestError) { setError(requestError.message || "Unable to submit your comment."); }
     finally { setBusy(false); }
@@ -82,7 +82,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
         method: "POST", body: JSON.stringify({ content: ownerReplyContent }),
       });
       setOwnerReplyTo(null); setOwnerReplyContent("");
-      setNotice("Your official response is now published.");
+      setNotice("Owner response published successfully.");
       await refresh();
     } catch (requestError) { setError(requestError.message || "Only the listing owner can post an official response. Sign in with the owner account."); }
     finally { setBusy(false); }
@@ -93,7 +93,7 @@ export default function ListingFeedback({ targetType = "listings", targetId }) {
     try {
       await apiRequest(`${endpoint}/reviews`, { method: "POST", body: JSON.stringify({ ...review, website: event.currentTarget.elements.website?.value || "" }) });
       setReview({ authorName: "", authorEmail: "", rating: 5, title: "", content: "" });
-      setNotice("Your review is now published.");
+      setNotice("Review published successfully — it is visible immediately.");
       await refresh();
     } catch (requestError) { setError(requestError.message || "Unable to submit your review."); }
     finally { setBusy(false); }
