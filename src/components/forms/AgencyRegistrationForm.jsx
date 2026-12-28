@@ -176,7 +176,7 @@ export default function AgencyRegistrationForm({ embedded = false }) {
           <div className="agency-banner-template-grid">
             {AGENCY_BANNER_TEMPLATES.map(template => <button type="button" key={template.id} className={`agency-banner-template ${bannerTemplate === template.id ? "selected" : ""}`} onClick={() => setBannerTemplate(template.id)} aria-pressed={bannerTemplate === template.id}>
               <AgencyBannerPreview templateId={template.id} name={form.name} location={form.area} services={bannerServices} phone={form.phone} />
-              <strong>{template.name}</strong><span>{template.description}</span>
+              <span className="agency-banner-select-label">{bannerTemplate === template.id ? "✓ Selected" : "Select this banner"}</span>
             </button>)}
           </div>
           <div className="agency-banner-selected-preview">
