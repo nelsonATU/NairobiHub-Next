@@ -1,0 +1,169 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { apiRequest } from "../../../lib/api";
+import "./admin-dashboard.css";
+
+const sections = [
+  ["overview", "Overview", "⌂"],
+  ["users", "Users & roles", "♙"],
+  ["listings", "Adverts", "▣"],
+  ["agencies", "Agencies", "⌂"],
+  ["subscriptions", "Plans", "◇"],
+  ["payments", "Payments", "↗"],
+  ["reports", "Reports", "⚑"],
+  ["activity", "Audit activity", "◷"],
+];
+
+const money = (value) => new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES", maximumFractionDigits: 0 }).format(Number(value || 0));
+const date = (value) => value ? new Date(value).toLocaleDateString("en-KE", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+const titleCase = (value = "") => String(value).replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+
+export default function AdminDashboardPage() {
+  const [section, setSection] = useState("overview");
+  const [user, setUser] = useState(null);
+  const [data, setData] = useState({ overview: null, users: [], listings: [], agencies: [], plans: [], payments: [] });
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [query, setQuery] = useState("");
+  const [planForm, setPlanForm] = useState({ name: "", priceKsh: "", durationDays: "30", maxActiveAdverts: "1", maxGalleryImages: "10", maxVideos: "5", priority: "0" });
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const me = await apiRequest("/v1/auth/me");
+      if (me?.user?.role !== "SUPER_ADMIN") {
+        setUser(me?.user || null);
+        setLoading(false);
+        return;
+      }
+      setUser(me.user);
+      const requests = await Promise.allSettled([
+        apiRequest("/v1/admin/dashboard/overview"),
+        apiRequest("/v1/users"),
+        apiRequest("/v1/admin/dashboard/listings"),
+        apiRequest("/v1/admin/dashboard/agencies"),
+        apiRequest("/v1/subscriptions/admin/plans"),
+        apiRequest("/v1/admin/dashboard/payments"),
+      ]);
+      const value = requests.map((item) => item.status === "fulfilled" ? item.value : null);
+      setData({
+        overview: value[0] || null,
+        users: Array.isArray(value[1]) ? value[1] : value[1]?.users || [],
+        listings: Array.isArray(value[2]) ? value[2] : value[2]?.listings || [],
+        agencies: Array.isArray(value[3]) ? value[3] : value[3]?.agencies || [],
+        plans: Array.isArray(value[4]) ? value[4] : value[4]?.plans || [],
+        payments: Array.isArray(value[5]) ? value[5] : value[5]?.payments || [],
+      });
+      const failed = requests.find((item) => item.status === "rejected");
+      if (failed) setError("Some dashboard data could not be loaded. Check the backend deployment and try refreshing.");
+    } catch (e) {
+      setError(e.message || "Unable to load the admin dashboard.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const filtered = useMemo(() => {
+    const source = section === "users" ? data.users : section === "listings" ? data.listings : section === "agencies" ? data.agencies : section === "payments" ? data.payments : [];
+    const term = query.trim().toLowerCase();
+    if (!term) return source;
+    return source.filter((item) => JSON.stringify(item).toLowerCase().includes(term));
+  }, [section, query, data]);
+
+  async function act(key, request, success) {
+    setBusy(key); setError(""); setNotice("");
+    try { await request(); setNotice(success); await load(); }
+    catch (e) { setError(e.message || "Action failed."); }
+    finally { setBusy(""); }
+  }
+
+  async function changeRole(account, role) {
+    if (account.id === user?.id) { setError("You cannot change your own super-admin role here."); return; }
+    if (!window.confirm(`Change ${account.displayName || account.email || "this account"} to ${titleCase(role)}?`)) return;
+    await act(`role-${account.id}`, () => apiRequest(`/v1/users/${account.id}/role`, { method: "PATCH", body: JSON.stringify({ role }) }), "Account role updated.");
+  }
+
+  async function moderate(listing, status) {
+    await act(`listing-${listing.id}`, () => apiRequest(`/v1/listings/${listing.id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }), `Advert marked ${titleCase(status)}.`);
+  }
+
+  async function createPlan(event) {
+    event.preventDefault();
+    const body = { ...planForm, priceKsh: Number(planForm.priceKsh), durationDays: Number(planForm.durationDays), maxActiveAdverts: Number(planForm.maxActiveAdverts), maxGalleryImages: Number(planForm.maxGalleryImages), maxVideos: Number(planForm.maxVideos), priority: Number(planForm.priority), isActive: true };
+    await act("create-plan", () => apiRequest("/v1/subscriptions/admin/plans", { method: "POST", body: JSON.stringify(body) }), "Subscription plan created.");
+    setPlanForm({ name: "", priceKsh: "", durationDays: "30", maxActiveAdverts: "1", maxGalleryImages: "10", maxVideos: "5", priority: "0" });
+  }
+
+  async function togglePlan(plan) {
+    await act(`plan-${plan.id}`, () => apiRequest(`/v1/subscriptions/admin/plans/${plan.id}`, { method: "PATCH", body: JSON.stringify({ isActive: !plan.isActive }) }), "Plan status updated.");
+  }
+
+  if (loading && !user) return <main className="nh-admin-loading"><span className="nh-admin-spinner" />Loading secure admin workspace…</main>;
+  if (!user) return <main className="nh-admin-gate"><section><span className="nh-admin-kicker">NAIROBIHUB CONTROL CENTRE</span><h1>Sign in to continue</h1><p>Administrator authentication is required to access this workspace.</p><Link href="/signin" className="nh-admin-primary">Sign in</Link></section></main>;
+  if (user.role !== "SUPER_ADMIN") return <main className="nh-admin-gate"><section><span className="nh-admin-kicker">ACCESS RESTRICTED</span><h1>Super-admin access required</h1><p>This account does not have permission to open the platform control centre.</p><Link href="/" className="nh-admin-primary">Return to NairobiHub</Link></section></main>;
+
+  const metrics = data.overview?.metrics || {};
+  const selectedTitle = sections.find(([id]) => id === section)?.[1] || "Overview";
+
+  return <main className="nh-admin-shell">
+    <aside className="nh-admin-sidebar">
+      <Link href="/" className="nh-admin-brand">Nairobi<span>Hub</span><small>CONTROL CENTRE</small></Link>
+      <div className="nh-admin-profile"><span className="nh-admin-avatar">{(user.name || user.email || "A").slice(0, 1).toUpperCase()}</span><div><b>{user.name || "Super administrator"}</b><small>Super administrator</small></div></div>
+      <nav className="nh-admin-nav" aria-label="Admin navigation">
+        <span className="nh-admin-nav-label">WORKSPACE</span>
+        {sections.map(([id, label, icon]) => <button key={id} className={section === id ? "active" : ""} onClick={() => { setSection(id); setQuery(""); }}><i>{icon}</i>{label}{id === "listings" && metrics.pendingListings > 0 && <em>{metrics.pendingListings}</em>}</button>)}
+      </nav>
+      <div className="nh-admin-sidebar-bottom"><Link href="/" className="nh-admin-back">← View public website</Link><button onClick={() => act("logout", () => apiRequest("/v1/auth/logout", { method: "POST" }), "Signed out.")}>Sign out</button></div>
+    </aside>
+
+    <section className="nh-admin-main">
+      <header className="nh-admin-topbar"><div><span className="nh-admin-kicker">PLATFORM MANAGEMENT</span><h1>{selectedTitle}</h1></div><div className="nh-admin-top-actions"><span className="nh-admin-live"><i /> System workspace</span><button onClick={load} disabled={loading}>↻ Refresh</button></div></header>
+      {(error || notice) && <div className={error ? "nh-admin-alert error" : "nh-admin-alert success"} role="status">{error || notice}<button onClick={() => { setError(""); setNotice(""); }}>×</button></div>}
+      {loading && <div className="nh-admin-inline-loading">Updating dashboard data…</div>}
+
+      {section === "overview" && <div className="nh-admin-content">
+        <div className="nh-admin-welcome"><div><span>PLATFORM SNAPSHOT</span><h2>Good to see you, {user.name || "Administrator"}</h2><p>Monitor NairobiHub accounts, advertising activity and revenue from one workspace.</p></div><div className="nh-admin-date">{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div></div>
+        <div className="nh-admin-metrics">
+          {[["Total users", metrics.users, "All registered accounts", "♙"], ["Independent profiles", metrics.models, "Model accounts", "◎"], ["Agencies", metrics.agencies, "Agency accounts", "⌂"], ["All adverts", metrics.listings, "Across the platform", "▣"], ["Pending review", metrics.pendingListings, "Awaiting admin action", "◷"], ["Active subscriptions", metrics.activeSubscriptions, "Currently paid and active", "◇"], ["Payments", metrics.payments, "All payment attempts", "↗"], ["Collected revenue", money(metrics.revenueKsh), "Successful M-Pesa payments", "KSh"]].map(([label, value, note, icon]) => <article className="nh-admin-metric" key={label}><div><span>{label}</span><i>{icon}</i></div><strong>{value ?? "—"}</strong><small>{note}</small></article>)}
+        </div>
+        <div className="nh-admin-overview-grid">
+          <section className="nh-admin-panel"><div className="nh-admin-panel-head"><div><h3>Recently registered users</h3><p>Latest accounts on NairobiHub</p></div><button onClick={() => setSection("users")}>View all →</button></div>
+            {data.overview?.recentUsers?.length ? data.overview.recentUsers.map((item) => <div className="nh-admin-list-row" key={item.id}><span className="nh-admin-mini-avatar">{(item.displayName || item.email || "U").slice(0,1).toUpperCase()}</span><div><b>{item.displayName || "Unnamed account"}</b><small>{item.email || "No email"} · {titleCase(item.role)}</small></div><time>{date(item.createdAt)}</time></div>) : <p className="nh-admin-empty">No recent user data available.</p>}
+          </section>
+          <section className="nh-admin-panel"><div className="nh-admin-panel-head"><div><h3>Latest adverts</h3><p>Recently submitted listings</p></div><button onClick={() => setSection("listings")}>Manage adverts →</button></div>
+            {data.overview?.recentListings?.length ? data.overview.recentListings.map((item) => <div className="nh-admin-list-row" key={item.id}><span className="nh-admin-listing-thumb">{item.media?.[0]?.url ? <img src={item.media[0].url} alt="" /> : "▣"}</span><div><b>{item.name}</b><small>{item.county}, {item.area} · {titleCase(item.status)}</small></div><time>{date(item.createdAt)}</time></div>) : <p className="nh-admin-empty">No listing data available.</p>}
+          </section>
+        </div>
+      </div>}
+
+      {section === "users" && <div className="nh-admin-content"><div className="nh-admin-section-intro"><div><h2>Account directory</h2><p>Review registered accounts and manage platform roles. Super-admin access should only be granted to trusted operators.</p></div><span>{data.users.length} accounts loaded</span></div><SearchBox query={query} setQuery={setQuery} /><div className="nh-admin-table-wrap"><table><thead><tr><th>Account</th><th>Contact</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.id}><td><b>{item.displayName || "Unnamed account"}</b><small className="nh-admin-subtext">{item.id}</small></td><td>{item.email || "—"}<small className="nh-admin-subtext">{item.phone || ""}</small></td><td><select value={item.role} disabled={busy === `role-${item.id}` || item.id === user.id} onChange={(e) => changeRole(item, e.target.value)}><option value="USER">User</option><option value="MODEL">Model</option><option value="AGENCY_ADMIN">Agency admin</option><option value="SUPER_ADMIN">Super admin</option></select></td><td><span className={item.isActive ? "nh-admin-status good" : "nh-admin-status muted"}>{item.isActive ? "Active" : "Inactive"}</span></td><td>{date(item.createdAt)}</td></tr>)}</tbody></table>{!filtered.length && <p className="nh-admin-empty">No accounts match this search.</p>}</div></div>}
+
+      {section === "listings" && <div className="nh-admin-content"><div className="nh-admin-section-intro"><div><h2>Advert moderation</h2><p>Review submissions and control listing publication. Approval alone does not publish an advert without an active subscription.</p></div><span>{data.listings.length} adverts</span></div><SearchBox query={query} setQuery={setQuery} /><div className="nh-admin-table-wrap"><table><thead><tr><th>Advert</th><th>Owner</th><th>Type & location</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.id}><td><b>{item.name}</b><small className="nh-admin-subtext">{item.slug}</small></td><td>{item.owner?.displayName || item.owner?.email || "—"}</td><td>{titleCase(item.listingType)}<small className="nh-admin-subtext">{item.county}, {item.area}</small></td><td><span className={`nh-admin-status ${item.status === "APPROVED" ? "good" : item.status === "REJECTED" || item.status === "SUSPENDED" ? "bad" : "pending"}`}>{titleCase(item.status)}</span></td><td><div className="nh-admin-row-actions"><button disabled={busy === `listing-${item.id}`} onClick={() => moderate(item, "APPROVED")}>Approve</button><button className="quiet" disabled={busy === `listing-${item.id}`} onClick={() => moderate(item, "REJECTED")}>Reject</button><button className="danger" disabled={busy === `listing-${item.id}`} onClick={() => moderate(item, "SUSPENDED")}>Suspend</button></div></td></tr>)}</tbody></table>{!filtered.length && <p className="nh-admin-empty">No adverts match this search.</p>}</div></div>}
+
+      {section === "agencies" && <div className="nh-admin-content"><div className="nh-admin-section-intro"><div><h2>Agency directory</h2><p>View agency ownership, contact details and linked profile counts.</p></div><span>{data.agencies.length} agencies</span></div><SearchBox query={query} setQuery={setQuery} /><div className="nh-admin-table-wrap"><table><thead><tr><th>Agency</th><th>Owner</th><th>Contact</th><th>Location</th><th>Profiles</th><th>Created</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.id}><td><b>{item.name}</b><small className="nh-admin-subtext">{item.slug}</small></td><td>{item.owner?.displayName || item.owner?.email || "—"}</td><td>{item.phone || "—"}<small className="nh-admin-subtext">{item.email || ""}</small></td><td>{[item.area, item.county].filter(Boolean).join(", ") || "—"}</td><td>{item._count?.listings ?? 0} adverts<br/><small className="nh-admin-subtext">{item._count?.memberships ?? 0} memberships</small></td><td>{date(item.createdAt)}</td></tr>)}</tbody></table>{!filtered.length && <p className="nh-admin-empty">No agencies match this search.</p>}</div></div>}
+
+      {section === "subscriptions" && <div className="nh-admin-content"><div className="nh-admin-section-intro"><div><h2>Advertising plans</h2><p>Configure prices, durations, advert capacity and media limits for advertisers.</p></div><span>{data.plans.length} plans</span></div><form className="nh-admin-plan-form" onSubmit={createPlan}><h3>Create a plan</h3><div className="nh-admin-form-grid"><label>Plan name<input required value={planForm.name} onChange={(e) => setPlanForm({ ...planForm, name: e.target.value })} placeholder="e.g. Premium" /></label><label>Price (KES)<input required type="number" min="1" value={planForm.priceKsh} onChange={(e) => setPlanForm({ ...planForm, priceKsh: e.target.value })} /></label><label>Duration (days)<input required type="number" min="1" value={planForm.durationDays} onChange={(e) => setPlanForm({ ...planForm, durationDays: e.target.value })} /></label><label>Active adverts<input required type="number" min="1" value={planForm.maxActiveAdverts} onChange={(e) => setPlanForm({ ...planForm, maxActiveAdverts: e.target.value })} /></label><label>Gallery images<input required type="number" min="0" value={planForm.maxGalleryImages} onChange={(e) => setPlanForm({ ...planForm, maxGalleryImages: e.target.value })} /></label><label>Videos<input required type="number" min="0" value={planForm.maxVideos} onChange={(e) => setPlanForm({ ...planForm, maxVideos: e.target.value })} /></label><label>Priority<input required type="number" min="0" value={planForm.priority} onChange={(e) => setPlanForm({ ...planForm, priority: e.target.value })} /></label></div><button className="nh-admin-primary" type="submit" disabled={busy === "create-plan"}>{busy === "create-plan" ? "Saving…" : "Create plan"}</button></form><div className="nh-admin-plan-grid">{data.plans.map((plan) => <article className="nh-admin-plan-card" key={plan.id}><div className="nh-admin-plan-head"><span className={plan.isActive ? "nh-admin-status good" : "nh-admin-status muted"}>{plan.isActive ? "Active" : "Disabled"}</span><button onClick={() => togglePlan(plan)} disabled={busy === `plan-${plan.id}`}>{plan.isActive ? "Disable" : "Enable"}</button></div><h3>{plan.name}</h3><strong>{money(plan.priceKsh)}</strong><p>{plan.durationDays} days · {plan.maxActiveAdverts} active advert(s)</p><small>{plan.maxGalleryImages} gallery images · {plan.maxVideos} videos</small></article>)}</div></div>}
+
+      {section === "payments" && <div className="nh-admin-content"><div className="nh-admin-section-intro"><div><h2>Payment records</h2><p>Read-only view of M-Pesa payment attempts and confirmed receipts.</p></div><span>{data.payments.length} records (latest 100)</span></div><SearchBox query={query} setQuery={setQuery} /><div className="nh-admin-table-wrap"><table><thead><tr><th>Advert / account</th><th>Amount</th><th>Provider</th><th>Receipt</th><th>Status</th><th>Date</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.id}><td><b>{item.subscription?.listing?.name || "—"}</b><small className="nh-admin-subtext">{item.subscription?.listing?.owner?.displayName || item.phoneNumber}</small></td><td>{money(item.amountKsh)}</td><td>{item.provider}</td><td>{item.mpesaReceiptNumber || "—"}</td><td><span className={`nh-admin-status ${item.status === "SUCCESS" ? "good" : item.status === "FAILED" ? "bad" : "pending"}`}>{titleCase(item.status)}</span></td><td>{date(item.createdAt)}</td></tr>)}</tbody></table>{!filtered.length && <p className="nh-admin-empty">No payments match this search.</p>}</div></div>}
+
+      {section === "reports" && <Placeholder title="Reports & safety queue" description="A reports workflow is not yet backed by a reports table or API in the current backend. This section is intentionally empty rather than showing sample or fabricated reports." />}
+      {section === "activity" && <Placeholder title="Audit activity" description="An immutable admin audit log is not yet implemented in the database. Administrative actions currently use the existing protected API endpoints; this section will populate after audit events are added." />}
+      <footer className="nh-admin-footer">NairobiHub Control Centre <span>·</span> Privileged access is monitored</footer>
+    </section>
+  </main>;
+}
+
+function SearchBox({ query, setQuery }) {
+  return <div className="nh-admin-search"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search records…" /><kbd>FILTER</kbd></div>;
+}
+
+function Placeholder({ title, description }) {
+  return <div className="nh-admin-content"><section className="nh-admin-placeholder"><span>COMING NEXT</span><h2>{title}</h2><p>{description}</p></section></div>;
+}
