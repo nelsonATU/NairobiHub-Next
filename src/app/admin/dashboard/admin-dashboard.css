@@ -31,3 +31,7 @@
 /* Admin workspace replaces the public-site chrome while it is mounted. */
 body:has(.nh-admin-shell) .topbar,body:has(.nh-admin-shell) .bottom-nav,body:has(.nh-admin-shell) .site-footer{display:none!important}
 body:has(.nh-admin-shell){background:#f7f7f9}
+
+.nh-admin-account-toggle{padding:6px 9px;border:1px solid #f0d1d0;border-radius:5px;background:#fff;color:#b42318;font:inherit;font-size:9px;font-weight:750;cursor:pointer}
+.nh-admin-account-toggle.restore{border-color:#bfe4d0;color:#16734a}
+.nh-admin-account-toggle:disabled{opacity:.45;cursor:not-allowed}
