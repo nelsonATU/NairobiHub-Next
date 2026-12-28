@@ -22,6 +22,7 @@ export default function AgencyDashboardPage() {
   if (error) return <main className="page-content"><section className="auth-card wide"><h1>Agency dashboard</h1><p className="model-form-error">{error}</p><Link className="button primary" href="/agency/create">Register an agency</Link></section></main>;
   if (!agency) return null;
 
+  const listings = agency.listings || [];
   const members = agency.memberships || [];
   return <main className="page-content">
     <section className="auth-card wide" style={{ padding: 0, overflow: "hidden" }}>
@@ -35,20 +36,34 @@ export default function AgencyDashboardPage() {
         <h1>{agency.name}</h1>
         <p className="lead">{agency.area || "Location not set"}{agency.county ? ", " + agency.county + " County" : ""}</p>
         {agency.description && <p>{agency.description}</p>}
+        <div className="model-form-actions" style={{ justifyContent: "flex-start", marginTop: 20 }}>
+          <Link className="button primary" href="/agency/escorts/new">Add escort profile</Link>
+        </div>
         <div className="model-form-grid" style={{ marginTop: 24 }}>
-          <div><strong>{members.filter(member => member.status === "ACTIVE").length}</strong><p>Active members</p></div>
-          <div><strong>{members.filter(member => member.status === "PENDING").length}</strong><p>Pending invitations</p></div>
+          <div><strong>{listings.length}</strong><p>Escort listings</p></div>
+          <div><strong>{listings.filter(item => item.status === "APPROVED" && item.isPublished).length}</strong><p>Published listings</p></div>
+          <div><strong>{listings.filter(item => item.status === "PENDING").length}</strong><p>Pending review</p></div>
         </div>
         <section className="model-form-section" style={{ marginTop: 24 }}>
-          <h2>Agency members</h2>
-          {members.length === 0
-            ? <div className="empty-state"><p>No model profiles have joined this agency yet.</p><p>Invite existing profile owners and they must accept before appearing as members.</p></div>
-            : <div className="model-form-grid">{members.map(member => <article key={member.id} className="auth-card">
-                <strong>{member.modelProfile?.displayName || "Model profile"}</strong>
-                <p>{member.modelProfile?.area || ""}{member.modelProfile?.county ? ", " + member.modelProfile.county : ""}</p>
-                <span className="eyebrow">{member.status}</span>
+          <h2>Escort profiles</h2>
+          {listings.length === 0
+            ? <div className="empty-state"><p>You have not added any escort profiles yet.</p><p>Add profiles here; each profile will be associated with this agency and managed from this dashboard.</p><Link className="button primary" href="/agency/escorts/new">Add your first escort</Link></div>
+            : <div className="model-form-grid">{listings.map(item => <article key={item.id} className="auth-card">
+                {item.media?.[0]?.url && <img src={item.media[0].url} alt={item.name} style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 10 }} />}
+                <strong>{item.name}</strong>
+                <p>{item.area}, {item.county}</p>
+                <span className="eyebrow">{item.status}{item.isPublished ? " · PUBLISHED" : " · NOT PUBLISHED"}</span>
+                {item.subscriptions?.[0] && <p>{item.subscriptions[0].plan?.name || "Subscription"} · {item.subscriptions[0].status}</p>}
               </article>)}</div>}
         </section>
+        {members.length > 0 && <section className="model-form-section" style={{ marginTop: 24 }}>
+          <h2>Existing profile memberships</h2>
+          <div className="model-form-grid">{members.map(member => <article key={member.id} className="auth-card">
+            <strong>{member.modelProfile?.displayName || "Model profile"}</strong>
+            <p>{member.modelProfile?.area || ""}{member.modelProfile?.county ? ", " + member.modelProfile.county : ""}</p>
+            <span className="eyebrow">{member.status}</span>
+          </article>)}</div>
+        </section>}
       </div>
     </section>
   </main>;
