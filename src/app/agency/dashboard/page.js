@@ -47,7 +47,7 @@ export default function AgencyDashboardPage() {
         <section className="model-form-section" style={{ marginTop: 24 }}>
           <h2>Escort profiles</h2>
           {listings.length === 0
-            ? <div className="empty-state"><p>You have not added any escort profiles yet.</p><p>Add profiles here; each profile will be associated with this agency and managed from this dashboard.</p><Link className="button primary" href="/agency/escorts/new">Add your first escort</Link></div>
+            ? <div className="empty-state"><p>You have not added any escort profiles yet.</p><p>Add profiles here; each profile is saved as an agency listing and managed from this dashboard.</p><Link className="button primary" href="/agency/escorts/new">Add your first escort</Link></div>
             : <div className="model-form-grid">{listings.map(item => <article key={item.id} className="auth-card">
                 {item.media?.[0]?.url && <img src={item.media[0].url} alt={item.name} style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 10 }} />}
                 <strong>{item.name}</strong>
