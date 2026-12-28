@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api";
+import { agencySchema } from "@/lib/validation/application-schemas";
 import { upload } from "@vercel/blob/client";
 
 export default function AgencyRegistrationForm() {
@@ -37,19 +38,32 @@ export default function AgencyRegistrationForm() {
 
   async function submit(event) {
     event.preventDefault();
-    if (!bannerImageUrl) { setError("Upload an agency banner image before continuing."); return; }
-    if (!form.areaId) { setError("Search for and select an area from the location directory."); return; }
-    setBusy(true); setError("");
+    const validation = agencySchema.safeParse({
+      name: form.name,
+      description: form.description,
+      phone: form.phone,
+      email: form.email,
+      areaId: form.areaId,
+      bannerImageUrl,
+    });
+    if (!validation.success) {
+      setError(validation.error.issues[0]?.message || "Check the agency details and try again.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
     try {
+      const agency = validation.data;
       await apiRequest("/agencies", {
         method: "POST",
         body: JSON.stringify({
-          name: form.name.trim(),
-          description: form.description.trim(),
-          phone: form.phone.trim(),
-          email: form.email.trim() || undefined,
-          areaId: form.areaId,
-          bannerImageUrl,
+          name: agency.name,
+          description: agency.description,
+          phone: agency.phone,
+          email: agency.email || undefined,
+          areaId: agency.areaId,
+          bannerImageUrl: agency.bannerImageUrl,
         }),
       });
       window.location.assign("/agency/dashboard");
@@ -104,7 +118,7 @@ export default function AgencyRegistrationForm() {
     <section className="auth-card wide model-apply-card">
       <div className="eyebrow">NAIROBIHUB ADVERTISER PROGRAM</div>
       <h1>Register your agency</h1>
-      <p className="lead">Create an agency account to manage a collective of individual model profiles. You are registering as the agency manager; this form does not create a personal model profile or advertisement.</p>
+      <p className="lead">Create your agency account using its business and contact details. You can add and manage escort profiles separately from your agency dashboard after registration.</p>
       <form className="model-profile-form" onSubmit={submit}>
         <div className="model-form-section">
           <h2>Agency details</h2>
