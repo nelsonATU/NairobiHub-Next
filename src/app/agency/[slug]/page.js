@@ -54,8 +54,8 @@ export default function AgencyPage() {
   const reviews = useMemo(() => listings.flatMap(listing =>
     (listing.reviews || []).map(review => ({ ...review, escortName: listing.name }))
   ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)), [listings]);
-  const services = [...new Set(listings.flatMap(listing => listing.services || []).filter(Boolean))].sort();
-  const workingDays = [...new Set(listings.flatMap(listing => listing.workingDays || []).filter(Boolean))];
+  const services = [...new Set([...(agency?.services || []), ...listings.flatMap(listing => listing.services || [])].filter(Boolean))].sort();
+  const workingDays = [...new Set([...(agency?.workingDays || []), ...listings.flatMap(listing => listing.workingDays || [])].filter(Boolean))];
   const videos = listings.flatMap(listing => (listing.media || [])
     .filter(media => media.type === "VIDEO")
     .map(media => ({ ...media, escortName: listing.name, escortPhone: listing.phone, escortImage: listing.media?.find(item => item.type === "IMAGE")?.url })));
@@ -95,13 +95,16 @@ export default function AgencyPage() {
   if (error || !agency) return <main className="page-content"><Link className="back" href="/">← Back to directory</Link><div className="empty-state"><h1>Agency unavailable</h1><p role="alert">{error || "This agency could not be found."}</p></div></main>;
 
   const location = [agency.area, agency.county].filter(Boolean).join(", ");
-  const faqs = [
+  const generatedFaqs = [
     { question: "How can I contact this agency?", answer: agency.phone ? `Call the agency directly on ${agency.phone}.` : "The agency has not published a contact number yet." },
     { question: "Where is the agency located?", answer: location || "The agency has not published its location yet." },
     { question: "Which services are listed by this agency?", answer: services.length ? services.join(", ") + "." : "Service information has not been added to its escort listings yet." },
     { question: "Which days are the escorts available?", answer: workingDays.length ? workingDays.map(formatDay).join(", ") + "." : "Working days have not been specified on the escort listings." },
     { question: "How do I view an escort's photo and contact number?", answer: "Select an escort's photo to open the full-size image together with their name and phone number." },
   ];
+  const faqs = Array.isArray(agency?.faqs) && agency.faqs.length
+    ? [...agency.faqs, ...generatedFaqs.filter(faq => !agency.faqs.some(custom => custom.question?.trim().toLowerCase() === faq.question.toLowerCase()))]
+    : generatedFaqs;
 
   return <main className="page-content nh-agency-page">
     <Link className="back" href="/">← Back to directory</Link>
