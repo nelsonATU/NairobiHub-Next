@@ -25,7 +25,7 @@ export default function AgencyDirectory({county}){
    <div className="section-heading"><h2>Agencies</h2><span>{visibleAgencies.length} {visibleAgencies.length===1?"agency":"agencies"}</span></div>
    <div className="agency-grid">{visibleAgencies.map(agency=>{
      const phone=String(agency.phone||"").trim();
-     const digits=phone.replace(/\\D/g,"");
+     const digits=phone.replace(/\D/g,"");
      const whatsappNumber=digits.startsWith("0")?`254${digits.slice(1)}`:digits.startsWith("00")?digits.slice(2):digits;
      const whatsappUrl=whatsappNumber?`https://wa.me/${whatsappNumber}`:"";
      return <article className="agency-card" key={agency.id}>
