@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import ListingFeedback from "@/components/ListingFeedback";
+import { Phone, MessageCircle } from "lucide-react";
 
 function formatDay(value) {
   return String(value || "").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
@@ -96,6 +97,9 @@ export default function AgencyPage() {
   if (error || !agency) return <main className="page-content"><Link className="back" href="/">← Back to directory</Link><div className="empty-state"><h1>Agency unavailable</h1><p role="alert">{error || "This agency could not be found."}</p></div></main>;
 
   const location = [agency.area, agency.county].filter(Boolean).join(", ");
+  const agencyPhone = String(agency.phone || "").trim();
+  const whatsappNumber = agencyPhone.replace(/\\D/g, "");
+  const whatsappUrl = whatsappNumber ? `https://wa.me/${whatsappNumber}` : "";
   const generatedFaqs = [
     { question: "How can I contact this agency?", answer: agency.phone ? `Call the agency directly on ${agency.phone}.` : "The agency has not published a contact number yet." },
     { question: "Where is the agency located?", answer: location || "The agency has not published its location yet." },
@@ -115,7 +119,10 @@ export default function AgencyPage() {
       <div className="eyebrow">AGENCY PROFILE</div>
       <h1>{agency.name}</h1>
       {location && <p className="nh-agency-location">{location}</p>}
-      {agency.phone && <a className="nh-agency-call" href={`tel:${agency.phone}`}>Call agency · {agency.phone}</a>}
+      {agencyPhone && <div className="nh-agency-contact-actions">
+        <a className="nh-agency-contact-button nh-agency-contact-call" href={`tel:${agencyPhone}`}><Phone size={18} aria-hidden="true" /><span>Call agency</span></a>
+        {whatsappUrl && <a className="nh-agency-contact-button nh-agency-contact-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" /><span>WhatsApp</span></a>}
+      </div> }
       {agency.description && <p className="nh-agency-description">{agency.description}</p>}
     </header>
 
