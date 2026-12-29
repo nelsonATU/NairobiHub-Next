@@ -120,7 +120,9 @@ export default function AgencyDashboardPage() {
       // the payment remains pending so the agency does not need to keep tapping.
       await loadDashboard();
     } catch (err) {
-      setError(err.message || "M-Pesa payment could not be started.");
+      const message = err.message || "M-Pesa payment could not be started.";
+      setError(message);
+      setPaymentUi({ state: "failed", planName: plan.name, message });
     } finally {
       setPaying(false);
       setSelectedPlan("");
@@ -186,5 +188,22 @@ export default function AgencyDashboardPage() {
         </section>
       </div>
     </section>
+    {paymentUi && <div className="agency-payment-overlay" role="presentation">
+      <section className={"agency-payment-dialog " + (paymentUi.state === "success" ? "is-success" : paymentUi.state === "failed" ? "is-failed" : paymentUi.state === "timeout" ? "is-timeout" : "")} role="dialog" aria-modal="true" aria-labelledby="agency-payment-title">
+        <button type="button" className="agency-payment-close" aria-label="Close payment status" onClick={() => setPaymentUi(null)}>×</button>
+        <div className={"agency-payment-animation " + (paymentUi.state === "waiting" || paymentUi.state === "starting" ? "is-animating" : "")}>
+          {paymentUi.state === "waiting" || paymentUi.state === "starting" ? <span className="agency-payment-ring" /> : paymentUi.state === "success" ? "✓" : "!"}
+        </div>
+        <div className="eyebrow">M-PESA AGENCY SUBSCRIPTION</div>
+        <h2 id="agency-payment-title">{paymentUi.state === "waiting" ? "Waiting for M-Pesa confirmation" : paymentUi.state === "success" ? "Payment successful" : paymentUi.state === "timeout" ? "Payment request timed out" : "Payment could not be completed"}</h2>
+        <p>{paymentUi.message}</p>
+        {paymentUi.state === "waiting" && <>
+          <div className="agency-payment-countdown"><strong>{Math.floor(paymentSecondsLeft / 60).toString().padStart(2, "0")}:{(paymentSecondsLeft % 60).toString().padStart(2, "0")}</strong><span>Time remaining to receive confirmation</span></div>
+          <div className="agency-payment-progress"><span style={{ width: ((paymentSecondsLeft / 120) * 100) + "%" }} /></div>
+          <small>Keep this window open while you approve the prompt on your phone.</small>
+        </>}
+        <button type="button" className="button primary agency-payment-action" onClick={async () => { setPaymentUi(null); if (paymentUi.state === "success" || paymentUi.state === "timeout") await refreshSubscription(); }}>{paymentUi.state === "waiting" ? "Close and check later" : paymentUi.state === "success" ? "Continue to dashboard" : "Close"}</button>
+      </section>
+    </div>}
   </main>;
 }
