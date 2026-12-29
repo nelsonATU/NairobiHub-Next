@@ -168,6 +168,8 @@ export default function AgencyPage() {
         <label>Your comment<textarea required minLength={5} maxLength={1500} rows={4} value={commentForm.content} onChange={event => setCommentForm(current => ({ ...current, content: event.target.value }))} placeholder="Share your community feedback…" /></label>
         <button type="submit" disabled={feedbackBusy === "comments" || !listings.length}>{feedbackBusy === "comments" ? "Posting…" : "Post comment"}</button>
       </form>
+      {feedbackError && <p className="nh-agency-feedback-error" role="alert">{feedbackError}</p>}
+      {feedbackNotice && <p className="nh-agency-feedback-success" role="status">{feedbackNotice}</p>}
       {comments.length ? <div className="nh-agency-feedback-list">{comments.map(comment => <article key={comment.id}>
         <div className="nh-agency-feedback-byline"><strong>{comment.authorName || "Community member"}</strong><small>About {comment.escortName} · {new Date(comment.createdAt).toLocaleDateString("en-KE")}</small></div>
         <p>{comment.content}</p>
@@ -192,8 +194,6 @@ export default function AgencyPage() {
         <label>Your review<textarea required minLength={10} maxLength={1500} rows={4} value={reviewForm.content} onChange={event => setReviewForm(current => ({ ...current, content: event.target.value }))} placeholder="Describe your experience…" /></label>
         <button type="submit" disabled={feedbackBusy === "reviews" || !listings.length}>{feedbackBusy === "reviews" ? "Submitting…" : "Submit review"}</button>
       </form>
-      {feedbackError && <p className="nh-agency-feedback-error" role="alert">{feedbackError}</p>}
-      {feedbackNotice && <p className="nh-agency-feedback-success" role="status">{feedbackNotice}</p>}
       {reviews.length ? <div className="nh-agency-feedback-list">{reviews.map(review => <article key={review.id}>
         <div className="nh-agency-feedback-byline"><strong>{review.authorName || "Community member"}</strong><small>About {review.escortName} · {new Date(review.createdAt).toLocaleDateString("en-KE")}</small></div>
         {review.title && <h3>{review.title}</h3>}
