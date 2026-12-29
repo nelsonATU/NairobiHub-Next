@@ -66,7 +66,32 @@ export default function AgencyDashboardPage() {
     return () => window.clearInterval(timer);
   }, [loadDashboard, subscriptionData.subscriptions]);
 
-  useEffect(() => {\n    if (!paymentUi || paymentUi.state !== "waiting") return undefined;\n    const startedAt = paymentUi.startedAt;\n    const tick = () => {\n      const remaining = Math.max(0, 120 - Math.floor((Date.now() - startedAt) / 1000));\n      setPaymentSecondsLeft(remaining);\n      if (remaining === 0) setPaymentUi(current => current?.startedAt === startedAt ? { ...current, state: "timeout", message: "No M-Pesa confirmation was received within 2 minutes. The request has timed out; check your M-Pesa messages before trying again." } : current);\n    };\n    tick();\n    const timer = window.setInterval(tick, 1000);\n    const poll = window.setInterval(() => loadDashboard().catch(() => {}), 6000);\n    return () => { window.clearInterval(timer); window.clearInterval(poll); };\n  }, [paymentUi, loadDashboard]);\n\n  useEffect(() => {\n    if (!paymentUi || paymentUi.state !== "waiting") return;\n    const payment = subscriptionData.subscriptions?.[0]?.payments?.[0];\n    if (!payment) return;\n    if (["FAILED", "CANCELLED", "EXPIRED", "REJECTED"].includes(payment.status)) {\n      setPaymentUi(current => current?.state === "waiting" ? { ...current, state: "failed", message: payment.failureReason || payment.resultDescription || "The M-Pesa payment was not completed. Please try again." } : current);\n    } else if (["SUCCESS", "PAID", "COMPLETED"].includes(payment.status) || subscriptionData.current?.status === "ACTIVE") {\n      setPaymentUi(current => current?.state === "waiting" ? { ...current, state: "success", message: "Payment confirmed. Your agency subscription is active." } : current);\n    }\n  }, [paymentUi, subscriptionData]);\n\n  async function refreshSubscription() {
+  useEffect(() => {
+    if (!paymentUi || paymentUi.state !== "waiting") return undefined;
+    const startedAt = paymentUi.startedAt;
+    const tick = () => {
+      const remaining = Math.max(0, 120 - Math.floor((Date.now() - startedAt) / 1000));
+      setPaymentSecondsLeft(remaining);
+      if (remaining === 0) setPaymentUi(current => current?.startedAt === startedAt ? { ...current, state: "timeout", message: "No M-Pesa confirmation was received within 2 minutes. The request has timed out; check your M-Pesa messages before trying again." } : current);
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    const poll = window.setInterval(() => loadDashboard().catch(() => {}), 6000);
+    return () => { window.clearInterval(timer); window.clearInterval(poll); };
+  }, [paymentUi, loadDashboard]);
+
+  useEffect(() => {
+    if (!paymentUi || paymentUi.state !== "waiting") return;
+    const payment = subscriptionData.subscriptions?.[0]?.payments?.[0];
+    if (!payment) return;
+    if (["FAILED", "CANCELLED", "EXPIRED", "REJECTED"].includes(payment.status)) {
+      setPaymentUi(current => current?.state === "waiting" ? { ...current, state: "failed", message: payment.failureReason || payment.resultDescription || "The M-Pesa payment was not completed. Please try again." } : current);
+    } else if (["SUCCESS", "PAID", "COMPLETED"].includes(payment.status) || subscriptionData.current?.status === "ACTIVE") {
+      setPaymentUi(current => current?.state === "waiting" ? { ...current, state: "success", message: "Payment confirmed. Your agency subscription is active." } : current);
+    }
+  }, [paymentUi, subscriptionData]);
+
+  async function refreshSubscription() {
     setRefreshing(true);
     setError("");
     try {
@@ -89,7 +114,8 @@ export default function AgencyDashboardPage() {
         method: "POST",
         body: JSON.stringify({ planId: plan.id, phoneNumber }),
       });
-      setNotice(result.message || "M-Pesa request accepted. Check your phone and enter your PIN.");\n      setPaymentUi({ state: "waiting", startedAt: Date.now(), planName: plan.name, message: "Check your phone and enter your M-Pesa PIN to approve the payment." });
+      setNotice(result.message || "M-Pesa request accepted. Check your phone and enter your PIN.");
+      setPaymentUi({ state: "waiting", startedAt: Date.now(), planName: plan.name, message: "Check your phone and enter your M-Pesa PIN to approve the payment." });
       // Daraja callbacks are asynchronous; refresh status automatically while
       // the payment remains pending so the agency does not need to keep tapping.
       await loadDashboard();
