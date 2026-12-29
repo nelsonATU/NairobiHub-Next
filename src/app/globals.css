@@ -2635,3 +2635,27 @@ body{font-family:Arial,Helvetica,sans-serif}
     padding-inline: 8px;
   }
 }
+
+
+/* Video metadata: display views and upload age together below each creator. */
+.nh-video-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.nh-video-posted-time {
+  color: #858591;
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .nh-video-card-meta {
+    justify-content: flex-start;
+  }
+  .nh-video-posted-time {
+    font-size: 10px;
+  }
+}
