@@ -13,6 +13,7 @@ export default function AgencyRegistrationForm({ embedded = false }) {
   const [workingDays, setWorkingDays] = useState([]);
   const [faqItems, setFaqItems] = useState([{ question: "", answer: "" }]);
   const [escorts, setEscorts] = useState([{ name: "", phone: "", image: null }]);
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
   const [createdAgency, setCreatedAgency] = useState(false);
   const [areas, setAreas] = useState([]);
   const [serviceCatalog, setServiceCatalog] = useState([]);
@@ -138,6 +139,10 @@ export default function AgencyRegistrationForm({ embedded = false }) {
     }
     if (suppliedEscorts.length > 20) {
       setError("You can add up to 20 agency escorts during registration.");
+      return;
+    }
+    if (suppliedEscorts.length && !adultConfirmed) {
+      setError("Confirm that every escort profile you submit is for an adult aged 18 or over.");
       return;
     }
     if (servicesError) {
@@ -268,6 +273,7 @@ export default function AgencyRegistrationForm({ embedded = false }) {
             <label className="model-form-field"><span>Profile image (max 2 MB)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => updateEscort(index, "image", event.target.files?.[0] || null)} />{escort.image && <small>{escort.image.name}</small>}</label>
           </div>)}</div>
           <button type="button" className="nh-agency-add-row" onClick={() => setEscorts(current => [...current, { name: "", phone: "", image: null }])} disabled={escorts.length >= 20}>+ Add escort</button>
+          {escorts.some(item => item.name.trim() || item.phone.trim() || item.image) && <label className="model-choice nh-agency-adult-confirm"><input type="checkbox" checked={adultConfirmed} onChange={event => setAdultConfirmed(event.target.checked)} />I confirm every escort profile submitted here belongs to an adult aged 18 or over.</label>}
         </div>
         <div className="model-form-section">
           <h2>Choose your agency banner</h2>
