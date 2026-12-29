@@ -67,18 +67,11 @@ export default function AgencyDashboardPage() {
 
   useEffect(() => {
     if (!paymentUi || !["waiting", "verifying"].includes(paymentUi.state)) return undefined;
-    const startedAt = paymentUi.startedAt;
-    const tick = () => {
-      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
-      if (elapsed >= 120) setPaymentUi(current => current?.startedAt === startedAt && current.state === "waiting"
-        ? { ...current, state: "verifying", message: "We have not received Safaricom's final response yet. If you entered your PIN, your payment may still be processing. Please do not pay again; we are checking the transaction." }
-        : current);
-    };
-    tick();
-    const timer = window.setInterval(tick, 1000);
+    // STK Push prompts and callbacks are asynchronous. Never expire the UI on a
+    // client-side timer: the prompt can arrive late and the callback is authoritative.
     const poll = window.setInterval(() => loadDashboard().catch(() => {}), 6000);
-    return () => { window.clearInterval(timer); window.clearInterval(poll); };
-  }, [paymentUi, loadDashboard]);
+    return () => window.clearInterval(poll);
+  }, [paymentUi?.state, loadDashboard]);
 
   useEffect(() => {
     if (!paymentUi || !["waiting", "verifying"].includes(paymentUi.state)) return;
@@ -130,7 +123,7 @@ export default function AgencyDashboardPage() {
         body: JSON.stringify({ planId: plan.id, phoneNumber }),
       });
       setNotice(result.message || "M-Pesa request accepted. Check your phone and enter your PIN.");
-      setPaymentUi({ state: "waiting", startedAt: Date.now(), planName: plan.name, message: "Check your phone and enter your M-Pesa PIN to approve the payment." });
+      setPaymentUi({ state: "waiting", planName: plan.name, message: "Your M-Pesa request has been sent. The prompt may take a little while to arrive. Keep this page open, check your phone, and approve the request when it appears." });
       // Daraja callbacks are asynchronous; refresh status automatically while
       // the payment remains pending so the agency does not need to keep tapping.
       await loadDashboard();
