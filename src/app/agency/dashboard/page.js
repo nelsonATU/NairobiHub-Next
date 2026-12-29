@@ -105,6 +105,7 @@ export default function AgencyDashboardPage() {
   async function startPayment(plan) {
     setSelectedPlan(plan.id);
     setPaying(true);
+    setPaymentUi({ state: "starting", planName: plan.name, message: "Connecting securely to M-Pesa and sending your payment prompt…" });
     setError("");
     setNotice("");
     try {
@@ -186,18 +187,24 @@ export default function AgencyDashboardPage() {
         </section>
       </div>
     </section>
-    {paymentUi && <div className="agency-payment-overlay" role="presentation">
-      <section className={"agency-payment-dialog " + (paymentUi.state === "success" ? "is-success" : paymentUi.state === "failed" ? "is-failed" : paymentUi.state === "timeout" ? "is-timeout" : "")} role="dialog" aria-modal="true" aria-labelledby="agency-payment-title">
-        <button type="button" className="agency-payment-close" aria-label="Close payment status" onClick={() => setPaymentUi(null)}>×</button>
-        <div className={"agency-payment-animation " + (paymentUi.state === "waiting" || paymentUi.state === "starting" ? "is-animating" : "")}>
-          {paymentUi.state === "waiting" || paymentUi.state === "starting" ? <span className="agency-payment-ring" /> : paymentUi.state === "success" ? "✓" : "!"}
-        </div>
-        <div className="eyebrow">M-PESA AGENCY SUBSCRIPTION</div>
-        <h2 id="agency-payment-title">{paymentUi.state === "waiting" ? "Waiting for M-Pesa confirmation" : paymentUi.state === "success" ? "Payment successful" : paymentUi.state === "timeout" ? "Payment request timed out" : "Payment could not be completed"}</h2>
-        <p>{paymentUi.message}</p>
-        {paymentUi.state === "waiting" && <small className="agency-payment-hint">Check your phone and enter your M-Pesa PIN. This request will expire automatically if no confirmation is received.</small>}
-        <button type="button" className="button primary agency-payment-action" onClick={async () => { setPaymentUi(null); if (paymentUi.state === "success" || paymentUi.state === "timeout") await refreshSubscription(); }}>{paymentUi.state === "waiting" ? "Close and check later" : paymentUi.state === "success" ? "Continue to dashboard" : "Close"}</button>
-      </section>
+    {paymentUi && <div className="nh-payment-overlay" role="dialog" aria-modal="true" aria-live="polite" aria-label="M-Pesa payment status">
+      <div className="nh-payment-dialog">
+        <div className="nh-payment-orbit"><span></span><span></span><span></span><div className="nh-payment-phone">KSh</div></div>
+        <div className="eyebrow">SECURE M-PESA CHECKOUT</div>
+        <h2>{paymentUi.state === "starting" ? "Starting your payment" : paymentUi.state === "waiting" ? "Complete payment on your phone" : paymentUi.state === "success" ? "Payment confirmed" : paymentUi.state === "timeout" ? "Payment request timed out" : "Payment could not be completed"}</h2>
+        <p>{paymentUi.state === "starting" ? "Connecting securely to M-Pesa and sending your payment prompt…" : paymentUi.message}</p>
+        {(paymentUi.state === "starting" || paymentUi.state === "waiting") && <>
+          <div className="nh-payment-steps">
+            <div className="is-complete"><span>✓</span><small>Request sent</small></div>
+            <div className={paymentUi.state === "waiting" ? "is-current" : ""}><span className="nh-payment-step-dot"></span><small>Waiting for PIN</small></div>
+            <div><span className="nh-payment-step-dot"></span><small>Confirming</small></div>
+          </div>
+          <div className="nh-payment-progress"><span></span></div>
+          <small className="nh-payment-footnote">Do not close this page. Your agency activates after Safaricom confirms the transaction.</small>
+        </>}
+        {paymentUi.state === "timeout" && <small className="nh-payment-footnote">No confirmation was received within 2 minutes. Check your M-Pesa messages before trying again.</small>}
+        <button type="button" className="button outline" onClick={async () => { const state = paymentUi.state; setPaymentUi(null); if (state === "success" || state === "timeout") await refreshSubscription(); }}>{paymentUi.state === "waiting" || paymentUi.state === "starting" ? "Close status" : "Continue"}</button>
+      </div>
     </div>}
   </main>;
 }
