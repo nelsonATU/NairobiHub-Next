@@ -2710,3 +2710,26 @@ body{font-family:Arial,Helvetica,sans-serif}
 .nh-agency-lightbox-content a{color:#fff!important;font-size:14px;font-weight:700}
 @media(max-width:850px){.nh-agency-escort-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nh-agency-video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.nh-agency-page{padding:18px 12px 60px}.nh-agency-escort-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nh-agency-escort-copy{padding:9px}.nh-agency-escort-copy strong{font-size:12px}.nh-agency-escort-copy a{font-size:11px}.nh-agency-section>.section-heading h2{font-size:19px}.nh-agency-reviews{grid-template-columns:1fr}.nh-agency-video-grid{grid-template-columns:1fr}.nh-agency-banner{aspect-ratio:16/6;min-height:110px}.nh-agency-lightbox{padding:12px}}
+
+/* Agency community comments, text reviews and expanded FAQ */
+.nh-agency-community-intro{margin:-4px 0 16px;color:#74747d;font-size:13px;line-height:1.6}
+.nh-agency-feedback-form{display:grid;gap:13px;padding:18px;margin:14px 0 20px;border:1px solid #e6e6eb;border-radius:12px;background:#fafafd}
+.nh-agency-feedback-form h3{margin:0;font-size:16px}
+.nh-agency-feedback-form label{display:grid;gap:7px;color:#4b4b54;font-size:12px;font-weight:650}
+.nh-agency-feedback-form input,.nh-agency-feedback-form textarea,.nh-agency-feedback-form select{width:100%;padding:11px 12px;border:1px solid #dedee5;border-radius:7px;background:#fff;color:#25252d;font:inherit;font-size:13px}
+.nh-agency-feedback-form textarea{resize:vertical;line-height:1.55}
+.nh-agency-feedback-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nh-agency-feedback-form button{justify-self:start;padding:11px 17px;border:0;border-radius:7px;background:#d81b60;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
+.nh-agency-feedback-form button:disabled{opacity:.55;cursor:not-allowed}
+.nh-agency-feedback-list{display:grid;gap:11px}
+.nh-agency-feedback-list>article{padding:15px;border:1px solid #e8e8ed;border-radius:10px;background:#fff}
+.nh-agency-feedback-byline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nh-agency-feedback-byline strong{font-size:13px}
+.nh-agency-feedback-byline small{color:#858591;font-size:10px}
+.nh-agency-feedback-list article h3{margin:10px 0 5px;font-size:14px}
+.nh-agency-feedback-list article>p,.nh-agency-feedback-reply p{margin:8px 0 0;color:#62626e;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.nh-agency-feedback-reply{margin:12px 0 0 14px;padding:10px 12px;border-left:3px solid #f1bfd2;background:#fff7fa}
+.nh-agency-feedback-reply strong{font-size:11px}
+.nh-agency-feedback-error{color:#b42318;font-size:12px}
+.nh-agency-feedback-success{color:#187344;font-size:12px}
+@media(max-width:560px){.nh-agency-feedback-fields{grid-template-columns:1fr}.nh-agency-feedback-form{padding:13px}}
