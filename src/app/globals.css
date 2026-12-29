@@ -2785,3 +2785,8 @@ body{font-family:Arial,Helvetica,sans-serif}
 .agency-card-whatsapp{background:#168b51}
 @media(max-width:640px){.agency-grid{grid-template-columns:minmax(0,1fr);gap:14px}.agency-card-banner{aspect-ratio:16/6}.agency-card-content{padding:14px 15px 12px}.agency-card-contact-actions{padding:0 14px 14px;gap:8px}.agency-card-contact-button{min-height:43px;font-size:12px}}
 @media(max-width:360px){.agency-card-contact-button{gap:5px;padding-inline:6px;font-size:11px}.agency-card-contact-button svg{width:15px;height:15px;flex-basis:15px}}
+
+
+/* Stack agency contact actions at full card width */
+.agency-card-contact-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%;box-sizing:border-box}
+.agency-card-contact-button{width:100%;box-sizing:border-box;min-height:46px}
