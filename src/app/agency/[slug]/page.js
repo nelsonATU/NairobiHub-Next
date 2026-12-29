@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "@/lib/api";
 
 function formatDay(value) {
-  return String(value || "").replace(/_/g, " ").toLowerCase().replace(/\\b\\w/g, letter => letter.toUpperCase());
+  return String(value || "").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
 }
 
 export default function AgencyPage() {
