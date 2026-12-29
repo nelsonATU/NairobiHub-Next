@@ -209,7 +209,7 @@ export default function AgencyRegistrationForm({ embedded = false }) {
   }
 
   if (createdAgency) {
-    const createdNotice = <section className="auth-card wide"><h1>Agency created</h1><p>Your agency has been registered. Any escort profiles not completed during setup can be added from the agency dashboard.</p><Link className="button primary" href="/agency/dashboard">Open agency dashboard</Link></section>;
+    const createdNotice = <section className="auth-card wide"><h1>Agency created</h1><p>Your agency has been registered. Any escort profiles not completed during setup can be added from the agency dashboard.</p>{error && <p className="model-form-error" role="alert">{error}</p>}<Link className="button primary" href="/agency/dashboard">Open agency dashboard</Link></section>;
     return embedded ? createdNotice : <main className="page-content">{createdNotice}</main>;
   }
   if (loading) return embedded ? <div className="empty-state">Checking your account...</div> : <main className="page-content"><div className="empty-state">Checking your account...</div></main>;
