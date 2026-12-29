@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Eye, Play, Volume2, VolumeX } from "lucide-react";
+import { Eye, Play } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
 function formatViews(value) {
@@ -12,7 +12,27 @@ function formatViews(value) {
   return count.toLocaleString();
 }
 
-function VideoCard({ video, muted, onView }) {
+function formatPostedTime(value) {
+  if (!value) return "";
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return "";
+  const elapsed = Math.max(0, Date.now() - timestamp);
+  const minutes = Math.floor(elapsed / 60000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return minutes + " " + (minutes === 1 ? "minute" : "minutes") + " ago";
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours + " " + (hours === 1 ? "hour" : "hours") + " ago";
+  const days = Math.floor(hours / 24);
+  if (days < 7) return days + " " + (days === 1 ? "day" : "days") + " ago";
+  const weeks = Math.floor(days / 7);
+  if (weeks < 5) return weeks + " " + (weeks === 1 ? "week" : "weeks") + " ago";
+  const months = Math.floor(days / 30);
+  if (months < 12) return months + " " + (months === 1 ? "month" : "months") + " ago";
+  const years = Math.floor(days / 365);
+  return years + " " + (years === 1 ? "year" : "years") + " ago";
+}
+
+function VideoCard({ video, onView }) {
   const videoRef = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -22,9 +42,6 @@ function VideoCard({ video, muted, onView }) {
     ? "/agency/" + video.agency.slug
     : "/escort/" + video.slug;
 
-  useEffect(() => {
-    if (videoRef.current) videoRef.current.muted = muted;
-  }, [muted]);
 
   return (
     <article className="nh-video-card">
@@ -32,7 +49,6 @@ function VideoCard({ video, muted, onView }) {
         <video
           ref={videoRef}
           src={video.url}
-          muted={muted}
           loop
           playsInline
           preload="metadata"
@@ -57,9 +73,12 @@ function VideoCard({ video, muted, onView }) {
             <strong>{creatorName}</strong>
           </span>
         </Link>
-        <span className="nh-video-views" title={Number(video.viewCount || 0).toLocaleString() + " views"}>
-          <Eye size={16} /> {formatViews(video.viewCount)} views
-        </span>
+        <div className="nh-video-card-meta">
+          <span className="nh-video-views" title={Number(video.viewCount || 0).toLocaleString() + " views"}>
+            <Eye size={16} /> {formatViews(video.viewCount)} views
+          </span>
+          {formatPostedTime(video.createdAt) && <time className="nh-video-posted-time" dateTime={video.createdAt}>{formatPostedTime(video.createdAt)}</time>}
+        </div>
       </div>
     </article>
   );
@@ -72,7 +91,6 @@ export default function ReelsFeed() {
   const [loading, setLoading] = useState(true);
   const [loadingPage, setLoadingPage] = useState(false);
   const [error, setError] = useState("");
-  const [muted, setMuted] = useState(true);
   const counted = useRef(new Set());
 
   const loadPage = useCallback(async (nextPage) => {
@@ -145,10 +163,6 @@ export default function ReelsFeed() {
           <h1>Videos</h1>
           <p>Watch videos from active models and subscribed agencies across Kenya.</p>
         </div>
-        <button type="button" className="nh-video-sound-toggle" onClick={() => setMuted(value => !value)}>
-          {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-          {muted ? "Muted" : "Sound on"}
-        </button>
       </header>
       {loading ? <div className="empty-state">Loading videos…</div>
         : error && videos.length === 0 ? <div className="empty-state" role="alert">{error}</div>
@@ -157,7 +171,7 @@ export default function ReelsFeed() {
         ) : (
           <>
             <section className="nh-videos-grid" aria-label="Videos" aria-busy={loadingPage}>
-              {videos.map(video => <VideoCard key={video.id} video={video} muted={muted} onView={countView} />)}
+              {videos.map(video => <VideoCard key={video.id} video={video} onView={countView} />)}
             </section>
             {error && <p role="alert">{error}</p>}
             {totalPages > 1 && (
