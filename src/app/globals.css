@@ -2733,3 +2733,11 @@ body{font-family:Arial,Helvetica,sans-serif}
 .nh-agency-feedback-error{color:#b42318;font-size:12px}
 .nh-agency-feedback-success{color:#187344;font-size:12px}
 @media(max-width:560px){.nh-agency-feedback-fields{grid-template-columns:1fr}.nh-agency-feedback-form{padding:13px}}
+
+/* Agency registration: operational details, FAQs and initial escort cards */
+.nh-agency-setup-faqs,.nh-agency-setup-escorts{display:grid;gap:12px}
+.nh-agency-setup-faq,.nh-agency-setup-escort{display:grid;gap:12px;padding:15px;border:1px solid #e5e5eb;border-radius:10px;background:#fbfbfd}
+.nh-agency-setup-escort-heading{display:flex;align-items:center;justify-content:space-between}
+.nh-agency-add-row,.nh-agency-remove-row{justify-self:start;border:0;background:transparent;color:#c2185b;font-size:12px;font-weight:700;cursor:pointer;padding:5px 0}
+.nh-agency-add-row:disabled{opacity:.45;cursor:not-allowed}
+.agency-working-days{margin-top:8px}
