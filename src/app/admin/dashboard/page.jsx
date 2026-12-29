@@ -31,7 +31,9 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
-  const [planForm, setPlanForm] = useState({ name: "", priceKsh: "", durationDays: "30", maxActiveAdverts: "1", maxGalleryImages: "10", maxVideos: "5", priority: "0" });
+  const emptyPlanForm = { id: "", name: "", slug: "", description: "", priceKsh: "", durationDays: "30", maxActiveAdverts: "1", maxGalleryImages: "10", maxVideos: "5", featuredPlacement: false, agencyOnly: false, priority: "0", sortOrder: "0", features: "", isActive: true };
+  const [planForm, setPlanForm] = useState(emptyPlanForm);
+  const [planFilter, setPlanFilter] = useState("all");
   const [mpesaStatus, setMpesaStatus] = useState(null);
   const [mpesaForm, setMpesaForm] = useState({ environment: "sandbox", consumerKey: "", consumerSecret: "", shortcode: "", passkey: "", callbackUrl: "", callbackToken: "" });
 
