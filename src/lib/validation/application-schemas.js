@@ -35,6 +35,12 @@ export const agencySchema = z.object({
   description: z.string().trim().max(500, "Agency description must be 500 characters or fewer.").optional().default(""),
   areaId: z.string().trim().min(1, "Select an area from the location directory."),
   bannerImageUrl: z.string().url("Upload an agency banner image before continuing."),
+  services: z.array(z.string().trim().min(1).max(80)).max(40).optional().default([]),
+  workingDays: z.array(z.enum(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])).max(7).optional().default([]),
+  faqs: z.array(z.object({
+    question: z.string().trim().min(1).max(160),
+    answer: z.string().trim().min(1).max(600),
+  })).max(10).optional().default([]),
 });
 
 export const escortStepFields = [
