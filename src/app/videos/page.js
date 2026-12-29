@@ -1,11 +1,10 @@
-import { profiles } from "../../data/site-data";
-import ReelsFeed from "../../components/ReelsFeed";
+import ReelsFeed from "@/components/ReelsFeed";
 
 export const metadata = {
-  title: "Reels | NairobiHub",
-  description: "Watch short profile videos and reels from across Kenya.",
+  title: "Videos | NairobiHub",
+  description: "Watch videos from active independent models and subscribed agencies across Kenya.",
 };
 
 export default function Videos() {
-  return <ReelsFeed profiles={profiles} />;
+  return <ReelsFeed />;
 }
