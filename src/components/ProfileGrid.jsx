@@ -71,7 +71,7 @@ export default function ProfileGrid({county,favouritesOnly=false,showLocationSeo
     apiRequest("/listings?includeInactive=true").then(result=>{
       if(!active)return;
       const items=Array.isArray(result)?result:Array.isArray(result?.listings)?result.listings:[];
-      setLiveListings(items.map(normalizeListing));
+      setLiveListings(items.filter(listing=>!listing.agencyId && !listing.agency?.id).map(normalizeListing));
     }).catch(error=>{if(active)setLoadError(error.message||"Unable to load current listings.");})
       .finally(()=>{if(active)setLoading(false)});
     return()=>{active=false;};
