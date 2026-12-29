@@ -2659,3 +2659,54 @@ body{font-family:Arial,Helvetica,sans-serif}
     font-size: 10px;
   }
 }
+
+
+/* Public agency profile */
+.nh-agency-page{max-width:1180px;margin:0 auto;padding:28px 22px 80px;color:#25252d}
+.nh-agency-banner{width:100%;aspect-ratio:16/5;max-height:340px;min-height:145px;overflow:hidden;border-radius:15px;margin:0 0 24px;background:#f2f2f4}
+.nh-agency-banner img{display:block;width:100%;height:100%;object-fit:cover}
+.nh-agency-profile-header{padding:8px 0 24px;border-bottom:1px solid #ececf0}
+.nh-agency-profile-header h1{margin:7px 0;font-size:clamp(28px,4vw,42px);line-height:1.15}
+.nh-agency-location,.nh-agency-description{color:#70707c;line-height:1.7}
+.nh-agency-call{display:inline-flex;margin:8px 0;padding:10px 15px;border-radius:8px;background:#d81b60;color:#fff!important;text-decoration:none;font-size:13px;font-weight:750}
+.nh-agency-rating-summary,.nh-agency-review-summary{display:flex;align-items:center;gap:10px;margin-top:14px;color:#70707c;font-size:12px}
+.nh-agency-rating-summary>strong,.nh-agency-review-summary>strong{font-size:24px;color:#25252d}
+.nh-agency-stars{color:#e4a329;letter-spacing:1px}
+.nh-agency-section{margin:30px 0}
+.nh-agency-section>.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.nh-agency-section>.section-heading h2{margin:0;font-size:22px}
+.nh-agency-section>.section-heading>span{color:#858591;font-size:12px}
+.nh-agency-tags{display:flex;flex-wrap:wrap;gap:8px}
+.nh-agency-tags span{padding:8px 12px;border-radius:999px;background:#fff2f7;border:1px solid #f1c6d7;color:#a3154d;font-size:12px;font-weight:650}
+.nh-agency-muted{color:#858591;font-size:13px}
+.nh-agency-escort-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.nh-agency-escort-card{min-width:0;overflow:hidden;border:1px solid #e7e7ec;border-radius:12px;background:#fff}
+.nh-agency-escort-image{display:block;width:100%;padding:0;border:0;background:#f2f2f4;cursor:zoom-in;aspect-ratio:4/5;overflow:hidden}
+.nh-agency-escort-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
+.nh-agency-escort-image:hover img{transform:scale(1.025)}
+.nh-agency-escort-copy{display:grid;gap:6px;padding:11px}
+.nh-agency-escort-copy strong{font-size:14px}
+.nh-agency-escort-copy a,.nh-agency-video-card a{color:#c2185b!important;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.nh-agency-video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.nh-agency-video-card{overflow:hidden;border:1px solid #e7e7ec;border-radius:12px;background:#fff}
+.nh-agency-video-card video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#111}
+.nh-agency-video-card>div{display:grid;gap:6px;padding:11px}
+.nh-agency-video-card strong{font-size:13px}
+.nh-agency-reviews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.nh-agency-reviews article{padding:15px;border:1px solid #e8e8ed;border-radius:10px;background:#fff}
+.nh-agency-reviews article>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px}
+.nh-agency-reviews h3{margin:10px 0 5px;font-size:14px}
+.nh-agency-reviews p{margin:7px 0;color:#62626e;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.nh-agency-reviews small{color:#858591;font-size:10px}
+.nh-agency-faq details{padding:14px 2px;border-bottom:1px solid #e9e9ed}
+.nh-agency-faq summary{cursor:pointer;font-size:14px;font-weight:700}
+.nh-agency-faq details p{margin:10px 0 0;color:#686875;font-size:13px;line-height:1.6}
+.nh-agency-lightbox{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:rgba(10,10,15,.94)}
+.nh-agency-lightbox-close{position:absolute;top:16px;right:20px;width:44px;height:44px;border:1px solid #ffffff70;border-radius:50%;background:#ffffff18;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.nh-agency-lightbox-content{display:grid;justify-items:center;gap:13px;max-width:min(92vw,900px);max-height:92vh}
+.nh-agency-lightbox-content img{display:block;max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
+.nh-agency-lightbox-content>div{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;color:#fff}
+.nh-agency-lightbox-content strong{font-size:17px}
+.nh-agency-lightbox-content a{color:#fff!important;font-size:14px;font-weight:700}
+@media(max-width:850px){.nh-agency-escort-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nh-agency-video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.nh-agency-page{padding:18px 12px 60px}.nh-agency-escort-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nh-agency-escort-copy{padding:9px}.nh-agency-escort-copy strong{font-size:12px}.nh-agency-escort-copy a{font-size:11px}.nh-agency-section>.section-heading h2{font-size:19px}.nh-agency-reviews{grid-template-columns:1fr}.nh-agency-video-grid{grid-template-columns:1fr}.nh-agency-banner{aspect-ratio:16/6;min-height:110px}.nh-agency-lightbox{padding:12px}}
