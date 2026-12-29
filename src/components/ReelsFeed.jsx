@@ -14,7 +14,6 @@ function formatViews(value) {
 
 function VideoCard({ video, muted, onView }) {
   const videoRef = useRef(null);
-  const sentView = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const isAgency = Boolean(video.agency);
