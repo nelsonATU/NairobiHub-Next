@@ -17,6 +17,7 @@ export default function SubscriptionPlansAdminPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [planFilter, setPlanFilter] = useState("all");
 
   async function load() {
     const result = await apiRequest("/subscriptions/admin/plans");
@@ -39,6 +40,11 @@ export default function SubscriptionPlansAdminPage() {
   }, [router]);
 
   const update = (key, value) => setForm(current => ({ ...current, [key]: value }));
+  const visiblePlans = plans.filter(plan => planFilter === "all" || (planFilter === "agency" ? plan.agencyOnly : !plan.agencyOnly));
+  function createAgencyPlan() {
+    setForm({ ...empty, agencyOnly: true, name: "Agency Starter", slug: "agency-starter", maxActiveAdverts: "5", maxGalleryImages: "10", maxVideos: "3", features: "Agency-managed adverts\\nAgency pays for member listings\\n30-day subscription" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   function edit(plan) {
     setForm({
       id: plan.id, name: plan.name, slug: plan.slug, description: plan.description || "",
@@ -74,7 +80,7 @@ export default function SubscriptionPlansAdminPage() {
   if (loading) return <main className="page-content"><div className="empty-state">Loading plans...</div></main>;
   return <main className="page-content admin-plan-page">\n    <p><a href="/admin/users">User management</a></p>
     <div className="eyebrow">ADMINISTRATION</div>
-    <h1>Advert subscription plans</h1>
+    <h1>Subscription plans</h1>
     <p className="lead">Configure pricing, duration, advert limits and placement benefits. Mark a plan as agency-only to keep it separate from individual model checkout. Changes apply to future purchases; existing subscriptions retain their original expiry date.</p>
     {message && <p className="model-form-error" role="status">{message}</p>}
     <form className="admin-plan-form" onSubmit={submit}>
@@ -98,8 +104,9 @@ export default function SubscriptionPlansAdminPage() {
       </div>
       <div className="model-form-actions"><button className="button primary" disabled={saving}>{saving ? "Saving..." : form.id ? "Save changes" : "Create plan"}</button>{form.id && <button type="button" className="button" onClick={() => setForm(empty)}>Cancel edit</button>}</div>
     </form>
-    <section className="admin-plan-list"><h2>Configured plans ({plans.length})</h2>
-      {plans.length === 0 ? <p>No plans configured yet. Create your first plan above.</p> : plans.map(plan => <article key={plan.id}>
+    <section className="admin-plan-list"><h2>Manage subscription plans ({visiblePlans.length})</h2>
+      <div className="model-form-actions" style={{ justifyContent: "flex-start", marginBottom: 16 }}><button type="button" className={"button " + (planFilter === "all" ? "primary" : "")} onClick={() => setPlanFilter("all")}>All plans ({plans.length})</button><button type="button" className={"button " + (planFilter === "individual" ? "primary" : "")} onClick={() => setPlanFilter("individual")}>Individual ({plans.filter(plan => !plan.agencyOnly).length})</button><button type="button" className={"button " + (planFilter === "agency" ? "primary" : "")} onClick={() => setPlanFilter("agency")}>Agency ({plans.filter(plan => plan.agencyOnly).length})</button><button type="button" className="button primary" onClick={createAgencyPlan}>Create agency plan</button></div>
+      {visiblePlans.length === 0 ? <p>No {planFilter === "all" ? "" : planFilter + " "}plans configured yet. Use the form above to create one.</p> : visiblePlans.map(plan => <article key={plan.id}>
         <div><h3>{plan.name} <span>{plan.isActive ? "Active" : "Disabled"}{plan.agencyOnly ? " · Agency" : " · Individual"}</span></h3><p>Ksh {Number(plan.priceKsh).toLocaleString()} · {plan.durationDays} days · {plan.maxActiveAdverts} adverts · {plan.maxGalleryImages} photos · {plan.maxVideos} videos</p><small>{plan.description}</small></div>
         <button type="button" className="button" onClick={() => edit(plan)}>Edit</button>
       </article>)}
