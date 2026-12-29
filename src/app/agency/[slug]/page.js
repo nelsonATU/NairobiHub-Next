@@ -98,7 +98,8 @@ export default function AgencyPage() {
 
   const location = [agency.area, agency.county].filter(Boolean).join(", ");
   const agencyPhone = String(agency.phone || "").trim();
-  const whatsappNumber = agencyPhone.replace(/\\D/g, "");
+  const rawWhatsappNumber = agencyPhone.replace(/\\D/g, "");
+  const whatsappNumber = rawWhatsappNumber.startsWith("0") ? `254${rawWhatsappNumber.slice(1)}` : rawWhatsappNumber.startsWith("+" ) ? rawWhatsappNumber.slice(1) : rawWhatsappNumber;
   const whatsappUrl = whatsappNumber ? `https://wa.me/${whatsappNumber}` : "";
   const generatedFaqs = [
     { question: "How can I contact this agency?", answer: agency.phone ? `Call the agency directly on ${agency.phone}.` : "The agency has not published a contact number yet." },
