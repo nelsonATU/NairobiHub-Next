@@ -98,7 +98,7 @@ export default function AgencyPage() {
 
   const location = [agency.area, agency.county].filter(Boolean).join(", ");
   const agencyPhone = String(agency.phone || "").trim();
-  const rawWhatsappNumber = agencyPhone.replace(/\\D/g, "");
+  const rawWhatsappNumber = agencyPhone.replace(/\D/g, "");
   const whatsappNumber = rawWhatsappNumber.startsWith("0") ? `254${rawWhatsappNumber.slice(1)}` : rawWhatsappNumber.startsWith("+" ) ? rawWhatsappNumber.slice(1) : rawWhatsappNumber;
   const whatsappUrl = whatsappNumber ? `https://wa.me/${whatsappNumber}` : "";
   const generatedFaqs = [
@@ -121,8 +121,8 @@ export default function AgencyPage() {
       <h1>{agency.name}</h1>
       {location && <p className="nh-agency-location">{location}</p>}
       {agencyPhone && <div className="nh-agency-contact-actions">
-        <a className="nh-agency-contact-button nh-agency-contact-call" href={`tel:${agencyPhone}`}><Phone size={18} aria-hidden="true" /><span>Call agency</span></a>
-        {whatsappUrl && <a className="nh-agency-contact-button nh-agency-contact-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" /><span>WhatsApp</span></a>}
+        <a className="nh-agency-contact-button nh-agency-contact-call" href={`tel:${agencyPhone}`}><Phone size={18} aria-hidden="true" /><span>{agencyPhone}</span></a>
+        {whatsappUrl && <a className="nh-agency-contact-button nh-agency-contact-whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" /><span>What’s App</span></a>}
       </div> }
       {agency.description && <p className="nh-agency-description">{agency.description}</p>}
     </header>
