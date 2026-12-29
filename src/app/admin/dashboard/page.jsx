@@ -106,11 +106,45 @@ export default function AdminDashboardPage() {
 
   async function createPlan(event) {
     event.preventDefault();
-    const body = { ...planForm, priceKsh: Number(planForm.priceKsh), durationDays: Number(planForm.durationDays), maxActiveAdverts: Number(planForm.maxActiveAdverts), maxGalleryImages: Number(planForm.maxGalleryImages), maxVideos: Number(planForm.maxVideos), priority: Number(planForm.priority), isActive: true };
-    await act("create-plan", () => apiRequest("/v1/subscriptions/admin/plans", { method: "POST", body: JSON.stringify(body) }), "Subscription plan created.");
-    setPlanForm({ name: "", priceKsh: "", durationDays: "30", maxActiveAdverts: "1", maxGalleryImages: "10", maxVideos: "5", priority: "0" });
+    const body = {
+      name: planForm.name.trim(),
+      slug: planForm.slug.trim() || planForm.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      description: planForm.description,
+      priceKsh: Number(planForm.priceKsh),
+      durationDays: Number(planForm.durationDays),
+      maxActiveAdverts: Number(planForm.maxActiveAdverts),
+      maxGalleryImages: Number(planForm.maxGalleryImages),
+      maxVideos: Number(planForm.maxVideos),
+      featuredPlacement: Boolean(planForm.featuredPlacement),
+      agencyOnly: Boolean(planForm.agencyOnly),
+      priority: Number(planForm.priority),
+      sortOrder: Number(planForm.sortOrder),
+      features: planForm.features.split("\n").map((item) => item.trim()).filter(Boolean),
+      isActive: Boolean(planForm.isActive),
+    };
+    const editing = Boolean(planForm.id);
+    const requestUrl = editing ? "/v1/subscriptions/admin/plans/" + planForm.id : "/v1/subscriptions/admin/plans";
+    await act(editing ? "edit-plan-" + planForm.id : "create-plan", () => apiRequest(requestUrl, { method: editing ? "PATCH" : "POST", body: JSON.stringify(body) }), editing ? "Subscription plan updated." : "Subscription plan created.");
+    setPlanForm(emptyPlanForm);
   }
 
+  function editPlan(plan) {
+    setPlanForm({
+      id: plan.id, name: plan.name || "", slug: plan.slug || "", description: plan.description || "",
+      priceKsh: String(plan.priceKsh ?? ""), durationDays: String(plan.durationDays ?? 30),
+      maxActiveAdverts: String(plan.maxActiveAdverts ?? 1), maxGalleryImages: String(plan.maxGalleryImages ?? 10),
+      maxVideos: String(plan.maxVideos ?? 5), featuredPlacement: Boolean(plan.featuredPlacement),
+      agencyOnly: Boolean(plan.agencyOnly), priority: String(plan.priority ?? 0),
+      sortOrder: String(plan.sortOrder ?? 0), features: (plan.features || []).join("\n"),
+      isActive: Boolean(plan.isActive),
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function startAgencyPlan() {
+    setPlanForm({ ...emptyPlanForm, name: "Agency Starter", slug: "agency-starter", description: "For agencies managing a small team of listings.", priceKsh: "3000", maxActiveAdverts: "5", maxGalleryImages: "10", maxVideos: "3", agencyOnly: true, features: "Agency-managed adverts\nAgency pays for member listings\n30-day subscription", sortOrder: "10" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   async function saveMpesaSettings(event) {
     event.preventDefault();
