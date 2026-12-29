@@ -2741,3 +2741,13 @@ body{font-family:Arial,Helvetica,sans-serif}
 .nh-agency-add-row,.nh-agency-remove-row{justify-self:start;border:0;background:transparent;color:#c2185b;font-size:12px;font-weight:700;cursor:pointer;padding:5px 0}
 .nh-agency-add-row:disabled{opacity:.45;cursor:not-allowed}
 .agency-working-days{margin-top:8px}
+
+
+/* Agency profile contact actions */
+.nh-agency-contact-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.nh-agency-contact-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:11px 18px;border-radius:9px;text-decoration:none!important;font-size:13px;font-weight:750;transition:transform .15s ease,filter .15s ease}
+.nh-agency-contact-button:hover{transform:translateY(-1px);filter:brightness(.96)}
+.nh-agency-contact-button svg{width:18px;height:18px;flex:0 0 18px}
+.nh-agency-contact-call{background:#d81b60;color:#fff!important;border:1px solid #d81b60}
+.nh-agency-contact-whatsapp{background:#168b50;color:#fff!important;border:1px solid #168b50}
+@media(max-width:560px){.nh-agency-contact-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nh-agency-contact-button{padding:10px 8px;font-size:12px}}
