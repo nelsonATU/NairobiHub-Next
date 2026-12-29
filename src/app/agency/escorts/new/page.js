@@ -1,7 +1,5 @@
-"use client";
-
-import DirectoryEntityForm from "@/components/forms/DirectoryEntityForm";
+import AgencyEscortForm from "@/components/AgencyEscortForm";
 
 export default function AgencyAddEscortPage() {
-  return <DirectoryEntityForm mode="agency-escort" />;
+  return <AgencyEscortForm />;
 }

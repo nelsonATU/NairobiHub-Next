@@ -32,7 +32,7 @@ export async function POST(request) {
           throw new Error("Invalid agency banner upload path.");
         }
         return {
-          allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
+          allowedContentTypes: ["image/jpeg", "image/png", "image/webp", "image/svg+xml"],
           maximumSizeInBytes: 5 * 1024 * 1024,
           addRandomSuffix: true,
           tokenPayload: JSON.stringify({ purpose: "agency-banner" }),

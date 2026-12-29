@@ -44,7 +44,7 @@ function normalizeListing(listing){
     tier:tierForListing(listing),advertStatus:isActive?"ACTIVE":"INACTIVE",isLiveListing:true
   };
 }
-export default function ProfileGrid({county,favouritesOnly=false}){
+export default function ProfileGrid({county,favouritesOnly=false,showLocationSeo=true}){
   const [layout,setLayout]=useState("2");
   const [category,setCategory]=useState("all");
   const [selectedCounty,setSelectedCounty]=useState(county||"all");
@@ -68,7 +68,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
     let active=true;
     setLoading(true);
     setLoadError("");
-    apiRequest("/listings").then(result=>{
+    apiRequest("/listings?includeInactive=true").then(result=>{
       if(!active)return;
       const items=Array.isArray(result)?result:Array.isArray(result?.listings)?result.listings:[];
       setLiveListings(items.map(normalizeListing));
@@ -90,8 +90,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
   },[activeCountyRecord?.slug]);
   const filteredProfiles=useMemo(()=>{
     const result=allProfiles.filter(profile=>{
-      return profile.advertStatus==="ACTIVE"
-        && (!(county||selectedCounty!=="all")||String(profile.county||"").toLowerCase()===(selectedCounty!=="all"?selectedCounty:county).toLowerCase())
+      return (!(county||selectedCounty!=="all")||String(profile.county||"").toLowerCase()===(selectedCounty!=="all"?selectedCounty:county).toLowerCase())
         && (!selectedArea.trim()||String(profile.area||"").toLowerCase().includes(selectedArea.trim().toLowerCase()))
         && matchesCategory(profile,category)
         && (!favouritesOnly||favouriteIds.includes(profile.id));
@@ -125,7 +124,7 @@ export default function ProfileGrid({county,favouritesOnly=false}){
     </div>):!loading&&!loadError&&favouritesOnly?<div className="eros-filter-empty">
       <h3>No saved profiles yet</h3><p>Save profiles using the heart icon and they will appear here.</p><button type="button" onClick={clearFilters}>Browse profiles</button>
     </div>:null}
-    {!loading&&!loadError&&!favouritesOnly&&<section className="directory-location-intro" aria-labelledby="directory-location-heading">
+    {showLocationSeo&&!loading&&!loadError&&!favouritesOnly&&<section className="directory-location-intro" aria-labelledby="directory-location-heading">
       <h2 id="directory-location-heading">Welcome to {seoLocation}, Kenya escorts and call girls directory.</h2>
       <p>Are you an escort in {seoLocation}? Create your NairobiHub profile today and get listed in the local directory.</p>
       <p><strong>VIP listings</strong> receive priority placement in the {seoLocation} directory and a VIP badge on the profile for greater visibility.</p>

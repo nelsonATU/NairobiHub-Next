@@ -11,6 +11,7 @@ import "react-easy-crop/react-easy-crop.css";
 import "./cropper-responsive.css";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import AgencyRegistrationForm from "@/components/forms/AgencyRegistrationForm";
 
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
@@ -21,7 +22,7 @@ const initial = {
   gender: "WOMAN", orientation: "STRAIGHT", interestedIn: "EVERYONE", age: "",
   heightCm: "", weightKg: "", bodyType: "Medium build", nationality: "Kenyan",
   phone: "", whatsapp: "", county: "", area: "", areaId: "", serviceIds: [], meetingOptions: ["INCALL", "OUTCALL"], incallRate: "", outcallRate: "", workingDays: [],
-  workingHours: "", profilePhotoUrl: "", galleryImageUrls: [], introVideoUrl: "", agencyName: "", agencyEmail: "", agencyDescription: "",
+  workingHours: "", profilePhotoUrl: "", galleryImageUrls: [], introVideoUrl: "",
 };
 
 
@@ -338,9 +339,8 @@ export default function JoinAsModelPage() {
         serviceIds: form.serviceIds,
         workingDays: form.workingDays,
       };
-      if (!payload.agencyEmail) delete payload.agencyEmail;
       await apiRequest("/auth/become-model", { method: "POST", body: JSON.stringify(payload) });
-      window.location.assign(form.listingType === "AGENCY" ? "/agency/dashboard" : "/model/dashboard");
+      window.location.assign("/model/dashboard");
     } catch (err) {
       setError(err.message || "We could not create your model profile. Please check the form and try again.");
       setSubmitting(false);
@@ -352,6 +352,22 @@ export default function JoinAsModelPage() {
   if (loading) return <main className="page-content"><div className="empty-state">Checking your account...</div></main>;
   if (!user) return <main className="page-content"><section className="auth-card wide model-apply-card"><h1>Join NairobiHub</h1><p>Sign in to your member account before creating a model or agency profile.</p><div className="model-form-actions"><Link className="button primary" href="/signin">Sign in</Link><Link className="button" href="/create-account">Create account</Link></div></section></main>;
   if (user.role !== "USER") return <main className="page-content"><section className="auth-card wide model-apply-card"><h1>Account already upgraded</h1><p>This account already has the role {user.role}.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section></main>;
+
+  if (form.listingType === "AGENCY") return <main className="page-content">
+    <section className="auth-card wide model-apply-card">
+      <div className="eyebrow">NAIROBIHUB ADVERTISER PROGRAM</div>
+      <h1>Register your agency</h1>
+      <p className="lead">Enter your agency details below. After registration, you can add and manage individual listings from your agency dashboard.</p>
+      <div className="model-form-section">
+        <h2>Advertiser type</h2>
+        <RadioGroup value={form.listingType} onValueChange={value => set("listingType", value)} className="model-type-options">
+          <label className={form.listingType === "INDEPENDENT" ? "selected" : ""}><RadioGroupItem value="INDEPENDENT" aria-label="Independent model" /><strong>Independent model</strong><small>Create and manage your own individual profile and adverts.</small></label>
+          <label className={form.listingType === "AGENCY" ? "selected" : ""}><RadioGroupItem value="AGENCY" aria-label="Agency" /><strong>Agency</strong><small>Register an agency account to manage agency details and listings.</small></label>
+        </RadioGroup>
+      </div>
+    </section>
+    <AgencyRegistrationForm embedded />
+  </main>;
 
   return <main className="page-content">
     <section className="auth-card wide model-apply-card">
@@ -367,19 +383,10 @@ export default function JoinAsModelPage() {
           </RadioGroup>
         </div>
 
-        {form.listingType === "AGENCY" && <div className="model-form-section">
-          <h2>Agency information</h2>
-          <div className="model-form-grid">
-            <Field label="Agency name" required><input required value={form.agencyName} onChange={e => set("agencyName",e.target.value)} placeholder="Your agency name"/></Field>
-            <Field label="Agency email"><input type="email" value={form.agencyEmail} onChange={e => set("agencyEmail",e.target.value)} placeholder="agency@example.com"/></Field>
-            <Field label="Agency description"><textarea value={form.agencyDescription} onChange={e => set("agencyDescription",e.target.value)} rows={3} placeholder="Briefly describe your agency"/></Field>
-          </div>
-        </div>}
-
         <div className="model-form-section">
-          <h2>{form.listingType === "AGENCY" ? "Account representative profile" : "Your model profile"}</h2>
+          <h2>Your model profile</h2>
           <div className="model-form-grid">
-            <Field label={form.listingType === "AGENCY" ? "Contact person / profile name" : "Display name"} required><input required minLength={2} maxLength={100} value={form.displayName} onChange={e => set("displayName",e.target.value)} placeholder="Name shown on your profile"/></Field>
+            <Field label="Display name" required><input required minLength={2} maxLength={100} value={form.displayName} onChange={e => set("displayName",e.target.value)} placeholder="Name shown on your profile"/></Field>
             <Field label="Phone number" required><input required type="tel" value={form.phone} onChange={e => set("phone",e.target.value)} placeholder="+254..."/></Field>
             <Field label="WhatsApp number"><input type="tel" value={form.whatsapp} onChange={e => set("whatsapp",e.target.value)} placeholder="+254..."/></Field>
             <Field label="Short description"><input maxLength={180} value={form.shortDescription} onChange={e => set("shortDescription",e.target.value)} placeholder="A short introduction"/></Field>
@@ -387,7 +394,7 @@ export default function JoinAsModelPage() {
             <Field label="Gender"><select value={form.gender} onChange={e => set("gender",e.target.value)}><option value="WOMAN">Woman</option><option value="MAN">Man</option><option value="TRANSGENDER">Transgender</option><option value="OTHER">Other</option></select></Field>
             <Field label="Orientation"><select value={form.orientation} onChange={e => set("orientation",e.target.value)}><option value="STRAIGHT">Straight</option><option value="GAY">Gay</option><option value="BISEXUAL">Bisexual</option><option value="OTHER">Other</option></select></Field>
             <Field label="Interested in"><select value={form.interestedIn} onChange={e => set("interestedIn",e.target.value)}><option value="EVERYONE">Everyone</option><option value="WOMEN">Women</option><option value="MEN">Men</option><option value="TRANSGENDER">Transgender</option></select></Field>
-            <Field label="Age (18+)" required={form.listingType === "INDEPENDENT"}><input required={form.listingType === "INDEPENDENT"} type="number" min="18" max="99" value={form.age} onChange={e => set("age",e.target.value)} placeholder="18 or above"/></Field>
+            <Field label="Age (18+)" required><input required type="number" min="18" max="99" value={form.age} onChange={e => set("age",e.target.value)} placeholder="18 or above"/></Field>
             <Field label="Height (cm)"><input type="number" min="100" max="250" value={form.heightCm} onChange={e => set("heightCm",e.target.value)} placeholder="Height in centimetres"/></Field>
             <Field label="Weight (kg)"><input type="number" min="30" max="300" value={form.weightKg} onChange={e => set("weightKg",e.target.value)} placeholder="Weight in kilograms"/></Field>
             <Field label="Body type"><select value={form.bodyType} onChange={e => set("bodyType",e.target.value)}>{bodyTypes.map(item => <option key={item}>{item}</option>)}</select></Field>
@@ -475,7 +482,7 @@ export default function JoinAsModelPage() {
 
         <p className="model-field-hint">You must be at least 18 years old to advertise. Submit accurate information and only content you have the right to publish. Agency submissions create an Agency account; independent submissions create a Model account.</p>
         {error && <p className="model-form-error" role="alert">{error}</p>}
-        <div className="model-form-actions"><button className="button primary" type="submit" disabled={submitting || mediaBusy}>{submitting ? "Creating profile..." : form.listingType === "AGENCY" ? "Create agency account" : "Upgrade to model account"}</button></div>
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={submitting || mediaBusy}>{submitting ? "Creating profile..." : "Upgrade to model account"}</button></div>
       </form>
     </section>
   </main>;
