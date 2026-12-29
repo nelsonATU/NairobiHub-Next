@@ -19,17 +19,31 @@ export default function AgencyDashboardPage() {
   const [notice, setNotice] = useState("");
 
   const loadDashboard = useCallback(async () => {
-    const [agencyResult, listingResult, planResult, subscriptionResult] = await Promise.all([
+    // Keep agency details and plan catalogue visible even if an older backend
+    // deployment does not yet expose the subscription-status endpoint.
+    const results = await Promise.allSettled([
       apiRequest("/agencies/mine"),
       apiRequest("/agencies/mine/listings"),
       apiRequest("/subscriptions/agency-plans"),
       apiRequest("/subscriptions/agency/mine"),
     ]);
+    const agencyResult = results[0].status === "fulfilled" ? results[0].value : null;
+    if (!agencyResult?.agency) {
+      throw new Error(results[0].status === "rejected"
+        ? results[0].reason?.message || "Could not load your agency."
+        : "No agency is associated with this account.");
+    }
     setAgency(agencyResult.agency);
     setPhoneNumber(current => current || agencyResult.agency?.phone || "");
-    setListings(Array.isArray(listingResult.listings) ? listingResult.listings : []);
-    setPlans(Array.isArray(planResult) ? planResult : []);
-    setSubscriptionData(subscriptionResult || { current: null, subscriptions: [] });
+    setListings(results[1].status === "fulfilled" && Array.isArray(results[1].value.listings)
+      ? results[1].value.listings : []);
+    setPlans(results[2].status === "fulfilled" && Array.isArray(results[2].value)
+      ? results[2].value : []);
+    if (results[3].status === "fulfilled") {
+      setSubscriptionData(results[3].value || { current: null, subscriptions: [] });
+    }
+    const failed = results.findIndex(result => result.status === "rejected");
+    if (failed === 2) throw new Error(results[2].reason?.message || "Could not load agency plans.");
   }, []);
 
   useEffect(() => {
@@ -38,6 +52,17 @@ export default function AgencyDashboardPage() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [loadDashboard]);
+
+  useEffect(() => {
+    const hasPendingPayment = subscriptionData.subscriptions?.some(item =>
+      item.status === "PENDING_PAYMENT" && item.payments?.[0]?.status === "PENDING"
+    );
+    if (!hasPendingPayment) return undefined;
+    const timer = window.setInterval(() => {
+      loadDashboard().catch(() => {});
+    }, 7000);
+    return () => window.clearInterval(timer);
+  }, [loadDashboard, subscriptionData.subscriptions]);
 
   async function refreshSubscription() {
     setRefreshing(true);
@@ -62,7 +87,9 @@ export default function AgencyDashboardPage() {
         method: "POST",
         body: JSON.stringify({ planId: plan.id, phoneNumber }),
       });
-      setNotice(result.message || "M-Pesa prompt sent. Enter your PIN on your phone, then refresh payment status.");
+      setNotice(result.message || "M-Pesa request accepted. Check your phone and enter your PIN.");
+      // Daraja callbacks are asynchronous; refresh status automatically while
+      // the payment remains pending so the agency does not need to keep tapping.
       await loadDashboard();
     } catch (err) {
       setError(err.message || "M-Pesa payment could not be started.");
