@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "@/lib/api";
 
 function formatDay(value) {
-  return String(value || "").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
+  return String(value || "").replace(/_/g, " ").toLowerCase().replace(/\\b\\w/g, letter => letter.toUpperCase());
 }
 
 export default function AgencyPage() {
@@ -16,6 +16,16 @@ export default function AgencyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedEscort, setSelectedEscort] = useState(null);
+  const [commentForm, setCommentForm] = useState({ listingId: "", authorName: "", authorEmail: "", content: "" });
+  const [reviewForm, setReviewForm] = useState({ listingId: "", authorName: "", authorEmail: "", title: "", content: "" });
+  const [feedbackBusy, setFeedbackBusy] = useState("");
+  const [feedbackNotice, setFeedbackNotice] = useState("");
+  const [feedbackError, setFeedbackError] = useState("");
+
+  async function loadAgency(currentSlug, active = () => true) {
+    const result = await apiRequest(`/agencies/${encodeURIComponent(currentSlug)}`);
+    if (active()) setAgency(result?.agency || result);
+  }
 
   useEffect(() => {
     if (!slug) return undefined;
@@ -38,17 +48,48 @@ export default function AgencyPage() {
   }, [selectedEscort]);
 
   const listings = agency?.listings || [];
+  const comments = useMemo(() => listings.flatMap(listing =>
+    (listing.comments || []).map(comment => ({ ...comment, escortName: listing.name }))
+  ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)), [listings]);
   const reviews = useMemo(() => listings.flatMap(listing =>
     (listing.reviews || []).map(review => ({ ...review, escortName: listing.name }))
   ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)), [listings]);
-  const rating = reviews.length
-    ? reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length
-    : 0;
   const services = [...new Set(listings.flatMap(listing => listing.services || []).filter(Boolean))].sort();
   const workingDays = [...new Set(listings.flatMap(listing => listing.workingDays || []).filter(Boolean))];
   const videos = listings.flatMap(listing => (listing.media || [])
     .filter(media => media.type === "VIDEO")
     .map(media => ({ ...media, escortName: listing.name, escortPhone: listing.phone, escortImage: listing.media?.find(item => item.type === "IMAGE")?.url })));
+
+  async function submitFeedback(kind, event) {
+    event.preventDefault();
+    const form = kind === "comments" ? commentForm : reviewForm;
+    if (!form.listingId) {
+      setFeedbackError("Choose which agency escort your feedback is about.");
+      return;
+    }
+    setFeedbackBusy(kind);
+    setFeedbackError("");
+    setFeedbackNotice("");
+    try {
+      await apiRequest(`/feedback/listings/${encodeURIComponent(form.listingId)}/${kind}`, {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: form.authorName,
+          authorEmail: form.authorEmail,
+          content: form.content,
+          ...(kind === "reviews" ? { title: form.title } : {}),
+        }),
+      });
+      await loadAgency(slug);
+      if (kind === "comments") setCommentForm(current => ({ ...current, content: "" }));
+      else setReviewForm(current => ({ ...current, title: "", content: "" }));
+      setFeedbackNotice(kind === "comments" ? "Your comment has been shared with the community." : "Your review has been shared with the community.");
+    } catch (submitError) {
+      setFeedbackError(submitError.message || "Your feedback could not be submitted. Please try again.");
+    } finally {
+      setFeedbackBusy("");
+    }
+  }
 
   if (loading) return <main className="page-content"><p role="status">Loading agency…</p></main>;
   if (error || !agency) return <main className="page-content"><Link className="back" href="/">← Back to directory</Link><div className="empty-state"><h1>Agency unavailable</h1><p role="alert">{error || "This agency could not be found."}</p></div></main>;
@@ -72,11 +113,6 @@ export default function AgencyPage() {
       {location && <p className="nh-agency-location">{location}</p>}
       {agency.phone && <a className="nh-agency-call" href={`tel:${agency.phone}`}>Call agency · {agency.phone}</a>}
       {agency.description && <p className="nh-agency-description">{agency.description}</p>}
-      <div className="nh-agency-rating-summary" aria-label={reviews.length ? `Rated ${rating.toFixed(1)} out of 5 from ${reviews.length} reviews` : "No reviews yet"}>
-        <strong>{reviews.length ? rating.toFixed(1) : "—"}</strong>
-        <span className="nh-agency-stars" aria-hidden="true">★★★★★</span>
-        <span>{reviews.length} {reviews.length === 1 ? "review" : "reviews"}</span>
-      </div>
     </header>
 
     <section className="nh-agency-section">
@@ -115,20 +151,59 @@ export default function AgencyPage() {
       </article>)}</div> : <p className="nh-agency-muted">No videos have been published by this agency yet.</p>}
     </section>
 
-    <section className="nh-agency-section">
-      <div className="section-heading"><h2>Reviews and rating</h2><span>{reviews.length} reviews</span></div>
-      <div className="nh-agency-review-summary"><strong>{reviews.length ? rating.toFixed(1) : "—"} / 5</strong><span className="nh-agency-stars">★★★★★</span><span>Based on approved reviews for this agency's escort listings.</span></div>
-      {reviews.length ? <div className="nh-agency-reviews">{reviews.slice(0, 12).map(review => <article key={review.id}>
-        <div><strong>{review.authorName || "Guest"}</strong><span className="nh-agency-stars">{"★".repeat(Math.max(0, Math.min(5, Number(review.rating) || 0)))}{"☆".repeat(5 - Math.max(0, Math.min(5, Number(review.rating) || 0)))}</span></div>
+    <section className="nh-agency-section nh-agency-community">
+      <div className="section-heading"><h2>Community comments</h2><span>{comments.length} comments</span></div>
+      <p className="nh-agency-community-intro">Share useful, respectful feedback about your experience with this agency or its listed escorts.</p>
+      <form className="nh-agency-feedback-form" onSubmit={event => submitFeedback("comments", event)}>
+        <h3>Leave a comment</h3>
+        <label>About which escort?
+          <select required value={commentForm.listingId} onChange={event => setCommentForm(current => ({ ...current, listingId: event.target.value }))}>
+            <option value="">Choose an escort</option>{listings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+        <div className="nh-agency-feedback-fields">
+          <label>Your name<input required minLength={2} maxLength={60} value={commentForm.authorName} onChange={event => setCommentForm(current => ({ ...current, authorName: event.target.value }))} /></label>
+          <label>Email (optional)<input type="email" maxLength={254} value={commentForm.authorEmail} onChange={event => setCommentForm(current => ({ ...current, authorEmail: event.target.value }))} /></label>
+        </div>
+        <label>Your comment<textarea required minLength={5} maxLength={1500} rows={4} value={commentForm.content} onChange={event => setCommentForm(current => ({ ...current, content: event.target.value }))} placeholder="Share your community feedback…" /></label>
+        <button type="submit" disabled={feedbackBusy === "comments" || !listings.length}>{feedbackBusy === "comments" ? "Posting…" : "Post comment"}</button>
+      </form>
+      {comments.length ? <div className="nh-agency-feedback-list">{comments.map(comment => <article key={comment.id}>
+        <div className="nh-agency-feedback-byline"><strong>{comment.authorName || "Community member"}</strong><small>About {comment.escortName} · {new Date(comment.createdAt).toLocaleDateString("en-KE")}</small></div>
+        <p>{comment.content}</p>
+        {(comment.replies || []).map(reply => <div className="nh-agency-feedback-reply" key={reply.id}><strong>{reply.authorName}</strong><p>{reply.content}</p></div>)}
+      </article>)}</div> : <p className="nh-agency-muted">No community comments yet. Be the first to contribute.</p>}
+    </section>
+
+    <section className="nh-agency-section nh-agency-community">
+      <div className="section-heading"><h2>Community reviews</h2><span>{reviews.length} reviews</span></div>
+      <form className="nh-agency-feedback-form" onSubmit={event => submitFeedback("reviews", event)}>
+        <h3>Write a review</h3>
+        <label>About which escort?
+          <select required value={reviewForm.listingId} onChange={event => setReviewForm(current => ({ ...current, listingId: event.target.value }))}>
+            <option value="">Choose an escort</option>{listings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+        <div className="nh-agency-feedback-fields">
+          <label>Your name<input required minLength={2} maxLength={60} value={reviewForm.authorName} onChange={event => setReviewForm(current => ({ ...current, authorName: event.target.value }))} /></label>
+          <label>Email (optional)<input type="email" maxLength={254} value={reviewForm.authorEmail} onChange={event => setReviewForm(current => ({ ...current, authorEmail: event.target.value }))} /></label>
+        </div>
+        <label>Review title (optional)<input maxLength={100} value={reviewForm.title} onChange={event => setReviewForm(current => ({ ...current, title: event.target.value }))} placeholder="Summarise your feedback" /></label>
+        <label>Your review<textarea required minLength={10} maxLength={1500} rows={4} value={reviewForm.content} onChange={event => setReviewForm(current => ({ ...current, content: event.target.value }))} placeholder="Describe your experience…" /></label>
+        <button type="submit" disabled={feedbackBusy === "reviews" || !listings.length}>{feedbackBusy === "reviews" ? "Submitting…" : "Submit review"}</button>
+      </form>
+      {feedbackError && <p className="nh-agency-feedback-error" role="alert">{feedbackError}</p>}
+      {feedbackNotice && <p className="nh-agency-feedback-success" role="status">{feedbackNotice}</p>}
+      {reviews.length ? <div className="nh-agency-feedback-list">{reviews.map(review => <article key={review.id}>
+        <div className="nh-agency-feedback-byline"><strong>{review.authorName || "Community member"}</strong><small>About {review.escortName} · {new Date(review.createdAt).toLocaleDateString("en-KE")}</small></div>
         {review.title && <h3>{review.title}</h3>}
         <p>{review.content}</p>
-        <small>Review for {review.escortName} · {new Date(review.createdAt).toLocaleDateString("en-KE")}</small>
-      </article>)}</div> : <p className="nh-agency-muted">No approved reviews yet.</p>}
+      </article>)}</div> : <p className="nh-agency-muted">No community reviews yet. Share the first review.</p>}
     </section>
 
     <section className="nh-agency-section nh-agency-faq">
       <div className="section-heading"><h2>Frequently asked questions</h2></div>
-      {faqs.map((faq, index) => <details key={index}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+      {faqs.map((faq, index) => <details key={index} open><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
     </section>
 
     {selectedEscort && <div className="nh-agency-lightbox" role="dialog" aria-modal="true" aria-label={selectedEscort.name + " photo"} onClick={() => setSelectedEscort(null)}>
