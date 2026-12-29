@@ -24,25 +24,6 @@ function VideoCard({ video, muted, onView }) {
     : "/escort/" + video.slug;
 
   useEffect(() => {
-    const element = videoRef.current;
-    if (!element || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-        if (!sentView.current) {
-          sentView.current = true;
-          onView(video.id);
-        }
-        element.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-      } else {
-        element.pause();
-        setPlaying(false);
-      }
-    }, { threshold: [0, 0.5] });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [video.id, onView]);
-
-  useEffect(() => {
     if (videoRef.current) videoRef.current.muted = muted;
   }, [muted]);
 
@@ -57,6 +38,7 @@ function VideoCard({ video, muted, onView }) {
           playsInline
           preload="metadata"
           controls
+          onPlay={() => { setPlaying(true); onView(video.id); }}
           onPlaying={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onError={() => setFailed(true)}
@@ -129,6 +111,19 @@ export default function ReelsFeed() {
       .catch(() => { counted.current.delete(mediaId); });
   }, []);
 
+  const pageItems = (() => {
+    if (totalPages <= 7) return Array.from({ length: totalPages }, (_, index) => index + 1);
+    const pages = new Set([1, totalPages, page - 1, page, page + 1]);
+    if (page <= 3) [2, 3, 4].forEach(value => pages.add(value));
+    if (page >= totalPages - 2) [totalPages - 3, totalPages - 2, totalPages - 1].forEach(value => pages.add(value));
+    const sorted = [...pages].filter(value => value >= 1 && value <= totalPages).sort((a, b) => a - b);
+    return sorted.reduce((items, value, index) => {
+      if (index && value - sorted[index - 1] > 1) items.push("ellipsis-" + value);
+      items.push(value);
+      return items;
+    }, []);
+  })();
+
   const changePage = async (nextPage) => {
     if (loadingPage || nextPage < 1 || nextPage > totalPages || nextPage === page) return;
     setLoadingPage(true);
@@ -168,9 +163,19 @@ export default function ReelsFeed() {
             {error && <p role="alert">{error}</p>}
             {totalPages > 1 && (
               <nav className="nh-videos-pagination" aria-label="Video pages">
-                <button type="button" disabled={loadingPage || page <= 1} onClick={() => changePage(page - 1)}>Previous</button>
-                <span>Page {page} of {totalPages}</span>
-                <button type="button" disabled={loadingPage || page >= totalPages} onClick={() => changePage(page + 1)}>
+                <button type="button" className="nh-video-page-prev" disabled={loadingPage || page <= 1} onClick={() => changePage(page - 1)}>Previous</button>
+                {pageItems.map(item => typeof item === "number" ? (
+                  <button
+                    key={item}
+                    type="button"
+                    className={item === page ? "is-active" : ""}
+                    aria-current={item === page ? "page" : undefined}
+                    aria-label={"Go to page " + item}
+                    disabled={loadingPage || item === page}
+                    onClick={() => changePage(item)}
+                  >{item}</button>
+                ) : <span className="nh-video-page-ellipsis" key={item}>…</span>)}
+                <button type="button" className="nh-video-page-next" disabled={loadingPage || page >= totalPages} onClick={() => changePage(page + 1)}>
                   {loadingPage ? "Loading…" : "Next"}
                 </button>
               </nav>
