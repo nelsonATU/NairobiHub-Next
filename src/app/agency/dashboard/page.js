@@ -1,75 +1,133 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api";
+import "./agency-dashboard.css";
 
 export default function AgencyDashboardPage() {
   const [agency, setAgency] = useState(null);
   const [listings, setListings] = useState([]);
   const [plans, setPlans] = useState([]);
+  const [subscriptionData, setSubscriptionData] = useState({ current: null, subscriptions: [] });
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [selectedPlan, setSelectedPlan] = useState("");
   const [loading, setLoading] = useState(true);
+  const [paying, setPaying] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([
+  const loadDashboard = useCallback(async () => {
+    const [agencyResult, listingResult, planResult, subscriptionResult] = await Promise.all([
       apiRequest("/agencies/mine"),
       apiRequest("/agencies/mine/listings"),
       apiRequest("/subscriptions/agency-plans"),
-    ])
-      .then(([agencyResult, listingResult, planResult]) => {
-        if (!active) return;
-        setAgency(agencyResult.agency);
-        setListings(Array.isArray(listingResult.listings) ? listingResult.listings : []);
-        setPlans(Array.isArray(planResult) ? planResult : []);
-      })
-      .catch((err) => { if (active) setError(err.message || "Could not load your agency."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      apiRequest("/subscriptions/agency/mine"),
+    ]);
+    setAgency(agencyResult.agency);
+    setPhoneNumber(current => current || agencyResult.agency?.phone || "");
+    setListings(Array.isArray(listingResult.listings) ? listingResult.listings : []);
+    setPlans(Array.isArray(planResult) ? planResult : []);
+    setSubscriptionData(subscriptionResult || { current: null, subscriptions: [] });
   }, []);
 
-  if (loading) return <main className="page-content"><div className="empty-state">Loading agency dashboard...</div></main>;
-  if (error) return <main className="page-content"><section className="auth-card wide"><h1>Agency dashboard</h1><p className="model-form-error">{error}</p><Link className="button primary" href="/agency/create">Register an agency</Link></section></main>;
+  useEffect(() => {
+    let active = true;
+    loadDashboard().catch(err => { if (active) setError(err.message || "Could not load your agency."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [loadDashboard]);
+
+  async function refreshSubscription() {
+    setRefreshing(true);
+    setError("");
+    try {
+      await loadDashboard();
+      setNotice("Subscription status refreshed.");
+    } catch (err) {
+      setError(err.message || "Could not refresh subscription status.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  async function startPayment(plan) {
+    setSelectedPlan(plan.id);
+    setPaying(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await apiRequest("/subscriptions/agency-checkout", {
+        method: "POST",
+        body: JSON.stringify({ planId: plan.id, phoneNumber }),
+      });
+      setNotice(result.message || "M-Pesa prompt sent. Enter your PIN on your phone, then refresh payment status.");
+      await loadDashboard();
+    } catch (err) {
+      setError(err.message || "M-Pesa payment could not be started.");
+    } finally {
+      setPaying(false);
+      setSelectedPlan("");
+    }
+  }
+
+  if (loading) return <main className="page-content agency-dashboard"><div className="empty-state">Loading agency dashboard...</div></main>;
+  if (error && !agency) return <main className="page-content agency-dashboard"><section className="agency-panel"><h1>Agency dashboard</h1><p className="agency-error">{error}</p><Link className="button primary" href="/agency/create">Register an agency</Link></section></main>;
   if (!agency) return null;
 
-  return <main className="page-content">
-    <section className="auth-card wide" style={{ padding: 0, overflow: "hidden" }}>
-      <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 5", minHeight: 150, maxHeight: 340, background: "#171717" }}>
-        {agency.bannerImageUrl
-          ? <img src={agency.bannerImageUrl} alt={agency.name + " banner"} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-          : <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", color: "#aaa" }}>Agency banner not set</div>}
+  const activeSubscription = subscriptionData.current;
+  const latestPayment = subscriptionData.subscriptions?.[0]?.payments?.[0];
+  const activeCount = listings.filter(item => item.status === "APPROVED" && item.isPublished).length;
+
+  return <main className="page-content agency-dashboard">
+    <section className="agency-shell">
+      <div className="agency-cover">
+        {agency.bannerImageUrl ? <img src={agency.bannerImageUrl} alt={agency.name + " banner"} /> : <span>Agency banner not set</span>}
       </div>
-      <div style={{ padding: "clamp(20px, 4vw, 36px)" }}>
-        <div className="eyebrow">AGENCY MANAGEMENT</div>
-        <h1>{agency.name}</h1>
-        <p className="lead">{agency.area || "Location not set"}{agency.county ? ", " + agency.county + " County" : ""}</p>
-        {agency.description && <p>{agency.description}</p>}
-        <div className="model-form-actions" style={{ justifyContent: "flex-start", marginTop: 24 }}>
+      <div className="agency-content">
+        <div className="agency-heading">
+          <div><div className="eyebrow">AGENCY MANAGEMENT</div><h1>{agency.name}</h1><p>{agency.area || "Location not set"}{agency.county ? ", " + agency.county + " County" : ""}</p></div>
           <Link className="button primary" href="/agency/escorts/new">Add escort profile</Link>
         </div>
-        <div className="model-form-grid" style={{ marginTop: 24 }}>
-          <div><strong>{listings.length}</strong><p>Agency profiles</p></div>
-          <div><strong>{listings.filter(listing => listing.status === "APPROVED" && listing.isPublished).length}</strong><p>Approved and published</p></div>
-          <div><strong>{listings.filter(listing => listing.status !== "APPROVED" || !listing.isPublished).length}</strong><p>Pending / inactive</p></div>
+        {agency.description && <p className="agency-description">{agency.description}</p>}
+
+        <div className="agency-stats">
+          <div><strong>{listings.length}</strong><span>Agency profiles</span></div>
+          <div><strong>{activeCount}</strong><span>Approved and published</span></div>
+          <div><strong>{listings.length - activeCount}</strong><span>Pending / inactive</span></div>
         </div>
-        <section className="model-form-section" style={{ marginTop: 24 }}>
-          <h2>Agency subscription plans</h2>
-          <p>These plans are designed for agencies. The agency account is responsible for the subscription covering its adverts.</p>
-          {plans.length === 0 ? <div className="empty-state">No agency plans are currently available. Contact the NairobiHub administrator.</div> : <div className="model-form-grid">{plans.map(plan => <article key={plan.id} className="auth-card"><div className="eyebrow">AGENCY PLAN</div><h3>{plan.name}</h3><strong>Ksh {Number(plan.priceKsh).toLocaleString()}</strong><p>{plan.durationDays} days · Up to {plan.maxActiveAdverts} active adverts</p><p>{plan.maxGalleryImages} gallery photos · {plan.maxVideos} videos</p>{plan.description && <p>{plan.description}</p>}{Array.isArray(plan.features) && plan.features.length > 0 && <ul>{plan.features.map((feature, index) => <li key={index}>{feature}</li>)}</ul>}</article>)}</div>}
+
+        <section className="agency-section agency-subscription">
+          <div className="agency-section-heading"><div><div className="eyebrow">AGENCY BILLING</div><h2>Subscription and M-Pesa payment</h2><p>Choose a plan for your agency. One agency subscription covers the active advert capacity shown on the plan.</p></div>
+            <button className="agency-refresh" type="button" onClick={refreshSubscription} disabled={refreshing}>{refreshing ? "Refreshing..." : "Refresh status"}</button>
+          </div>
+          {activeSubscription ? <div className="agency-active-plan"><div><span className="agency-status">ACTIVE</span><h3>{activeSubscription.plan?.name}</h3><p>Valid until {activeSubscription.expiresAt ? new Date(activeSubscription.expiresAt).toLocaleDateString("en-KE") : "—"}</p></div><strong>KSh {Number(activeSubscription.plan?.priceKsh || 0).toLocaleString("en-KE")}</strong></div>
+            : <div className="agency-payment-note"><strong>No active agency subscription</strong><span>Choose a plan below and pay securely through an M-Pesa STK Push. Your agency becomes publicly visible only after Safaricom confirms payment.</span></div>}
+          {latestPayment?.status === "PENDING" && <p className="agency-pending">An M-Pesa payment is awaiting confirmation. Complete the prompt on your phone, then tap “Refresh status”.</p>}
+          {error && <p className="agency-error" role="alert">{error}</p>}
+          {notice && <p className="agency-notice" role="status">{notice}</p>}
+          <label className="agency-phone-field">M-Pesa phone number
+            <input type="tel" inputMode="tel" autoComplete="tel" placeholder="07XXXXXXXX" value={phoneNumber} onChange={event => setPhoneNumber(event.target.value)} />
+            <small>Use the number that should receive the STK Push prompt.</small>
+          </label>
+          {plans.length === 0 ? <div className="empty-state">No agency plans are currently available. Contact the NairobiHub administrator.</div> : <div className="agency-plan-grid">
+            {plans.map(plan => <article key={plan.id} className={"agency-plan-card" + (activeSubscription?.planId === plan.id ? " is-current" : "")}>
+              <div className="eyebrow">AGENCY PLAN</div><h3>{plan.name}</h3><div className="agency-price">KSh {Number(plan.priceKsh).toLocaleString("en-KE")}<small> / {plan.durationDays} days</small></div>
+              <ul><li>Up to {plan.maxActiveAdverts} active adverts</li><li>{plan.maxGalleryImages} gallery photos per advert</li><li>{plan.maxVideos} videos per advert</li>{Array.isArray(plan.features) && plan.features.map((feature, index) => <li key={index}>{feature}</li>)}</ul>
+              {plan.description && <p>{plan.description}</p>}
+              <button type="button" className="button primary agency-pay-button" disabled={paying || !phoneNumber.trim()} onClick={() => startPayment(plan)}>{paying && selectedPlan === plan.id ? "Starting M-Pesa..." : activeSubscription?.planId === plan.id ? "Renew with M-Pesa" : "Pay with M-Pesa"}</button>
+            </article>)}
+          </div>}
         </section>
-        <section className="model-form-section" style={{ marginTop: 24 }}>
-          <h2>Escorts managed by this agency</h2>
-          {listings.length === 0
-            ? <div className="empty-state"><p>You have not added any escort profiles yet.</p><p>Use “Add escort profile” to create the first listing under your agency.</p></div>
-            : <div className="model-form-grid">{listings.map(listing => <article key={listing.id} className="auth-card" style={{ display: "flex", gap: 14, alignItems: "center" }}>
-                {listing.media?.[0]?.url && <img src={listing.media[0].url} alt="" style={{ width: 76, height: 88, objectFit: "cover", borderRadius: 8 }} />}
-                <div><strong>{listing.name}</strong>
-                  <p>{listing.area}, {listing.county}</p>
-                  <span className="eyebrow">{listing.status}{listing.isPublished ? " · PUBLISHED" : " · NOT PUBLISHED"}</span>
-                  <p><Link href={"/escort/" + listing.slug}>View profile</Link></p>
-                </div>
-              </article>)}</div>}
+
+        <section className="agency-section">
+          <div className="agency-section-heading"><div><div className="eyebrow">YOUR DIRECTORY</div><h2>Escorts managed by this agency</h2></div></div>
+          {listings.length === 0 ? <div className="empty-state"><p>You have not added any escort profiles yet.</p><p>Use “Add escort profile” to create the first listing under your agency.</p></div>
+            : <div className="agency-listing-grid">{listings.map(listing => <article key={listing.id} className="agency-listing-card">
+              {listing.media?.[0]?.url && <img src={listing.media[0].url} alt="" />}
+              <div className="agency-listing-copy"><strong>{listing.name}</strong><p>{listing.area}, {listing.county}</p><span className="eyebrow">{listing.status}{listing.isPublished ? " · PUBLISHED" : " · NOT PUBLISHED"}</span><Link href={"/escort/" + listing.slug}>View profile</Link></div>
+            </article>)}</div>}
         </section>
       </div>
     </section>
