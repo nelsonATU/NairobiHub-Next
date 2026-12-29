@@ -86,9 +86,15 @@ export default function AgencyDashboardPage() {
     if (!payment) return;
     if (["FAILED", "CANCELLED", "EXPIRED", "REJECTED"].includes(payment.status)) {
       const description = payment.failureReason || payment.resultDescription || "The M-Pesa request was not completed.";
+      const resultCode = Number(payment.resultCode);
       const normalized = String(description).toLowerCase();
-      const state = /cancel|user abort|request cancelled/.test(normalized) ? "cancelled"
-        : /timeout|timed out|expired|transaction has expired/.test(normalized) || payment.status === "EXPIRED" ? "expired" : "failed";
+      // Daraja STK callback ResultCode is more reliable than parsing ResultDesc.
+      const state = resultCode === 1032 || /cancel|user abort|request cancelled/.test(normalized) ? "cancelled"
+        : resultCode === 1037 || resultCode === 1019 || /timeout|timed out|expired|transaction has expired/.test(normalized) || payment.status === "EXPIRED" ? "expired"
+        : resultCode === 2001 || /wrong pin|invalid pin/.test(normalized) ? "incorrect_pin"
+        : resultCode === 1 || /insufficient funds/.test(normalized) ? "insufficient_funds"
+        : resultCode === 1001 || /another transaction.*progress|transaction is being processed/.test(normalized) ? "busy"
+        : "failed";
       setPaymentUi(current => current && ["waiting", "verifying"].includes(current.state)
         ? { ...current, state, message: description }
         : current);
@@ -201,7 +207,7 @@ export default function AgencyDashboardPage() {
       <div className="nh-payment-dialog">
         <div className="nh-payment-orbit"><span></span><span></span><span></span><div className="nh-payment-phone">KSh</div></div>
         <div className="eyebrow">SECURE M-PESA CHECKOUT</div>
-        <h2>{paymentUi.state === "starting" ? "Starting your payment" : paymentUi.state === "waiting" ? "Complete payment on your phone" : paymentUi.state === "verifying" ? "Verifying your payment" : paymentUi.state === "success" ? "Payment confirmed" : paymentUi.state === "cancelled" ? "Payment cancelled" : paymentUi.state === "expired" ? "M-Pesa prompt expired" : "Payment could not be completed"}</h2>
+        <h2>{paymentUi.state === "starting" ? "Starting your payment" : paymentUi.state === "waiting" ? "Complete payment on your phone" : paymentUi.state === "verifying" ? "Verifying your payment" : paymentUi.state === "success" ? "Payment confirmed" : paymentUi.state === "cancelled" ? "Payment cancelled" : paymentUi.state === "expired" ? "M-Pesa prompt expired" : paymentUi.state === "incorrect_pin" ? "Incorrect M-Pesa PIN" : paymentUi.state === "insufficient_funds" ? "Insufficient M-Pesa funds" : paymentUi.state === "busy" ? "Another M-Pesa request is in progress" : "Payment could not be completed"}</h2>
         <p>{paymentUi.state === "starting" ? "Connecting securely to M-Pesa and sending your payment prompt…" : paymentUi.message}</p>
         {(["starting", "waiting", "verifying"].includes(paymentUi.state)) && <>
           <div className="nh-payment-steps">
@@ -212,7 +218,7 @@ export default function AgencyDashboardPage() {
           <div className="nh-payment-progress"><span></span></div>
           <small className="nh-payment-footnote">{paymentUi.state === "verifying" ? "Please do not submit another payment. We will keep checking for Safaricom confirmation, including if your M-Pesa account has already been charged." : "Do not close this page. Your agency activates after Safaricom confirms the transaction."}</small>
         </>}
-        {["cancelled", "expired", "failed"].includes(paymentUi.state) && <small className="nh-payment-footnote">{paymentUi.state === "cancelled" ? "You cancelled the M-Pesa prompt. No subscription has been activated." : paymentUi.state === "expired" ? "The M-Pesa prompt expired before payment was confirmed." : "Safaricom did not complete this payment request."} If you were charged, contact support with your M-Pesa receipt before making another payment.</small>}
+        {["cancelled", "expired", "incorrect_pin", "insufficient_funds", "busy", "failed"].includes(paymentUi.state) && <small className="nh-payment-footnote">{paymentUi.state === "cancelled" ? "You cancelled the M-Pesa prompt. No subscription has been activated." : paymentUi.state === "expired" ? "Safaricom reports that the prompt expired or the phone did not respond in time." : paymentUi.state === "incorrect_pin" ? "Safaricom rejected the PIN entered. Start a new request and enter the correct M-Pesa PIN." : paymentUi.state === "insufficient_funds" ? "Your M-Pesa balance or available overdraft is insufficient for this payment." : paymentUi.state === "busy" ? "There is another M-Pesa request being processed for this phone. Wait for it to finish before requesting another prompt." : "Safaricom did not complete this payment request."} If your M-Pesa account was charged, do not pay again; contact support with your receipt.</small>}
         {paymentUi.state === "verifying" && <button type="button" className="button outline" onClick={() => loadDashboard().catch(() => {})}>Check payment status</button>}
         <button type="button" className="button outline" onClick={async () => { const state = paymentUi.state; setPaymentUi(null); if (state === "success" || state === "verifying") await refreshSubscription(); }}>{["waiting", "verifying", "starting"].includes(paymentUi.state) ? "Close status" : "Continue"}</button>
       </div>
