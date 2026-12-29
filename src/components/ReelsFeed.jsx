@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Eye, MapPin, Play, Volume2, VolumeX } from "lucide-react";
+import { Eye, Play, Volume2, VolumeX } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
 function formatViews(value) {
@@ -74,13 +74,11 @@ function VideoCard({ video, muted, onView }) {
           </span>
           <span className="nh-video-profile-copy">
             <strong>{creatorName}</strong>
-            <small>{isAgency ? "Agency profile" : "Model profile"}</small>
           </span>
         </Link>
         <span className="nh-video-views" title={Number(video.viewCount || 0).toLocaleString() + " views"}>
           <Eye size={16} /> {formatViews(video.viewCount)} views
         </span>
-        <span className="nh-video-location"><MapPin size={13} /> {[video.area, video.county].filter(Boolean).join(", ")}</span>
       </div>
     </article>
   );
@@ -89,28 +87,30 @@ function VideoCard({ video, muted, onView }) {
 export default function ReelsFeed() {
   const [videos, setVideos] = useState([]);
   const [page, setPage] = useState(1);
-  const [hasNextPage, setHasNextPage] = useState(true);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingPage, setLoadingPage] = useState(false);
   const [error, setError] = useState("");
   const [muted, setMuted] = useState(true);
   const counted = useRef(new Set());
 
   const loadPage = useCallback(async (nextPage) => {
-    const result = await apiRequest("/listings/videos?page=" + nextPage + "&limit=12");
+    const result = await apiRequest("/listings/videos?page=" + nextPage + "&limit=15");
     const rows = Array.isArray(result?.videos) ? result.videos : [];
-    setVideos(current => nextPage === 1 ? rows : [...current, ...rows.filter(item => !current.some(existing => existing.id === item.id))]);
-    setPage(nextPage);
-    setHasNextPage(Boolean(result?.pagination?.hasNextPage));
+    const pagination = result?.pagination || {};
+    setVideos(rows);
+    setPage(Number(pagination.page) || nextPage);
+    setTotalPages(Math.max(1, Number(pagination.totalPages) || 1));
   }, []);
 
   useEffect(() => {
     let active = true;
-    apiRequest("/listings/videos?page=1&limit=12")
+    apiRequest("/listings/videos?page=1&limit=15")
       .then(result => {
         if (!active) return;
         setVideos(Array.isArray(result?.videos) ? result.videos : []);
-        setHasNextPage(Boolean(result?.pagination?.hasNextPage));
+        setPage(Number(result?.pagination?.page) || 1);
+        setTotalPages(Math.max(1, Number(result?.pagination?.totalPages) || 1));
       })
       .catch(err => { if (active) setError(err.message || "Could not load videos."); })
       .finally(() => { if (active) setLoading(false); });
@@ -129,13 +129,18 @@ export default function ReelsFeed() {
       .catch(() => { counted.current.delete(mediaId); });
   }, []);
 
-  const loadMore = async () => {
-    if (loadingMore || !hasNextPage) return;
-    setLoadingMore(true);
+  const changePage = async (nextPage) => {
+    if (loadingPage || nextPage < 1 || nextPage > totalPages || nextPage === page) return;
+    setLoadingPage(true);
     setError("");
-    try { await loadPage(page + 1); }
-    catch (err) { setError(err.message || "Could not load more videos."); }
-    finally { setLoadingMore(false); }
+    try {
+      await loadPage(nextPage);
+      if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setError(err.message || "Could not load videos.");
+    } finally {
+      setLoadingPage(false);
+    }
   };
 
   return (
@@ -157,11 +162,19 @@ export default function ReelsFeed() {
           <div className="empty-state"><h2>No videos available yet</h2><p>Approved videos from active subscriptions will appear here.</p></div>
         ) : (
           <>
-            <section className="nh-videos-grid" aria-label="Videos">
+            <section className="nh-videos-grid" aria-label="Videos" aria-busy={loadingPage}>
               {videos.map(video => <VideoCard key={video.id} video={video} muted={muted} onView={countView} />)}
             </section>
             {error && <p role="alert">{error}</p>}
-            {hasNextPage && <button type="button" className="nh-videos-load-more" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Loading…" : "Load more videos"}</button>}
+            {totalPages > 1 && (
+              <nav className="nh-videos-pagination" aria-label="Video pages">
+                <button type="button" disabled={loadingPage || page <= 1} onClick={() => changePage(page - 1)}>Previous</button>
+                <span>Page {page} of {totalPages}</span>
+                <button type="button" disabled={loadingPage || page >= totalPages} onClick={() => changePage(page + 1)}>
+                  {loadingPage ? "Loading…" : "Next"}
+                </button>
+              </nav>
+            )}
           </>
         )}
     </main>
