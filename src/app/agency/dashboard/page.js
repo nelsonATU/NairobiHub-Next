@@ -7,6 +7,7 @@ import { apiRequest } from "@/lib/api";
 export default function AgencyDashboardPage() {
   const [agency, setAgency] = useState(null);
   const [listings, setListings] = useState([]);
+  const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -15,11 +16,13 @@ export default function AgencyDashboardPage() {
     Promise.all([
       apiRequest("/agencies/mine"),
       apiRequest("/agencies/mine/listings"),
+      apiRequest("/subscriptions/agency-plans"),
     ])
-      .then(([agencyResult, listingResult]) => {
+      .then(([agencyResult, listingResult, planResult]) => {
         if (!active) return;
         setAgency(agencyResult.agency);
         setListings(Array.isArray(listingResult.listings) ? listingResult.listings : []);
+        setPlans(Array.isArray(planResult) ? planResult : []);
       })
       .catch((err) => { if (active) setError(err.message || "Could not load your agency."); })
       .finally(() => { if (active) setLoading(false); });
@@ -50,6 +53,11 @@ export default function AgencyDashboardPage() {
           <div><strong>{listings.filter(listing => listing.status === "APPROVED" && listing.isPublished).length}</strong><p>Approved and published</p></div>
           <div><strong>{listings.filter(listing => listing.status !== "APPROVED" || !listing.isPublished).length}</strong><p>Pending / inactive</p></div>
         </div>
+        <section className="model-form-section" style={{ marginTop: 24 }}>
+          <h2>Agency subscription plans</h2>
+          <p>These plans are designed for agencies. The agency account is responsible for the subscription covering its adverts.</p>
+          {plans.length === 0 ? <div className="empty-state">No agency plans are currently available. Contact the NairobiHub administrator.</div> : <div className="model-form-grid">{plans.map(plan => <article key={plan.id} className="auth-card"><div className="eyebrow">AGENCY PLAN</div><h3>{plan.name}</h3><strong>Ksh {Number(plan.priceKsh).toLocaleString()}</strong><p>{plan.durationDays} days · Up to {plan.maxActiveAdverts} active adverts</p><p>{plan.maxGalleryImages} gallery photos · {plan.maxVideos} videos</p>{plan.description && <p>{plan.description}</p>}{Array.isArray(plan.features) && plan.features.length > 0 && <ul>{plan.features.map((feature, index) => <li key={index}>{feature}</li>)}</ul>}</article>)}</div>}
+        </section>
         <section className="model-form-section" style={{ marginTop: 24 }}>
           <h2>Escorts managed by this agency</h2>
           {listings.length === 0
