@@ -265,6 +265,52 @@ export default function AdminDashboardPage() {
         </article>)}</div>
       </div>}
 
+      {section === "payments" && <div className="nh-admin-content">
+        <div className="nh-admin-section-intro"><div><h2>Payment transactions</h2><p>Review advert subscription payments, M-Pesa references and payment outcomes.</p></div><span>{data.payments.length} transactions loaded</span></div>
+        <div className="nh-admin-table-wrap"><table><thead><tr><th>Payment</th><th>Advert / plan</th><th>Customer</th><th>Amount</th><th>Status</th><th>M-Pesa receipt</th><th>Created / paid</th></tr></thead>
+          <tbody>{filtered.map((payment) => <tr key={payment.id}>
+            <td><b>{payment.provider || "Payment"}</b><small className="nh-admin-subtext">{payment.id}</small>{payment.checkoutRequestId && <small className="nh-admin-subtext">Checkout: {payment.checkoutRequestId}</small>}</td>
+            <td><b>{payment.subscription?.listing?.name || "Advert subscription"}</b><small className="nh-admin-subtext">{payment.subscription?.plan?.name || "Plan unavailable"}</small></td>
+            <td>{payment.subscription?.listing?.owner?.displayName || payment.subscription?.listing?.owner?.email || "—"}<small className="nh-admin-subtext">{payment.phoneNumber || ""}</small></td>
+            <td><b>{money(payment.amountKsh)}</b></td>
+            <td><span className={`nh-admin-status ${payment.status === "SUCCESS" ? "good" : payment.status === "PENDING" ? "pending" : "bad"}`}>{titleCase(payment.status)}</span>{payment.resultDescription && <small className="nh-admin-subtext">{payment.resultDescription}</small>}</td>
+            <td>{payment.mpesaReceiptNumber || "—"}</td>
+            <td>{date(payment.createdAt)}<small className="nh-admin-subtext">Paid: {date(payment.paidAt)}</small></td>
+          </tr>)}</tbody></table>
+          {!filtered.length && <p className="nh-admin-empty">No payment transactions are available yet.</p>}
+        </div>
+      </div>}
+
+      {section === "mpesa" && <div className="nh-admin-content">
+        <div className="nh-admin-section-intro"><div><h2>Daraja API configuration</h2><p>Configure the Safaricom Daraja credentials used for individual and agency subscription STK Push payments. Secret values are encrypted by the backend and are never returned to this page.</p></div>
+          <span>{mpesaStatus?.configured ? "Configuration saved" : "Not fully configured"}</span></div>
+        <section className="nh-admin-panel" style={{ marginBottom: 16 }}>
+          <div className="nh-admin-panel-head"><div><h3>Connection status</h3><p>Current saved configuration metadata</p></div><span className={mpesaStatus?.configured ? "nh-admin-status good" : "nh-admin-status pending"}>{mpesaStatus?.configured ? "Ready" : "Action required"}</span></div>
+          <div className="nh-admin-metrics" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))" }}>
+            <article className="nh-admin-metric"><div>Environment</div><strong style={{ fontSize: 17 }}>{titleCase(mpesaStatus?.environment || "sandbox")}</strong></article>
+            <article className="nh-admin-metric"><div>Shortcode</div><strong style={{ fontSize: 17 }}>{mpesaStatus?.shortcode || "Not set"}</strong></article>
+            <article className="nh-admin-metric"><div>Consumer key</div><strong style={{ fontSize: 17 }}>{mpesaStatus?.secrets?.consumerKey ? "Saved" : "Missing"}</strong></article>
+            <article className="nh-admin-metric"><div>Consumer secret</div><strong style={{ fontSize: 17 }}>{mpesaStatus?.secrets?.consumerSecret ? "Saved" : "Missing"}</strong></article>
+            <article className="nh-admin-metric"><div>Passkey</div><strong style={{ fontSize: 17 }}>{mpesaStatus?.secrets?.passkey ? "Saved" : "Missing"}</strong></article>
+            <article className="nh-admin-metric"><div>Callback token</div><strong style={{ fontSize: 17 }}>{mpesaStatus?.secrets?.callbackToken ? "Saved" : "Missing"}</strong></article>
+          </div>
+        </section>
+        <form className="nh-admin-plan-form" onSubmit={saveMpesaSettings}>
+          <h3>Update M-Pesa settings</h3>
+          <p style={{ margin: "0 0 15px", color: "#777783", fontSize: 11, lineHeight: 1.6 }}>Leave a secret field blank to keep its currently saved value. Enter a new value only when rotating that credential.</p>
+          <div className="nh-admin-form-grid">
+            <label>Environment<select value={mpesaForm.environment} onChange={(e) => setMpesaForm({ ...mpesaForm, environment: e.target.value })}><option value="sandbox">Sandbox / Test</option><option value="production">Production / Live</option></select></label>
+            <label>Business shortcode<input value={mpesaForm.shortcode} onChange={(e) => setMpesaForm({ ...mpesaForm, shortcode: e.target.value })} placeholder="Paybill or till shortcode" required /></label>
+            <label>Consumer key<input type="password" autoComplete="new-password" value={mpesaForm.consumerKey} onChange={(e) => setMpesaForm({ ...mpesaForm, consumerKey: e.target.value })} placeholder={mpesaStatus?.secrets?.consumerKey ? "Saved — enter only to replace" : "Daraja consumer key"} required={!mpesaStatus?.secrets?.consumerKey} /></label>
+            <label>Consumer secret<input type="password" autoComplete="new-password" value={mpesaForm.consumerSecret} onChange={(e) => setMpesaForm({ ...mpesaForm, consumerSecret: e.target.value })} placeholder={mpesaStatus?.secrets?.consumerSecret ? "Saved — enter only to replace" : "Daraja consumer secret"} required={!mpesaStatus?.secrets?.consumerSecret} /></label>
+            <label>Passkey<input type="password" autoComplete="new-password" value={mpesaForm.passkey} onChange={(e) => setMpesaForm({ ...mpesaForm, passkey: e.target.value })} placeholder={mpesaStatus?.secrets?.passkey ? "Saved — enter only to replace" : "Lipa na M-Pesa passkey"} required={!mpesaStatus?.secrets?.passkey} /></label>
+            <label>Callback security token<input type="password" autoComplete="new-password" value={mpesaForm.callbackToken} onChange={(e) => setMpesaForm({ ...mpesaForm, callbackToken: e.target.value })} placeholder={mpesaStatus?.secrets?.callbackToken ? "Saved — enter only to replace" : "Create a strong callback token"} required={!mpesaStatus?.secrets?.callbackToken} /></label>
+          </div>
+          <label className="nh-admin-plan-wide">Callback URL<input value={mpesaForm.callbackUrl} onChange={(e) => setMpesaForm({ ...mpesaForm, callbackUrl: e.target.value })} placeholder="https://your-backend-domain/api/v1/subscriptions/mpesa/callback/your-token" required /></label>
+          <div className="nh-admin-plan-form-actions"><button className="nh-admin-primary" type="submit" disabled={busy === "mpesa-settings"}>{busy === "mpesa-settings" ? "Saving securely…" : "Save M-Pesa settings"}</button></div>
+        </form>
+      </div>}
+
       {section === "reports" && <Placeholder title="Reports & safety queue" description="A reports workflow is not yet backed by a reports table or API in the current backend. This section is intentionally empty rather than showing sample or fabricated reports." />}
       {section === "activity" && <Placeholder title="Audit activity" description="An immutable admin audit log is not yet implemented in the database. Administrative actions currently use the existing protected API endpoints; this section will populate after audit events are added." />}
       <footer className="nh-admin-footer">NairobiHub Control Centre <span>·</span> Privileged access is monitored</footer>
