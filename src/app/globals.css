@@ -2589,3 +2589,49 @@ body{font-family:Arial,Helvetica,sans-serif}
     padding: 9px 11px;
   }
 }
+
+
+/* Video feed: playback is user-initiated; numbered pagination controls. */
+.nh-videos-pagination {
+  flex-wrap: wrap;
+}
+.nh-videos-pagination button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px 11px;
+}
+.nh-videos-pagination button.is-active {
+  background: #24242d;
+  border-color: #24242d;
+  color: #fff;
+  cursor: default;
+}
+.nh-videos-pagination button:disabled:not(.is-active) {
+  opacity: .5;
+}
+.nh-videos-pagination .nh-video-page-prev,
+.nh-videos-pagination .nh-video-page-next {
+  min-width: 82px;
+}
+.nh-video-page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  color: #777783;
+}
+@media (max-width: 560px) {
+  .nh-videos-pagination {
+    gap: 6px;
+  }
+  .nh-videos-pagination button {
+    min-width: 34px;
+    min-height: 36px;
+    padding: 7px 9px;
+  }
+  .nh-videos-pagination .nh-video-page-prev,
+  .nh-videos-pagination .nh-video-page-next {
+    min-width: 66px;
+    padding-inline: 8px;
+  }
+}
