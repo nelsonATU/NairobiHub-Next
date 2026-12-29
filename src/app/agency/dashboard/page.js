@@ -66,11 +66,13 @@ export default function AgencyDashboardPage() {
   }, [loadDashboard, subscriptionData.subscriptions]);
 
   useEffect(() => {
-    if (!paymentUi || paymentUi.state !== "waiting") return undefined;
+    if (!paymentUi || !["waiting", "verifying"].includes(paymentUi.state)) return undefined;
     const startedAt = paymentUi.startedAt;
     const tick = () => {
-      const remaining = Math.max(0, 120 - Math.floor((Date.now() - startedAt) / 1000));
-      if (remaining === 0) setPaymentUi(current => current?.startedAt === startedAt ? { ...current, state: "timeout", message: "No M-Pesa confirmation was received within 2 minutes. The request has timed out; check your M-Pesa messages before trying again." } : current);
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+      if (elapsed >= 120) setPaymentUi(current => current?.startedAt === startedAt && current.state === "waiting"
+        ? { ...current, state: "verifying", message: "We have not received Safaricom's final response yet. If you entered your PIN, your payment may still be processing. Please do not pay again; we are checking the transaction." }
+        : current);
     };
     tick();
     const timer = window.setInterval(tick, 1000);
@@ -83,9 +85,17 @@ export default function AgencyDashboardPage() {
     const payment = subscriptionData.subscriptions?.[0]?.payments?.[0];
     if (!payment) return;
     if (["FAILED", "CANCELLED", "EXPIRED", "REJECTED"].includes(payment.status)) {
-      setPaymentUi(current => current?.state === "waiting" ? { ...current, state: "failed", message: payment.failureReason || payment.resultDescription || "The M-Pesa payment was not completed. Please try again." } : current);
+      const description = payment.failureReason || payment.resultDescription || "The M-Pesa request was not completed.";
+      const normalized = String(description).toLowerCase();
+      const state = /cancel|user abort|request cancelled/.test(normalized) ? "cancelled"
+        : /timeout|timed out|expired|transaction has expired/.test(normalized) || payment.status === "EXPIRED" ? "expired" : "failed";
+      setPaymentUi(current => current && ["waiting", "verifying"].includes(current.state)
+        ? { ...current, state, message: description }
+        : current);
     } else if (["SUCCESS", "PAID", "COMPLETED"].includes(payment.status) || subscriptionData.current?.status === "ACTIVE") {
-      setPaymentUi(current => current?.state === "waiting" ? { ...current, state: "success", message: "Payment confirmed. Your agency subscription is active." } : current);
+      setPaymentUi(current => current && ["waiting", "verifying"].includes(current.state)
+        ? { ...current, state: "success", message: payment.mpesaReceiptNumber ? `Payment confirmed. Receipt: ${payment.mpesaReceiptNumber}. Your agency subscription is active.` : "Payment confirmed. Your agency subscription is active." }
+        : current);
     }
   }, [paymentUi, subscriptionData]);
 
@@ -191,19 +201,20 @@ export default function AgencyDashboardPage() {
       <div className="nh-payment-dialog">
         <div className="nh-payment-orbit"><span></span><span></span><span></span><div className="nh-payment-phone">KSh</div></div>
         <div className="eyebrow">SECURE M-PESA CHECKOUT</div>
-        <h2>{paymentUi.state === "starting" ? "Starting your payment" : paymentUi.state === "waiting" ? "Complete payment on your phone" : paymentUi.state === "success" ? "Payment confirmed" : paymentUi.state === "timeout" ? "Payment request timed out" : "Payment could not be completed"}</h2>
+        <h2>{paymentUi.state === "starting" ? "Starting your payment" : paymentUi.state === "waiting" ? "Complete payment on your phone" : paymentUi.state === "verifying" ? "Verifying your payment" : paymentUi.state === "success" ? "Payment confirmed" : paymentUi.state === "cancelled" ? "Payment cancelled" : paymentUi.state === "expired" ? "M-Pesa prompt expired" : "Payment could not be completed"}</h2>
         <p>{paymentUi.state === "starting" ? "Connecting securely to M-Pesa and sending your payment prompt…" : paymentUi.message}</p>
-        {(paymentUi.state === "starting" || paymentUi.state === "waiting") && <>
+        {(["starting", "waiting", "verifying"].includes(paymentUi.state)) && <>
           <div className="nh-payment-steps">
             <div className="is-complete"><span>✓</span><small>Request sent</small></div>
             <div className={paymentUi.state === "waiting" ? "is-current" : ""}><span className="nh-payment-step-dot"></span><small>Waiting for PIN</small></div>
-            <div><span className="nh-payment-step-dot"></span><small>Confirming</small></div>
+            <div className={paymentUi.state === "verifying" ? "is-current" : ""}><span className="nh-payment-step-dot"></span><small>Confirming</small></div>
           </div>
           <div className="nh-payment-progress"><span></span></div>
-          <small className="nh-payment-footnote">Do not close this page. Your agency activates after Safaricom confirms the transaction.</small>
+          <small className="nh-payment-footnote">{paymentUi.state === "verifying" ? "Please do not submit another payment. We will keep checking for Safaricom confirmation, including if your M-Pesa account has already been charged." : "Do not close this page. Your agency activates after Safaricom confirms the transaction."}</small>
         </>}
-        {paymentUi.state === "timeout" && <small className="nh-payment-footnote">No confirmation was received within 2 minutes. Check your M-Pesa messages before trying again.</small>}
-        <button type="button" className="button outline" onClick={async () => { const state = paymentUi.state; setPaymentUi(null); if (state === "success" || state === "timeout") await refreshSubscription(); }}>{paymentUi.state === "waiting" || paymentUi.state === "starting" ? "Close status" : "Continue"}</button>
+        {["cancelled", "expired", "failed"].includes(paymentUi.state) && <small className="nh-payment-footnote">{paymentUi.state === "cancelled" ? "You cancelled the M-Pesa prompt. No subscription has been activated." : paymentUi.state === "expired" ? "The M-Pesa prompt expired before payment was confirmed." : "Safaricom did not complete this payment request."} If you were charged, contact support with your M-Pesa receipt before making another payment.</small>}
+        {paymentUi.state === "verifying" && <button type="button" className="button outline" onClick={() => loadDashboard().catch(() => {})}>Check payment status</button>}
+        <button type="button" className="button outline" onClick={async () => { const state = paymentUi.state; setPaymentUi(null); if (state === "success" || state === "verifying") await refreshSubscription(); }}>{["waiting", "verifying", "starting"].includes(paymentUi.state) ? "Close status" : "Continue"}</button>
       </div>
     </div>}
   </main>;
