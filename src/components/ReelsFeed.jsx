@@ -2,21 +2,26 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Heart, MapPin, Play, Share2, Volume2, VolumeX } from "lucide-react";
+import { Eye, MapPin, Play, Volume2, VolumeX } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
 function formatViews(value) {
   const count = Number(value || 0);
-  if (count >= 1000000) return (count / 1000000).toFixed(1).replace(/\\.0$/, "") + "M views";
-  if (count >= 1000) return (count / 1000).toFixed(1).replace(/\\.0$/, "") + "K views";
-  return count.toLocaleString() + (count === 1 ? " view" : " views");
+  if (count >= 1000000) return (count / 1000000).toFixed(1).replace(/\\.0$/, "") + "M";
+  if (count >= 1000) return (count / 1000).toFixed(1).replace(/\\.0$/, "") + "K";
+  return count.toLocaleString();
 }
 
-function Reel({ video, muted, onView }) {
+function VideoCard({ video, muted, onView }) {
   const videoRef = useRef(null);
   const sentView = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  const isAgency = Boolean(video.agency);
+  const creatorName = isAgency ? video.agency.name : video.name;
+  const profileHref = isAgency && video.agency.slug
+    ? "/agency/" + video.agency.slug
+    : "/escort/" + video.slug;
 
   useEffect(() => {
     const element = videoRef.current;
@@ -32,7 +37,7 @@ function Reel({ video, muted, onView }) {
         element.pause();
         setPlaying(false);
       }
-    }, { threshold: [0, 0.5, 0.75] });
+    }, { threshold: [0, 0.5] });
     observer.observe(element);
     return () => observer.disconnect();
   }, [video.id, onView]);
@@ -41,24 +46,11 @@ function Reel({ video, muted, onView }) {
     if (videoRef.current) videoRef.current.muted = muted;
   }, [muted]);
 
-  const profileHref = video.listingType === "AGENCY" && video.agency?.slug
-    ? "/agency/" + video.agency.slug
-    : "/escort/" + video.slug;
-
-  const share = async () => {
-    const url = window.location.origin + profileHref;
-    try {
-      if (navigator.share) await navigator.share({ title: video.name, url });
-      else if (navigator.clipboard) await navigator.clipboard.writeText(url);
-    } catch (_) {}
-  };
-
   return (
-    <article className="reel-card">
-      <div className="reel-video-wrap">
+    <article className="nh-video-card">
+      <div className="nh-video-card-media">
         <video
           ref={videoRef}
-          className="reel-media"
           src={video.url}
           muted={muted}
           loop
@@ -68,18 +60,27 @@ function Reel({ video, muted, onView }) {
           onPlaying={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onError={() => setFailed(true)}
+          aria-label={"Video by " + creatorName}
         />
-        {failed && <span className="reel-play-prompt">Video unavailable</span>}
-        {!playing && !failed && <span className="reel-play-prompt"><Play size={20} /> Scroll into view or tap play</span>}
+        {failed && <span className="nh-video-unavailable">Video unavailable</span>}
+        {!playing && !failed && <span className="nh-video-play-hint"><Play size={17} /> Play video</span>}
       </div>
-      <div className="reel-caption">
-        <Link href={profileHref} className="reel-creator"><strong>{video.name}</strong></Link>
-        <span className="reel-location"><MapPin size={13} /> {video.area}, {video.county}</span>
-        <span className="reel-view-count" aria-label={formatViews(video.viewCount)}>{formatViews(video.viewCount)}</span>
-      </div>
-      <div className="reel-actions">
-        <button type="button" onClick={share} aria-label="Share video"><Share2 size={22} /><small>Share</small></button>
-        <button type="button" onClick={() => videoRef.current?.play().catch(() => {})} aria-label="Play video"><Play size={22} /><small>Play</small></button>
+      <div className="nh-video-card-details">
+        <Link href={profileHref} className="nh-video-profile">
+          <span className="nh-video-avatar">
+            {video.profileImage
+              ? <img src={video.profileImage} alt="" loading="lazy" />
+              : <span>{(creatorName || "N").trim().charAt(0).toUpperCase()}</span>}
+          </span>
+          <span className="nh-video-profile-copy">
+            <strong>{creatorName}</strong>
+            <small>{isAgency ? "Agency profile" : "Model profile"}</small>
+          </span>
+        </Link>
+        <span className="nh-video-views" title={Number(video.viewCount || 0).toLocaleString() + " views"}>
+          <Eye size={16} /> {formatViews(video.viewCount)} views
+        </span>
+        <span className="nh-video-location"><MapPin size={13} /> {[video.area, video.county].filter(Boolean).join(", ")}</span>
       </div>
     </article>
   );
@@ -138,28 +139,31 @@ export default function ReelsFeed() {
   };
 
   return (
-    <main className="reels-page">
-      <div className="reels-heading">
+    <main className="nh-videos-page">
+      <header className="nh-videos-header">
         <div>
           <span className="eyebrow">NAIROBIHUB VIDEOS</span>
           <h1>Videos</h1>
-          <p>Latest videos from active independent models and subscribed agencies across Kenya.</p>
+          <p>Watch videos from active models and subscribed agencies across Kenya.</p>
         </div>
-        <button type="button" className="reel-sound-toggle" onClick={() => setMuted(value => !value)}>
-          {muted ? <VolumeX size={18} /> : <Volume2 size={18} />} {muted ? "Muted" : "Sound on"}
+        <button type="button" className="nh-video-sound-toggle" onClick={() => setMuted(value => !value)}>
+          {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+          {muted ? "Muted" : "Sound on"}
         </button>
-      </div>
-      {loading ? <div className="empty-state">Loading videos…</div> : error && videos.length === 0 ? <div className="empty-state" role="alert">{error}</div> : videos.length === 0 ? (
-        <div className="empty-state"><h2>No videos available yet</h2><p>Approved videos from active subscriptions will appear here.</p></div>
-      ) : (
-        <>
-          <section className="reels-feed" aria-label="Videos feed">
-            {videos.map(video => <Reel key={video.id} video={video} muted={muted} onView={countView} />)}
-          </section>
-          {error && <p role="alert">{error}</p>}
-          {hasNextPage && <button type="button" className="reels-load-more" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Loading…" : "Load more videos"}</button>}
-        </>
-      )}
+      </header>
+      {loading ? <div className="empty-state">Loading videos…</div>
+        : error && videos.length === 0 ? <div className="empty-state" role="alert">{error}</div>
+        : videos.length === 0 ? (
+          <div className="empty-state"><h2>No videos available yet</h2><p>Approved videos from active subscriptions will appear here.</p></div>
+        ) : (
+          <>
+            <section className="nh-videos-grid" aria-label="Videos">
+              {videos.map(video => <VideoCard key={video.id} video={video} muted={muted} onView={countView} />)}
+            </section>
+            {error && <p role="alert">{error}</p>}
+            {hasNextPage && <button type="button" className="nh-videos-load-more" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Loading…" : "Load more videos"}</button>}
+          </>
+        )}
     </main>
   );
 }
