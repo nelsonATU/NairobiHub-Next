@@ -10,6 +10,10 @@ import { AGENCY_BANNER_TEMPLATES, AgencyBannerPreview, createAgencyBannerFile } 
 export default function AgencyRegistrationForm({ embedded = false }) {
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({ name: "", description: "", phone: "", email: "", area: "", areaId: "" });
+  const [workingDays, setWorkingDays] = useState([]);
+  const [faqItems, setFaqItems] = useState([{ question: "", answer: "" }]);
+  const [escorts, setEscorts] = useState([{ name: "", phone: "", image: null }]);
+  const [createdAgency, setCreatedAgency] = useState(false);
   const [areas, setAreas] = useState([]);
   const [serviceCatalog, setServiceCatalog] = useState([]);
   const [selectedServiceIds, setSelectedServiceIds] = useState([]);
@@ -71,6 +75,32 @@ export default function AgencyRegistrationForm({ embedded = false }) {
       : [...current, serviceId]);
   }
 
+  function updateEscort(index, key, value) {
+    setEscorts(current => current.map((escort, i) => i === index ? { ...escort, [key]: value } : escort));
+  }
+
+  async function prepareEscortImage(file, index) {
+    if (!file) throw new Error(`Choose a profile image for escort ${index + 1}.`);
+    if (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024) {
+      throw new Error("Each agency escort image must be an image file no larger than 2 MB.");
+    }
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const webp = await new Promise((resolve, reject) => canvas.toBlob(blob =>
+      blob ? resolve(new File([blob], "profile.webp", { type: "image/webp" })) : reject(new Error("Could not process an escort image.")),
+    "image/webp", 0.86));
+    const result = await upload(`model-profiles/${user.id}/image/${Date.now()}-${index}-agency-escort.webp`, webp, {
+      access: "public", handleUploadUrl: "/api/blob/upload", contentType: "image/webp",
+      clientPayload: JSON.stringify({ kind: "image" }),
+    });
+    return result.url;
+  }
+
   async function submit(event) {
     event.preventDefault();
     const bannerValues = {
@@ -94,6 +124,20 @@ export default function AgencyRegistrationForm({ embedded = false }) {
     }
     if (servicesLoading) {
       setError("Please wait while the service list loads.");
+      return;
+    }
+    const completedFaqs = faqItems.map(item => ({ question: item.question.trim(), answer: item.answer.trim() })).filter(item => item.question || item.answer);
+    if (completedFaqs.some(item => !item.question || !item.answer)) {
+      setError("Complete both the question and answer for each FAQ, or remove the empty FAQ row.");
+      return;
+    }
+    const suppliedEscorts = escorts.filter(item => item.name.trim() || item.phone.trim() || item.image);
+    if (suppliedEscorts.some(item => !item.name.trim() || !item.phone.trim() || !item.image)) {
+      setError("Each agency escort needs a name, phone number and profile image.");
+      return;
+    }
+    if (suppliedEscorts.length > 20) {
+      setError("You can add up to 20 agency escorts during registration.");
       return;
     }
     if (servicesError) {
@@ -121,6 +165,15 @@ export default function AgencyRegistrationForm({ embedded = false }) {
       if (!validation.success) throw new Error(validation.error.issues[0]?.message || "The generated banner could not be saved.");
 
       const agency = validation.data;
+      const preparedEscorts = [];
+      for (let index = 0; index < suppliedEscorts.length; index += 1) {
+        const escort = suppliedEscorts[index];
+        preparedEscorts.push({
+          name: escort.name.trim(),
+          phone: escort.phone.trim(),
+          profileImageUrl: await prepareEscortImage(escort.image, index),
+        });
+      }
       await apiRequest("/agencies", {
         method: "POST",
         body: JSON.stringify({
@@ -130,8 +183,24 @@ export default function AgencyRegistrationForm({ embedded = false }) {
           email: agency.email || undefined,
           areaId: agency.areaId,
           bannerImageUrl: agency.bannerImageUrl,
+          services: selectedServices.map(service => service.name),
+          workingDays,
+          faqs: completedFaqs,
         }),
       });
+      setCreatedAgency(true);
+      for (const escort of preparedEscorts) {
+        await apiRequest("/agencies/mine/listings", {
+          method: "POST",
+          body: JSON.stringify({
+            name: escort.name,
+            phone: escort.phone,
+            age: 18,
+            areaId: agency.areaId,
+            profileImageUrl: escort.profileImageUrl,
+          }),
+        });
+      }
       window.location.assign("/agency/dashboard");
     } catch (err) {
       setError(err.message || "Could not create the agency. Please try again.");
@@ -139,6 +208,10 @@ export default function AgencyRegistrationForm({ embedded = false }) {
     }
   }
 
+  if (createdAgency) {
+    const createdNotice = <section className="auth-card wide"><h1>Agency created</h1><p>Your agency has been registered. Any escort profiles not completed during setup can be added from the agency dashboard.</p><Link className="button primary" href="/agency/dashboard">Open agency dashboard</Link></section>;
+    return embedded ? createdNotice : <main className="page-content">{createdNotice}</main>;
+  }
   if (loading) return embedded ? <div className="empty-state">Checking your account...</div> : <main className="page-content"><div className="empty-state">Checking your account...</div></main>;
   if (!user) return embedded ? <section className="auth-card wide"><h1>Create an agency</h1><p>Sign in to your NairobiHub account before registering an agency.</p><Link className="button primary" href="/signin">Sign in</Link></section> : <main className="page-content"><section className="auth-card wide"><h1>Create an agency</h1><p>Sign in to your NairobiHub account before registering an agency.</p><Link className="button primary" href="/signin">Sign in</Link></section></main>;
   if (user.role !== "USER") return embedded ? <section className="auth-card wide"><h1>Agency registration unavailable</h1><p>This account already has an advertiser or administrator role.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section> : <main className="page-content"><section className="auth-card wide"><h1>Agency registration unavailable</h1><p>This account already has an advertiser or administrator role.</p><Link className="button primary" href={user.role === "AGENCY_ADMIN" ? "/agency/dashboard" : "/model/dashboard"}>Open dashboard</Link></section></main>;
@@ -146,7 +219,7 @@ export default function AgencyRegistrationForm({ embedded = false }) {
   const agencyForm = <section className="auth-card wide model-apply-card">
       <div className="eyebrow">NAIROBIHUB ADVERTISER PROGRAM</div>
       <h1>Register your agency</h1>
-      <p className="lead">Create your agency account using its business and contact details. You can add and manage escort profiles separately from your agency dashboard after registration.</p>
+      <p className="lead">Set up your agency information, services, working days, FAQs and initial escort profiles. Community comments and reviews are submitted by visitors after publication; videos can be added to each escort profile from the dashboard.</p>
       <form className="model-profile-form" onSubmit={submit}>
         <div className="model-form-section">
           <h2>Agency details</h2>
@@ -169,6 +242,32 @@ export default function AgencyRegistrationForm({ embedded = false }) {
             </div>
           )}
           {selectedServices.length > 0 && <p className="model-services-hint">{selectedServices.length} service{selectedServices.length === 1 ? "" : "s"} selected.</p>}
+        </div>
+        <div className="model-form-section">
+          <h2>Working days</h2>
+          <p className="model-services-hint">Select the days your agency generally operates.</p>
+          <div className="model-choice-grid agency-working-days">{["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(day => <label className="model-choice" key={day}><input type="checkbox" checked={workingDays.includes(day)} onChange={event => setWorkingDays(current => event.target.checked ? [...current, day] : current.filter(value => value !== day))} />{day}</label>)}</div>
+        </div>
+        <div className="model-form-section">
+          <h2>Agency FAQs</h2>
+          <p className="model-services-hint">Add questions visitors commonly ask. These will be displayed expanded by default on the public agency page.</p>
+          <div className="nh-agency-setup-faqs">{faqItems.map((item, index) => <div className="nh-agency-setup-faq" key={index}>
+            <label className="model-form-field"><span>Question {index + 1}</span><input maxLength={160} value={item.question} onChange={event => setFaqItems(current => current.map((faq, i) => i === index ? { ...faq, question: event.target.value } : faq))} placeholder="Enter a frequently asked question" /></label>
+            <label className="model-form-field"><span>Answer</span><textarea rows={3} maxLength={600} value={item.answer} onChange={event => setFaqItems(current => current.map((faq, i) => i === index ? { ...faq, answer: event.target.value } : faq))} placeholder="Provide a clear answer" /></label>
+            <button type="button" className="nh-agency-remove-row" onClick={() => setFaqItems(current => current.filter((_, i) => i !== index))}>Remove FAQ</button>
+          </div>)}</div>
+          <button type="button" className="nh-agency-add-row" onClick={() => setFaqItems(current => [...current, { question: "", answer: "" }])} disabled={faqItems.length >= 10}>+ Add FAQ</button>
+        </div>
+        <div className="model-form-section">
+          <h2>Agency escorts</h2>
+          <p className="model-services-hint">Add initial escort cards with only a display name, mobile number and profile image. Each profile is submitted for approval. You can add more escorts and upload videos later from the agency dashboard.</p>
+          <div className="nh-agency-setup-escorts">{escorts.map((escort, index) => <div className="nh-agency-setup-escort" key={index}>
+            <div className="nh-agency-setup-escort-heading"><strong>Escort {index + 1}</strong>{escorts.length > 1 && <button type="button" className="nh-agency-remove-row" onClick={() => setEscorts(current => current.filter((_, i) => i !== index))}>Remove</button>}</div>
+            <label className="model-form-field"><span>Display name</span><input maxLength={80} value={escort.name} onChange={event => updateEscort(index, "name", event.target.value)} placeholder="Escort display name" /></label>
+            <label className="model-form-field"><span>Mobile number</span><input type="tel" maxLength={24} value={escort.phone} onChange={event => updateEscort(index, "phone", event.target.value)} placeholder="+254..." /></label>
+            <label className="model-form-field"><span>Profile image (max 2 MB)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => updateEscort(index, "image", event.target.files?.[0] || null)} />{escort.image && <small>{escort.image.name}</small>}</label>
+          </div>)}</div>
+          <button type="button" className="nh-agency-add-row" onClick={() => setEscorts(current => [...current, { name: "", phone: "", image: null }])} disabled={escorts.length >= 20}>+ Add escort</button>
         </div>
         <div className="model-form-section">
           <h2>Choose your agency banner</h2>
@@ -195,7 +294,7 @@ export default function AgencyRegistrationForm({ embedded = false }) {
           <p className="model-services-hint">The county is assigned automatically from the selected area.</p>
         </div>
         {error && <p className="model-form-error" role="alert">{error}</p>}
-        <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy || servicesLoading || !!servicesError}>{busy ? "Creating agency..." : "Create agency account"}</button></div>
+        <div className="model-form-actions"><button className="button primary" type="submit" disabled={busy || servicesLoading || !!servicesError}>{busy ? "Creating agency and escort profiles..." : "Create agency account"}</button></div>
       </form>
     </section>;
   return embedded ? agencyForm : <main className="page-content">{agencyForm}</main>;
