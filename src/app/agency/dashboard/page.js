@@ -18,7 +18,6 @@ export default function AgencyDashboardPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [paymentUi, setPaymentUi] = useState(null);
-  const [paymentSecondsLeft, setPaymentSecondsLeft] = useState(120);
 
   const loadDashboard = useCallback(async () => {
     // Keep agency details and plan catalogue visible even if an older backend
@@ -71,7 +70,6 @@ export default function AgencyDashboardPage() {
     const startedAt = paymentUi.startedAt;
     const tick = () => {
       const remaining = Math.max(0, 120 - Math.floor((Date.now() - startedAt) / 1000));
-      setPaymentSecondsLeft(remaining);
       if (remaining === 0) setPaymentUi(current => current?.startedAt === startedAt ? { ...current, state: "timeout", message: "No M-Pesa confirmation was received within 2 minutes. The request has timed out; check your M-Pesa messages before trying again." } : current);
     };
     tick();
@@ -197,11 +195,7 @@ export default function AgencyDashboardPage() {
         <div className="eyebrow">M-PESA AGENCY SUBSCRIPTION</div>
         <h2 id="agency-payment-title">{paymentUi.state === "waiting" ? "Waiting for M-Pesa confirmation" : paymentUi.state === "success" ? "Payment successful" : paymentUi.state === "timeout" ? "Payment request timed out" : "Payment could not be completed"}</h2>
         <p>{paymentUi.message}</p>
-        {paymentUi.state === "waiting" && <>
-          <div className="agency-payment-countdown"><strong>{Math.floor(paymentSecondsLeft / 60).toString().padStart(2, "0")}:{(paymentSecondsLeft % 60).toString().padStart(2, "0")}</strong><span>Time remaining to receive confirmation</span></div>
-          <div className="agency-payment-progress"><span style={{ width: ((paymentSecondsLeft / 120) * 100) + "%" }} /></div>
-          <small>Keep this window open while you approve the prompt on your phone.</small>
-        </>}
+        {paymentUi.state === "waiting" && <small className="agency-payment-hint">Check your phone and enter your M-Pesa PIN. This request will expire automatically if no confirmation is received.</small>}
         <button type="button" className="button primary agency-payment-action" onClick={async () => { setPaymentUi(null); if (paymentUi.state === "success" || paymentUi.state === "timeout") await refreshSubscription(); }}>{paymentUi.state === "waiting" ? "Close and check later" : paymentUi.state === "success" ? "Continue to dashboard" : "Close"}</button>
       </section>
     </div>}
