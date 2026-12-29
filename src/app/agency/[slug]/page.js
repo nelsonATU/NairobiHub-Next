@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "@/lib/api";
+import ListingFeedback from "@/components/ListingFeedback";
 
 function formatDay(value) {
   return String(value || "").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
@@ -154,55 +155,7 @@ export default function AgencyPage() {
       </article>)}</div> : <p className="nh-agency-muted">No videos have been published by this agency yet.</p>}
     </section>
 
-    <section className="nh-agency-section nh-agency-community">
-      <div className="section-heading"><h2>Community comments</h2><span>{comments.length} comments</span></div>
-      <p className="nh-agency-community-intro">Share useful, respectful feedback about your experience with this agency or its listed escorts.</p>
-      <form className="nh-agency-feedback-form" onSubmit={event => submitFeedback("comments", event)}>
-        <h3>Leave a comment</h3>
-        <label>About which escort?
-          <select required value={commentForm.listingId} onChange={event => setCommentForm(current => ({ ...current, listingId: event.target.value }))}>
-            <option value="">Choose an escort</option>{listings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-        </label>
-        <div className="nh-agency-feedback-fields">
-          <label>Your name<input required minLength={2} maxLength={60} value={commentForm.authorName} onChange={event => setCommentForm(current => ({ ...current, authorName: event.target.value }))} /></label>
-          <label>Email (optional)<input type="email" maxLength={254} value={commentForm.authorEmail} onChange={event => setCommentForm(current => ({ ...current, authorEmail: event.target.value }))} /></label>
-        </div>
-        <label>Your comment<textarea required minLength={5} maxLength={1500} rows={4} value={commentForm.content} onChange={event => setCommentForm(current => ({ ...current, content: event.target.value }))} placeholder="Share your community feedback…" /></label>
-        <button type="submit" disabled={feedbackBusy === "comments" || !listings.length}>{feedbackBusy === "comments" ? "Posting…" : "Post comment"}</button>
-      </form>
-      {feedbackError && <p className="nh-agency-feedback-error" role="alert">{feedbackError}</p>}
-      {feedbackNotice && <p className="nh-agency-feedback-success" role="status">{feedbackNotice}</p>}
-      {comments.length ? <div className="nh-agency-feedback-list">{comments.map(comment => <article key={comment.id}>
-        <div className="nh-agency-feedback-byline"><strong>{comment.authorName || "Community member"}</strong><small>About {comment.escortName} · {new Date(comment.createdAt).toLocaleDateString("en-KE")}</small></div>
-        <p>{comment.content}</p>
-        {(comment.replies || []).map(reply => <div className="nh-agency-feedback-reply" key={reply.id}><strong>{reply.authorName}</strong><p>{reply.content}</p></div>)}
-      </article>)}</div> : <p className="nh-agency-muted">No community comments yet. Be the first to contribute.</p>}
-    </section>
-
-    <section className="nh-agency-section nh-agency-community">
-      <div className="section-heading"><h2>Community reviews</h2><span>{reviews.length} reviews</span></div>
-      <form className="nh-agency-feedback-form" onSubmit={event => submitFeedback("reviews", event)}>
-        <h3>Write a review</h3>
-        <label>About which escort?
-          <select required value={reviewForm.listingId} onChange={event => setReviewForm(current => ({ ...current, listingId: event.target.value }))}>
-            <option value="">Choose an escort</option>{listings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-        </label>
-        <div className="nh-agency-feedback-fields">
-          <label>Your name<input required minLength={2} maxLength={60} value={reviewForm.authorName} onChange={event => setReviewForm(current => ({ ...current, authorName: event.target.value }))} /></label>
-          <label>Email (optional)<input type="email" maxLength={254} value={reviewForm.authorEmail} onChange={event => setReviewForm(current => ({ ...current, authorEmail: event.target.value }))} /></label>
-        </div>
-        <label>Review title (optional)<input maxLength={100} value={reviewForm.title} onChange={event => setReviewForm(current => ({ ...current, title: event.target.value }))} placeholder="Summarise your feedback" /></label>
-        <label>Your review<textarea required minLength={10} maxLength={1500} rows={4} value={reviewForm.content} onChange={event => setReviewForm(current => ({ ...current, content: event.target.value }))} placeholder="Describe your experience…" /></label>
-        <button type="submit" disabled={feedbackBusy === "reviews" || !listings.length}>{feedbackBusy === "reviews" ? "Submitting…" : "Submit review"}</button>
-      </form>
-      {reviews.length ? <div className="nh-agency-feedback-list">{reviews.map(review => <article key={review.id}>
-        <div className="nh-agency-feedback-byline"><strong>{review.authorName || "Community member"}</strong><small>About {review.escortName} · {new Date(review.createdAt).toLocaleDateString("en-KE")}</small></div>
-        {review.title && <h3>{review.title}</h3>}
-        <p>{review.content}</p>
-      </article>)}</div> : <p className="nh-agency-muted">No community reviews yet. Share the first review.</p>}
-    </section>
+    <ListingFeedback targetType="agencies" targetId={agency.id} />
 
     <section className="nh-agency-section nh-agency-faq">
       <div className="section-heading"><h2>Frequently asked questions</h2></div>
