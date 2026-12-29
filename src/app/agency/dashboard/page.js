@@ -81,7 +81,7 @@ export default function AgencyDashboardPage() {
   }, [paymentUi, loadDashboard]);
 
   useEffect(() => {
-    if (!paymentUi || paymentUi.state !== "waiting") return;
+    if (!paymentUi || !["waiting", "verifying"].includes(paymentUi.state)) return;
     const payment = subscriptionData.subscriptions?.[0]?.payments?.[0];
     if (!payment) return;
     if (["FAILED", "CANCELLED", "EXPIRED", "REJECTED"].includes(payment.status)) {
