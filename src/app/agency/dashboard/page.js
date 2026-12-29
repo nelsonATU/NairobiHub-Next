@@ -55,48 +55,46 @@ export default function AgencyDashboardPage() {
   }, [loadDashboard]);
 
   useEffect(() => {
-    const hasPendingPayment = subscriptionData.subscriptions?.some(item =>
-      item.status === "PENDING_PAYMENT" && item.payments?.[0]?.status === "PENDING"
-    );
-    if (!hasPendingPayment) return undefined;
-    const timer = window.setInterval(() => {
-      loadDashboard().catch(() => {});
-    }, 7000);
-    return () => window.clearInterval(timer);
-  }, [loadDashboard, subscriptionData.subscriptions]);
-
-  useEffect(() => {
-    if (!paymentUi || !["waiting", "verifying"].includes(paymentUi.state)) return undefined;
-    // STK Push prompts and callbacks are asynchronous. Never expire the UI on a
-    // client-side timer: the prompt can arrive late and the callback is authoritative.
-    const poll = window.setInterval(() => loadDashboard().catch(() => {}), 6000);
-    return () => window.clearInterval(poll);
-  }, [paymentUi?.state, loadDashboard]);
-
-  useEffect(() => {
-    if (!paymentUi || !["waiting", "verifying"].includes(paymentUi.state)) return;
-    const payment = subscriptionData.subscriptions?.[0]?.payments?.[0];
-    if (!payment) return;
-    if (["FAILED", "CANCELLED", "EXPIRED", "REJECTED"].includes(payment.status)) {
-      const description = payment.failureReason || payment.resultDescription || "The M-Pesa request was not completed.";
-      const resultCode = Number(payment.resultCode);
-      const normalized = String(description).toLowerCase();
-      // Daraja STK callback ResultCode is more reliable than parsing ResultDesc.
-      const state = resultCode === 1032 || /cancel|user abort|request cancelled/.test(normalized) ? "cancelled"
-        : resultCode === 1037 || resultCode === 1019 || /timeout|timed out|expired|transaction has expired/.test(normalized) || payment.status === "EXPIRED" ? "expired"
-        : resultCode === 2001 || /wrong pin|invalid pin/.test(normalized) ? "incorrect_pin"
-        : resultCode === 1 || /insufficient funds/.test(normalized) ? "insufficient_funds"
-        : resultCode === 1001 || /another transaction.*progress|transaction is being processed/.test(normalized) ? "busy"
-        : "failed";
-      setPaymentUi(current => current && ["waiting", "verifying"].includes(current.state)
-        ? { ...current, state, message: description }
+    if (!paymentUi?.paymentId || !["waiting", "verifying"].includes(paymentUi.state)) return undefined;
+    let active = true;
+    let checking = false;
+    const verifyTimer = window.setTimeout(() => {
+      if (active) setPaymentUi(current => current?.paymentId === paymentUi.paymentId && current.state === "waiting"
+        ? { ...current, state: "verifying", message: "Your request was sent. We are waiting for Safaricom to confirm the transaction. If you have entered your PIN, please allow a moment for confirmation." }
         : current);
-    } else if (["SUCCESS", "PAID", "COMPLETED"].includes(payment.status) || subscriptionData.current?.status === "ACTIVE") {
-      setPaymentUi(current => current && ["waiting", "verifying"].includes(current.state)
-        ? { ...current, state: "success", message: payment.mpesaReceiptNumber ? `Payment confirmed. Receipt: ${payment.mpesaReceiptNumber}. Your agency subscription is active.` : "Payment confirmed. Your agency subscription is active." }
-        : current);
-    }
-  }, [paymentUi, subscriptionData]);
+    }, 15000);
+    const poll = async () => {
+      if (checking) return;
+      checking = true;
+      try {
+        const result = await apiRequest("/subscriptions/agency/payments/" + encodeURIComponent(paymentUi.paymentId) + "/status");
+        if (!active) return;
+        if (result.status === "SUCCESS" || result.subscriptionStatus === "ACTIVE") {
+          setPaymentUi(current => current?.paymentId === paymentUi.paymentId
+            ? { ...current, state: "success", receipt: result.mpesaReceiptNumber || null, message: result.mpesaReceiptNumber ? "Payment confirmed. Receipt: " + result.mpesaReceiptNumber + ". Your agency subscription is active." : "Payment confirmed. Your agency subscription is active." }
+            : current);
+          loadDashboard().catch(() => {});
+        } else if (["FAILED", "CANCELLED", "EXPIRED", "REJECTED"].includes(result.status)) {
+          const description = result.resultDescription || "Safaricom did not complete this payment.";
+          const code = Number(result.resultCode);
+          const normalized = description.toLowerCase();
+          const state = code === 1032 || /cancel|user abort|request cancelled/.test(normalized) ? "cancelled"
+            : code === 1037 || code === 1019 || /timeout|timed out|expired/.test(normalized) ? "expired"
+            : code === 2001 || /wrong pin|invalid pin/.test(normalized) ? "incorrect_pin"
+            : code === 1 || /insufficient funds/.test(normalized) ? "insufficient_funds"
+            : code === 1001 || /another transaction.*progress|transaction is being processed/.test(normalized) ? "busy" : "failed";
+          setPaymentUi(current => current?.paymentId === paymentUi.paymentId ? { ...current, state, message: description } : current);
+        } else {
+          setPaymentUi(current => current?.paymentId === paymentUi.paymentId && current.state === "waiting" ? { ...current, state: "verifying" } : current);
+        }
+      } catch {
+        // A temporary status endpoint/network failure is not a payment failure.
+      } finally { checking = false; }
+    };
+    poll();
+    const interval = window.setInterval(poll, 5000);
+    return () => { active = false; window.clearTimeout(verifyTimer); window.clearInterval(interval); };
+  }, [paymentUi?.paymentId, paymentUi?.state, loadDashboard]);
 
   async function refreshSubscription() {
     setRefreshing(true);
@@ -123,10 +121,8 @@ export default function AgencyDashboardPage() {
         body: JSON.stringify({ planId: plan.id, phoneNumber }),
       });
       setNotice(result.message || "M-Pesa request accepted. Check your phone and enter your PIN.");
-      setPaymentUi({ state: "waiting", planName: plan.name, message: "Your M-Pesa request has been sent. The prompt may take a little while to arrive. Keep this page open, check your phone, and approve the request when it appears." });
-      // Daraja callbacks are asynchronous; refresh status automatically while
-      // the payment remains pending so the agency does not need to keep tapping.
-      await loadDashboard();
+      if (!result.paymentId) throw new Error("The checkout response did not include a payment reference. Contact support before retrying.");
+      setPaymentUi({ state: "waiting", paymentId: result.paymentId, checkoutRequestId: result.checkoutRequestId, planName: plan.name, message: "Your M-Pesa request has been sent. Check your phone and approve the prompt when it appears. We will track this exact payment until Safaricom confirms the result." });
     } catch (err) {
       const message = err.message || "M-Pesa payment could not be started.";
       setError(message);
