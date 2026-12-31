@@ -1,104 +1,99 @@
 import Link from "next/link";
-import {notFound} from "next/navigation";
-import {counties,areas,profiles,agencies} from "../../data/site-data";
+import { notFound } from "next/navigation";
 import ProfileGrid from "../../components/ProfileGrid";
+import AgencyDirectory from "../../components/AgencyDirectory";
 
-function LocationSeoSection({location,county}) {
-  const applicationHref = "/model/apply" + (county ? "?county=" + encodeURIComponent(county) + "&area=" + encodeURIComponent(location) : "?area=" + encodeURIComponent(location));
-  return <section className="directory-location-intro" aria-labelledby="directory-location-heading">
-    <h2 id="directory-location-heading">Welcome to {location}, {location} escorts and call girls directory.</h2>
-    <p>Are you an escort in {location}? Create your NairobiHub profile today and get listed in the local directory.</p>
-    <p><strong>VIP listings</strong> receive priority placement in the {location} directory and a VIP badge on the profile for greater visibility.</p>
-    <Link href={applicationHref} className="directory-location-cta">Register now</Link>
-  </section>;
+const API_URL = "https://nairobihub-backend.vercel.app/api/v1";
+const toRouteSlug = value => "escorts-in-" + String(value || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+async function fetchJson(path) {
+  try {
+    const response = await fetch(API_URL + path, { next: { revalidate: 300 } });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
 }
 
-function LocationFaq({location}) {
+async function getLocationData() {
+  const payload = await fetchJson("/locations/counties");
+  const counties = Array.isArray(payload?.counties) ? payload.counties : [];
+  const areaGroups = await Promise.all(counties.map(async county => {
+    const result = await fetchJson("/locations/areas?county=" + encodeURIComponent(county.slug));
+    return (Array.isArray(result?.areas) ? result.areas : []).map(area => ({ ...area, county }));
+  }));
+  return { counties, areas: areaGroups.flat() };
+}
+
+export async function generateStaticParams() {
+  const { counties, areas } = await getLocationData();
+  return [...counties, ...areas].map(item => ({ slug: toRouteSlug(item.name) }));
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const { counties, areas } = await getLocationData();
+  const location = [...counties, ...areas].find(item => toRouteSlug(item.name) === slug);
+  if (!location) return { title: "Kenya location directory | NairobiHub" };
+  const isCounty = counties.some(item => item.id === location.id);
+  const title = isCounty
+    ? `Directory in ${location.name} County, Kenya | NairobiHub`
+    : `Directory in ${location.name}, ${location.county?.name || "Kenya"} | NairobiHub`;
+  return {
+    title,
+    description: isCounty
+      ? `Browse the directory in ${location.name} County, Kenya. Explore areas and local listings.`
+      : `Explore the directory in ${location.name}, ${location.county?.name || "Kenya"}.`,
+    alternates: { canonical: `https://nairobihub2-iota.vercel.app/${slug}` },
+  };
+}
+
+function Breadcrumbs({ county, location }) {
+  return <nav className="location-breadcrumbs" aria-label="Breadcrumb">
+    <Link href="/">Home</Link><span aria-hidden="true">/</span>
+    {county ? <><Link href={toRouteSlug(county.name)}>{county.name}</Link><span aria-hidden="true">/</span></> : null}
+    <span aria-current="page">{location.name}</span>
+  </nav>;
+}
+
+function LocationFaq({ location }) {
   return <section className="location-faq" aria-labelledby="location-faq-heading">
     <h2 id="location-faq-heading">Frequently asked questions about {location}</h2>
-    <details open>
-      <summary>Why are there no listings in {location} yet?</summary>
-      <p>There are currently no published listings available for this location. New listings may appear as advertisers create profiles and complete the approval and subscription requirements.</p>
-    </details>
-    <details open>
-      <summary>How can I create a listing in {location}?</summary>
-      <p>Eligible advertisers can register on NairobiHub, create a profile, choose a subscription plan and submit the listing for review.</p>
-    </details>
-    <details open>
-      <summary>How do I find listings in nearby areas?</summary>
-      <p>Use the county and area links on this page to explore other locations in Kenya.</p>
-    </details>
-    <details open>
-      <summary>Are listings available immediately after registration?</summary>
-      <p>No. A submitted profile must meet NairobiHub's publication requirements before it appears in the public directory.</p>
-    </details>
+    <details open><summary>Why are there no listings in {location} yet?</summary><p>There are currently no published listings available for this location. New listings may appear as advertisers create profiles and complete the approval and subscription requirements.</p></details>
+    <details open><summary>How can I create a listing in {location}?</summary><p>Eligible advertisers can register on NairobiHub, create a profile, choose a subscription plan and submit the listing for review.</p></details>
+    <details open><summary>Are listings available immediately after registration?</summary><p>Submitted profiles must meet NairobiHub's publication requirements before appearing in the public directory.</p></details>
   </section>;
 }
 
+export default async function LocationPage({ params }) {
+  const { slug } = await params;
+  const { counties, areas } = await getLocationData();
+  const county = counties.find(item => toRouteSlug(item.name) === slug);
+  const area = areas.find(item => toRouteSlug(item.name) === slug);
+  if (!county && !area) notFound();
 
-const slugify=(value="")=>value.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const nairobiAreas=["CBD","Westlands","Parklands","Kilimani","Kileleshwa","Lavington","Karen","Lang'ata","Hurlingham","Eastleigh","South B","South C","Kasarani","Roysambu","Runda","Gigiri","Muthaiga","Spring Valley","Loresho","Ridgeways","Garden Estate","Embakasi","Donholm","Buruburu","Umoja","Kangemi","Dagoretti","Ngara","Pangani","Upper Hill"];
-
-export function generateMetadata({params}) {
-  const slug=params.slug;
-  const location=[...counties,...areas].find(item=>item.href.split("/").filter(Boolean)[0]===slug);
-  if(!location)return {title:"Kenya location directory | NairobiHub"};
-  const county=counties.find(item=>item.href===location.href);
-  const title=county
-    ? `Escorts in ${location.name} County, Kenya | NairobiHub`
-    : `Escorts in ${location.name}, Kenya | NairobiHub`;
-  const description=county
-    ? `Explore agency and independent directory listings in ${location.name} County, Kenya. Browse local areas and create a NairobiHub profile.`
-    : `Explore directory listings in ${location.name}, Kenya. Browse local information and create a NairobiHub profile.`;
-  return {title,description,alternates:{canonical:`https://nairobihub2-iota.vercel.app${location.href}`}};
-}
-
-export function generateStaticParams(){return [...counties,...areas].map(x=>({slug:x.href.split("/").filter(Boolean)[0]}))}
-
-export default function LocationPage({params}){
-  const slug=params.slug;
-  const loc=[...counties,...areas].find(x=>x.href.split("/").filter(Boolean)[0]===slug);
-  if(!loc)notFound();
-
-  const county=counties.find(x=>x.href===loc.href);
-  if(county){
-    const countySlug=slugify(county.name);
-    const countyProfiles=profiles.filter(p=>slugify(p.county||"")===countySlug);
-    const countyAgencies=agencies.filter(a=>slugify(a.county||"")===countySlug);
-    const profileAreas=[...new Set(countyProfiles.map(p=>p.area).filter(Boolean))];
-    const areaNames=county.name==="Nairobi"?nairobiAreas:profileAreas;
-    const countyAreaLinks=areaNames.map(name=>({name,match:areas.find(a=>a.name.toLowerCase()===name.toLowerCase())})).filter(area=>area.match);
-
+  if (county) {
     return <main className="directory-wrap county-directory-page">
-      <nav className="location-breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span>Kenya</span><span aria-hidden="true">/</span><span aria-current="page">{county.name}</span></nav>
+      <Breadcrumbs location={county}/>
+      <header className="directory-intro"><p className="eyebrow">KENYA · COUNTY DIRECTORY</p><h1>{county.name} County</h1><p>Explore areas and directory listings in {county.name} County, Kenya.</p></header>
       <section className="directory-section county-area-section">
-        <div className="section-heading"><div><div className="eyebrow">EXPLORE {county.name.toUpperCase()}</div><h1>Areas in {county.name}</h1><p className="county-directory-hint">Select an area to narrow the directory to that location.</p></div><Link className="location-parent-link" href="/">All counties <span aria-hidden="true">→</span></Link></div>
-        {countyAreaLinks.length ? <div className="area-grid county-area-grid">{countyAreaLinks.map(area=><Link className="area-chip" href={area.match.href} key={area.name}>{area.name}<span aria-hidden="true">→</span></Link>)}</div> : <p className="county-area-empty">Area links will appear here as local areas are added to this county directory.</p>}
+        <div className="section-heading"><div><div className="eyebrow">EXPLORE {county.name.toUpperCase()}</div><h2>Areas in {county.name} County</h2><p className="county-directory-hint">Select an area to open its directory.</p></div></div>
+        <div className="area-grid county-area-grid">{areas.filter(item => item.county.id === county.id).map(item => <Link className="area-chip" href={toRouteSlug(item.name)} key={item.id}>{item.name}<span aria-hidden="true">→</span></Link>)}</div>
       </section>
-      <section className="directory-section agency-section">
-        <div className="section-heading"><div><div className="eyebrow">LOCAL AGENCIES</div><h2>Agencies in {county.name}</h2></div></div>
-        {countyAgencies.length?<div className="agency-grid">{countyAgencies.map(agency=><Link className="agency-card" href={agency.href} key={agency.id}><div className="agency-mark">NH</div><div><h3>{agency.name}</h3><p>{agency.area}, {agency.county}</p><small>View agency profiles →</small></div></Link>)}</div>:null}
-      </section>
-      <section className="directory-section county-escorts-section">
-        <div className="section-heading"><div><div className="eyebrow">INDEPENDENT LISTINGS</div><h2>Escorts in {county.name}</h2></div></div>
-        {countyProfiles.length?<ProfileGrid profiles={countyProfiles} county={county.name} showLocationSeo={false}/>:null}
-      </section>
-      <LocationSeoSection location={county.name} county={county.name}/>
-      {!countyProfiles.length&&!countyAgencies.length?<LocationFaq location={county.name}/>:null}
+      <section className="directory-section agency-section"><div className="section-heading"><div><div className="eyebrow">LOCAL AGENCIES</div><h2>Agencies in {county.name} County</h2></div></div><AgencyDirectory county={county.name}/></section>
+      <section className="directory-section county-escorts-section"><div className="section-heading"><div><div className="eyebrow">DIRECTORY LISTINGS</div><h2>Listings in {county.name} County</h2></div></div><ProfileGrid county={county.name}/></section>
+      {!areas.some(item => item.county.id === county.id) ? <LocationFaq location={county.name + " County"}/> : null}
     </main>;
   }
 
-  const matches=profiles.filter(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase());
-  const parentCountyName=profiles.find(p=>(p.area||"").toLowerCase()===loc.name.toLowerCase())?.county;
-  const parentCounty=counties.find(item=>item.name.toLowerCase()===String(parentCountyName||"").toLowerCase());
-  const siblingAreas=[...new Set(profiles.filter(p=>parentCountyName&&p.county===parentCountyName&&p.area&&p.area.toLowerCase()!==loc.name.toLowerCase()).map(p=>p.area))].map(name=>areas.find(item=>item.name.toLowerCase()===name.toLowerCase())).filter(Boolean);
-  return <main className="page-content location-page">
-    <nav className="location-breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span>{parentCounty?<><Link href={parentCounty.href}>{parentCounty.name}</Link><span aria-hidden="true">/</span></>:null}<span aria-current="page">{loc.name}</span></nav>
-    <div className="eyebrow">AREA DIRECTORY</div><h1>{loc.name}</h1><p className="lead">Explore listings in {loc.name}, Kenya.</p>
-    <h2>Profiles in {loc.name}</h2>{matches.length?<ProfileGrid profiles={matches} showLocationSeo={false}/>:null}<LocationSeoSection location={loc.name}/>{!matches.length?<LocationFaq location={loc.name}/>:null}
-    <section className="location-content location-nearby-section">
-      <div className="section-heading"><div><div className="eyebrow">KEEP EXPLORING</div><h2>{parentCounty?"More areas in "+parentCounty.name:"Explore Kenya by county"}</h2></div>{parentCounty?<Link className="location-parent-link" href={parentCounty.href}>View county <span aria-hidden="true">→</span></Link>:null}</div>
-      {parentCounty&&siblingAreas.length?<div className="area-grid">{siblingAreas.map(area=><Link className="area-chip" href={area.href} key={area.href}>{area.name}</Link>)}</div>:!parentCounty?<div className="area-grid">{counties.map(item=><Link className="area-chip" href={item.href} key={item.href}>{item.name}</Link>)}</div>:<p className="county-area-empty">More area links will appear as local areas are added to this county directory.</p>}
-    </section>
+  const parentCounty = area.county;
+  const siblings = areas.filter(item => item.county.id === parentCounty.id && item.id !== area.id);
+  return <main className="directory-wrap location-page">
+    <Breadcrumbs county={parentCounty} location={area}/>
+    <header className="directory-intro"><p className="eyebrow">AREA DIRECTORY · {parentCounty.name.toUpperCase()} COUNTY</p><h1>Directory in {area.name}</h1><p>Explore listings in {area.name}, {parentCounty.name} County, Kenya.</p></header>
+    <section className="directory-section county-escorts-section"><div className="section-heading"><div><div className="eyebrow">LOCAL LISTINGS</div><h2>Listings in {area.name}</h2></div></div><ProfileGrid county={parentCounty.name} area={area.name}/></section>
+    <section className="directory-section location-nearby-section"><div className="section-heading"><div><div className="eyebrow">KEEP EXPLORING</div><h2>More areas in {parentCounty.name} County</h2></div><Link className="location-parent-link" href={toRouteSlug(parentCounty.name)}>View county <span aria-hidden="true">→</span></Link></div><div className="area-grid">{siblings.map(item => <Link className="area-chip" href={toRouteSlug(item.name)} key={item.id}>{item.name}<span aria-hidden="true">→</span></Link>)}</div></section>
+    <LocationFaq location={area.name}/>
   </main>;
 }
