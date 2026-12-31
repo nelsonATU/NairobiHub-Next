@@ -44,11 +44,11 @@ function normalizeListing(listing){
     tier:tierForListing(listing),advertStatus:isActive?"ACTIVE":"INACTIVE",isLiveListing:true
   };
 }
-export default function ProfileGrid({county,favouritesOnly=false,showLocationSeo=true}){
+export default function ProfileGrid({county,area:initialArea="",favouritesOnly=false,showLocationSeo=true}){
   const [layout,setLayout]=useState("2");
   const [category,setCategory]=useState("all");
   const [selectedCounty,setSelectedCounty]=useState(county||"all");
-  const [selectedArea,setSelectedArea]=useState("");
+  const [selectedArea,setSelectedArea]=useState(initialArea);
   const [counties,setCounties]=useState([]);
   const [countyAreas,setCountyAreas]=useState([]);
   const [favouriteIds,setFavouriteIds]=useState([]);
@@ -103,7 +103,7 @@ export default function ProfileGrid({county,favouritesOnly=false,showLocationSeo
   useEffect(()=>{setVisibleCount(24)},[selectedCounty,selectedArea,category,favouritesOnly]);
   const visibleProfiles=filteredProfiles.slice(0,visibleCount);
   const groups=["VIP","PREMIUM","REGULAR"].map(tier=>({tier,profiles:visibleProfiles.filter(profile=>profile.tier===tier)})).filter(group=>group.profiles.length);
-  const clearFilters=()=>{setSelectedCounty(county||"all");setSelectedArea("");setCategory("all");setVisibleCount(24)};
+  const clearFilters=()=>{setSelectedCounty(county||"all");setSelectedArea(initialArea);setCategory("all");setVisibleCount(24)};
   const seoLocation=selectedArea.trim()
     ? `${selectedArea.trim()} in ${activeCountyName || county || "Kenya"}`
     : activeCountyName ? `${activeCountyName} County` : "Kenya";
