@@ -2852,3 +2852,42 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
  .bottom-nav-icon svg{width:20px;height:20px}
 }
 @media(prefers-reduced-motion:reduce){.bottom-nav-item,.bottom-nav-icon{transition:none}}
+
+
+/* Bottom navigation mobile overflow correction */
+@media(max-width:760px){
+  nav.bottom-nav{
+    box-sizing:border-box!important;width:100%!important;max-width:100vw!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:0!important;padding:7px 4px calc(7px + env(safe-area-inset-bottom))!important;
+    overflow:hidden!important;
+  }
+  nav.bottom-nav>a.bottom-nav-item{
+    box-sizing:border-box!important;display:flex!important;flex:0 0 auto!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    padding:4px 1px!important;margin:0!important;gap:4px!important;
+    font-size:10px!important;line-height:1.15!important;
+    text-align:center!important;white-space:normal!important;
+  }
+  nav.bottom-nav>a.bottom-nav-item .bottom-nav-icon{
+    flex:0 0 27px!important;width:30px!important;height:27px!important;
+    min-width:0!important;margin-left:auto!important;margin-right:auto!important;
+  }
+  nav.bottom-nav>a.bottom-nav-item .bottom-nav-label{
+    display:block!important;box-sizing:border-box!important;width:100%!important;
+    min-width:0!important;max-width:100%!important;flex:0 1 auto!important;
+    margin:0!important;padding:0!important;font-size:10px!important;
+    line-height:1.15!important;font-weight:700!important;
+    text-align:center!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:clip!important;
+    letter-spacing:-.25px!important;
+  }
+  nav.bottom-nav>a.bottom-nav-advertise .bottom-nav-icon{
+    flex:0 0 36px!important;width:36px!important;height:34px!important;
+    margin:-12px auto 0!important;border-radius:12px!important;
+  }
+  nav.bottom-nav>a.bottom-nav-advertise .bottom-nav-label{margin-top:1px!important}
+}
+@media(max-width:360px){
+  nav.bottom-nav>a.bottom-nav-item .bottom-nav-label{font-size:9px!important;letter-spacing:-.35px!important}
+}
