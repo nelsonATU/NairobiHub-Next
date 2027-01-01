@@ -40,10 +40,6 @@ export default function ProfileCard({profile}){
         </span>}
         <span className="eros-card-caption"><strong>{profile.name}</strong><span>{location||"Kenya"}</span></span>
       </span>
-      <span className="profile-card-meta">
-        <strong>{profile.name}</strong>
-        <span>{location||"Kenya"}</span>
-      </span>
     </Link>
     <button type="button" className={`profile-favourite-button ${saved?"is-saved":""}`} onClick={toggleFavourite} aria-label={saved?`Remove ${profile.name} from favourites`:`Save ${profile.name} to favourites`} aria-pressed={saved}>{saved?"♥":"♡"}</button>
   </article>;
