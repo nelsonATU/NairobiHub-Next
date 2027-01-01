@@ -1,0 +1,9 @@
+"use client";
+import { useEffect,useRef,useState } from "react";
+import { Eye } from "lucide-react";
+import { apiRequest } from "@/lib/api";
+export default function TrendingVideos(){const [videos,setVideos]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState("");const viewed=useRef(new Set());
+useEffect(()=>{let live=true;apiRequest("/v1/trending").then(rows=>{if(!live)return;const data=Array.isArray(rows)?rows:[];setVideos(data);data.forEach(v=>apiRequest("/v1/trending/"+v.id+"/impression",{method:"POST"}).catch(()=>{}));}).catch(e=>{if(live)setError(e.message||"Unable to load trending videos.");}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[]);
+function view(id){if(viewed.current.has(id))return;viewed.current.add(id);apiRequest("/v1/trending/"+id+"/view",{method:"POST"}).then(r=>setVideos(old=>old.map(v=>v.id===id?{...v,viewCount:r.viewCount??v.viewCount}:v))).catch(()=>viewed.current.delete(id));}
+return <main className="nh-trending-public"><header><span className="nh-trending-eyebrow">NAIROBIHUB · EDITOR'S PICKS</span><h1>Trending videos</h1><p>Featured videos selected by the NairobiHub editorial team.</p></header>{loading?<div className="nh-trending-empty">Loading trending videos…</div>:error?<div className="nh-trending-empty" role="alert">{error}</div>:!videos.length?<div className="nh-trending-empty"><h2>Nothing trending right now</h2><p>Check back soon for new featured videos.</p></div>:<section className="nh-trending-grid">{videos.map(v=><article key={v.id}><div className="media"><video src={v.videoUrl} poster={v.thumbnailUrl||undefined} controls playsInline preload="metadata" onPlay={()=>view(v.id)} aria-label={v.title}/></div><div className="details"><h2>{v.title}</h2>{v.description&&<p>{v.description}</p>}<small><Eye size={14}/> {Number(v.viewCount||0).toLocaleString()} plays</small></div></article>)}</section>}</main>;
+}
