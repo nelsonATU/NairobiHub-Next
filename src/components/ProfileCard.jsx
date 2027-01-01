@@ -4,6 +4,7 @@ import Link from "next/link";
 
 export default function ProfileCard({profile}){
   const [saved,setSaved]=useState(false);
+  const [imageFailed,setImageFailed]=useState(false);
   useEffect(()=>{
     const sync=()=>{try{setSaved(JSON.parse(localStorage.getItem("nairobihub-favourites")||"[]").includes(profile.id))}catch{setSaved(false)}};
     sync();
@@ -11,6 +12,7 @@ export default function ProfileCard({profile}){
     window.addEventListener("nairobihub-favourites-change",sync);
     return()=>{window.removeEventListener("storage",sync);window.removeEventListener("nairobihub-favourites-change",sync)};
   },[profile.id]);
+  useEffect(()=>setImageFailed(false),[profile.image]);
   const toggleFavourite=()=>{
     let ids=[];
     try{ids=JSON.parse(localStorage.getItem("nairobihub-favourites")||"[]")}catch{}
@@ -24,15 +26,14 @@ export default function ProfileCard({profile}){
   const verified=profile.isVerified===true||Boolean(profile.verifiedAt);
   const online=profile.isOnline===true;
   const location=[profile.area,profile.county].filter(Boolean).join(", ");
-  const phone=String(profile.phone||profile.whatsapp||"").trim();
-  const phoneHref=phone.replace(/[^+\\d]/g,"");
+  const initials=String(profile.name||"N").trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
   return <article className="profile-card eros-card eros-minimal-card">
     <Link className="profile-card-link" href={`/escort/${encodeURIComponent(profile.id)}`} aria-label={`View ${profile.name}'s profile`}>
       <span className="profile-art eros-card-art eros-minimal-card-art">
-        <img src={profile.image||"/images/profile-placeholder.webp"} alt={`${profile.name} profile`} loading="lazy"/>
+        {profile.image&&!imageFailed?<img src={profile.image} alt={`${profile.name} profile`} loading="lazy" onError={()=>setImageFailed(true)}/>:<span className="profile-image-fallback" aria-label="Profile photo unavailable">{initials}</span>}
         <span className="profile-tier-badge-wrap">
           <span className={`listing-tier-badge tier-${tier.toLowerCase()}`}>{tierLabel}</span>
-            {profile.advertStatus==="INACTIVE"&&<span className="listing-status-badge inactive">Inactive · Testing</span>}
+          {profile.advertStatus==="INACTIVE"&&<span className="listing-status-badge inactive">Inactive · Testing</span>}
         </span>
         {(verified||online)&&<span className="profile-trust-indicators">
           {verified&&<span className="profile-trust-badge verified">Verified</span>}
