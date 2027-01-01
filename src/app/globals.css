@@ -2895,3 +2895,10 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
 /* Accessible fallback when a listing has no usable profile photo. */
 .profile-image-fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fce7ef 0,#f7d5e2 38%,#eadde3 100%);color:#b01758;font-size:clamp(42px,8vw,76px);font-weight:850;letter-spacing:2px;text-shadow:0 1px 0 #fff8}
+
+
+/* Compact location row in Explore escort card captions. */
+.eros-card-caption .profile-card-location{display:flex;align-items:center;gap:4px;font-size:11px;color:#fff;text-shadow:0 1px 3px #000}
+.eros-card-caption .profile-card-location svg{flex:0 0 auto;color:#f3b5cf}
+.eros-card-caption .profile-card-location span{font-size:inherit;color:inherit}
+@media(max-width:600px){.eros-card-caption .profile-card-location{font-size:10px}}
