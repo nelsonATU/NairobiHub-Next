@@ -2891,3 +2891,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 @media(max-width:360px){
   nav.bottom-nav>a.bottom-nav-item .bottom-nav-label{font-size:9px!important;letter-spacing:-.35px!important}
 }
+
+
+/* Accessible fallback when a listing has no usable profile photo. */
+.profile-image-fallback{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fce7ef 0,#f7d5e2 38%,#eadde3 100%);color:#b01758;font-size:clamp(42px,8vw,76px);font-weight:850;letter-spacing:2px;text-shadow:0 1px 0 #fff8}
