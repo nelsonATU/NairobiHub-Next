@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import Link from "next/link";
+import { MapPin } from "lucide-react";
 
 export default function ProfileCard({profile}){
   const [saved,setSaved]=useState(false);
@@ -39,7 +40,7 @@ export default function ProfileCard({profile}){
           {verified&&<span className="profile-trust-badge verified">Verified</span>}
           {online&&<span className="profile-trust-badge online"><i aria-hidden="true"/>Online</span>}
         </span>}
-        <span className="eros-card-caption"><strong>{profile.name}</strong><span>{location||"Kenya"}</span></span>
+        <span className="eros-card-caption"><strong>{profile.name}</strong><span className="profile-card-location"><MapPin size={12} strokeWidth={2.5} aria-hidden="true"/><span>{location||"Kenya"}</span></span></span>
       </span>
     </Link>
     <button type="button" className={`profile-favourite-button ${saved?"is-saved":""}`} onClick={toggleFavourite} aria-label={saved?`Remove ${profile.name} from favourites`:`Save ${profile.name} to favourites`} aria-pressed={saved}>{saved?"♥":"♡"}</button>
