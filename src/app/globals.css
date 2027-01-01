@@ -2804,3 +2804,51 @@ body{font-family:Arial,Helvetica,sans-serif}
 .agency-card-whatsapp{background:#168b51}
 @media(max-width:640px){.agency-grid{grid-template-columns:minmax(0,1fr);gap:15px}.agency-card-banner{aspect-ratio:16/6}.agency-card-content{padding:15px 15px 13px}.agency-card-contact-actions{display:flex;gap:8px;padding:0 14px 14px}.agency-card-contact-button{flex:1 1 0;min-height:44px;padding:9px 8px;font-size:11px}}
 @media(max-width:360px){.agency-card-contact-button{gap:5px;padding-inline:5px;font-size:10px}.agency-card-contact-button svg{width:15px;height:15px;flex-basis:15px}}
+
+
+/* Mobile bottom navigation refresh */
+.bottom-nav{
+  position:fixed!important;z-index:100;left:0;right:0;bottom:0;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));
+  align-items:end;gap:2px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.97)!important;
+  border-top:1px solid #ececf1!important;
+  box-shadow:0 -8px 28px rgba(25,20,30,.09);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.bottom-nav-item{
+  position:relative;display:flex;min-width:0;min-height:54px;
+  flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:4px 2px;color:#777783!important;text-decoration:none;
+  border-radius:12px;font-size:10px;font-weight:600;
+  transition:color .18s ease,transform .18s ease,background .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.bottom-nav-icon{display:grid;place-items:center;width:30px;height:27px;transition:transform .18s ease}
+.bottom-nav-icon svg{width:22px;height:22px;display:block}
+.bottom-nav-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.bottom-nav-item.active{color:#d81b60!important;background:#fff3f7;font-weight:800}
+.bottom-nav-item.active:before{content:"";position:absolute;top:0;left:50%;width:22px;height:3px;border-radius:0 0 4px 4px;background:#d81b60;transform:translateX(-50%)}
+.bottom-nav-item.active .bottom-nav-icon{transform:translateY(-1px)}
+.bottom-nav-advertise{color:#d81b60!important}
+.bottom-nav-advertise .bottom-nav-icon{
+  width:43px;height:38px;margin-top:-18px;border-radius:14px;
+  background:#d81b60;color:#fff;box-shadow:0 5px 13px rgba(216,27,96,.28);
+}
+.bottom-nav-advertise .bottom-nav-icon svg{width:23px;height:23px}
+.bottom-nav-advertise .bottom-nav-label{margin-top:1px}
+.bottom-nav-advertise.active{background:transparent}
+.bottom-nav-advertise.active:before{display:none}
+.bottom-nav-advertise.active .bottom-nav-icon{background:#b91550;transform:translateY(-2px)}
+.bottom-nav-item:focus-visible{outline:2px solid #d81b60;outline-offset:2px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(min-width:761px){
+ .bottom-nav{left:50%;right:auto;bottom:18px;width:min(560px,calc(100% - 40px));transform:translateX(-50%);border:1px solid #ececf1!important;border-radius:18px;padding:8px 12px;box-shadow:0 8px 32px rgba(25,20,30,.14)}
+ body{padding-bottom:0}
+}
+@media(max-width:380px){
+ .bottom-nav{padding-left:5px;padding-right:5px}
+ .bottom-nav-item{font-size:9px;min-height:51px}
+ .bottom-nav-icon svg{width:20px;height:20px}
+}
+@media(prefers-reduced-motion:reduce){.bottom-nav-item,.bottom-nav-icon{transition:none}}
