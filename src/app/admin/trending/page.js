@@ -16,7 +16,7 @@ export default function AdminTrendingPage(){
   if(!file)return;const isVideo=kind==="video";const allowed=isVideo?["video/mp4","video/webm","video/quicktime"]:["image/jpeg","image/png","image/webp"];
   if(!allowed.includes(file.type)){setError("Unsupported file type.");return;}if(file.size>(isVideo?200:5)*1024*1024){setError(isVideo?"Video maximum size is 200 MB.":"Images maximum size is 5 MB each.");return;}
   setBusy(kind);setError("");try{const safe=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-");const blob=await upload("trending/"+user.id+"/"+kind+"/"+Date.now()+"-"+safe,file,{access:"public",handleUploadUrl:"/api/trending-upload",clientPayload:JSON.stringify({kind})});
-   if(kind==="video")set("videoUrl",blob.url);else if(kind==="image")set("imageUrls",old=>[...old,blob.url]);else set("thumbnailUrl",blob.url);
+   if(kind==="video")set("videoUrl",blob.url);else if(kind==="image")setForm(old=>({...old,imageUrls:[...old.imageUrls,blob.url]}));else set("thumbnailUrl",blob.url);
    setNotice("Upload complete. Save the post to keep this media.");}catch(e){setError(e.message||"Upload failed.");}finally{setBusy("");if(videoRef.current)videoRef.current.value="";if(imageRef.current)imageRef.current.value="";if(thumbRef.current)thumbRef.current.value="";}
  }
  async function submit(e){e.preventDefault();setError("");setNotice("");if(form.type==="VIDEO"&&!form.videoUrl)return setError("Upload a video for this post.");if(form.type==="IMAGE"&&!form.imageUrls.length)return setError("Upload at least one image.");if(form.type==="ARTICLE"&&!form.content.trim())return setError("Write the article content first.");
@@ -31,7 +31,7 @@ export default function AdminTrendingPage(){
   {error&&<p className="nh-trending-alert error" role="alert">{error}</p>}{notice&&<p className="nh-trending-alert success" role="status">{notice}</p>}
   <section className="nh-trending-panel"><div className="nh-trending-heading"><div><span>CONTENT EDITOR</span><h2>{editId?"Edit post":"Create a post"}</h2></div><b>Manual publishing</b></div>
    <form onSubmit={submit}>
-    <label>Post type<select value={form.type} onChange={e=>setForm(old=>({...empty,type:e.target.value}))}><option value="ARTICLE">Written article</option><option value="VIDEO">Video post</option><option value="IMAGE">Image post</option></select></label>
+    <label>Post type<select value={form.type} onChange={e=>setForm(old=>({...old,type:e.target.value}))}><option value="ARTICLE">Written article</option><option value="VIDEO">Video post</option><option value="IMAGE">Image post</option></select></label>
     <div className="nh-trending-fields"><label>Title<input required maxLength={160} value={form.title} onChange={e=>set("title",e.target.value)}/></label><label>URL slug<input placeholder="generated-from-title" value={form.slug} onChange={e=>set("slug",e.target.value)}/></label></div>
     <label>Short description / excerpt<textarea rows="2" maxLength={600} value={form.description} onChange={e=>set("description",e.target.value)}/></label>
     <div className="nh-trending-fields"><label>Category<input value={form.category} onChange={e=>set("category",e.target.value)} placeholder="News, Lifestyle, Guides…"/></label><label>Tags (comma separated)<input value={form.tags} onChange={e=>set("tags",e.target.value)} placeholder="Kenya, Nairobi, guide"/></label></div>
