@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { upload } from "@vercel/blob/client";
 import { apiRequest } from "@/lib/api";
+import {RichTextEditor} from "@/components/RichTextEditor";
 import "../../trending-short-nudes-and-sexy-videos-in-kenya/trending.css";
 const empty={type:"ARTICLE",title:"",slug:"",description:"",content:"",category:"",tags:"",priority:"0",isFeatured:false,videoUrl:"",imageUrls:[],thumbnailUrl:""};
 export default function AdminTrendingPage(){
@@ -33,7 +34,7 @@ export default function AdminTrendingPage(){
    <form onSubmit={submit}>
     <label>Post type<select value={form.type} onChange={e=>setForm(old=>({...old,type:e.target.value}))}><option value="ARTICLE">Written article</option><option value="VIDEO">Video post</option><option value="IMAGE">Image post</option></select></label>
     <div className="nh-trending-fields"><label>Title<input required maxLength={160} value={form.title} onChange={e=>setForm(old=>({...old,title:e.target.value,slug:old.slug?old.slug:e.target.value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,150)}))}/></label><label>URL slug<input placeholder="generated-from-title" value={form.slug} onChange={e=>set("slug",e.target.value)}/></label></div>
-    <label>Short description / excerpt<textarea rows="2" maxLength={600} value={form.description} onChange={e=>set("description",e.target.value)}/></label>
+    <label>Short description / excerpt<RichTextEditor value={form.description} onChange={value=>set("description",value)}/></label>
     <div className="nh-trending-fields"><label>Category<input value={form.category} onChange={e=>set("category",e.target.value)} placeholder="News, Lifestyle, Guides…"/></label><label>Tags (comma separated)<input value={form.tags} onChange={e=>set("tags",e.target.value)} placeholder="Kenya, Nairobi, guide"/></label></div>
     {form.type==="ARTICLE"&&<label>Article content<textarea className="nh-trending-editor" required rows="16" value={form.content} onChange={e=>set("content",e.target.value)} placeholder="Write your article here. Separate paragraphs with blank lines."/></label>}
     {form.type==="VIDEO"&&<div className="nh-trending-uploads"><div><b>Video file (required)</b><p>MP4, WebM or MOV · up to 200 MB</p><button type="button" disabled={!!busy} onClick={()=>videoRef.current?.click()}>{busy==="video"?"Uploading…":form.videoUrl?"Replace video":"Choose video"}</button><input ref={videoRef} hidden type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e=>doUpload(e.target.files?.[0],"video")}/>{form.videoUrl&&<small className="ok">Video uploaded</small>}</div><div><b>Thumbnail (optional)</b><p>JPG, PNG or WebP · up to 5 MB</p><button type="button" disabled={!!busy} onClick={()=>thumbRef.current?.click()}>Choose thumbnail</button><input ref={thumbRef} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>doUpload(e.target.files?.[0],"thumbnail")}/>{form.thumbnailUrl&&<small className="ok">Thumbnail uploaded</small>}</div></div>}
