@@ -2902,3 +2902,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .eros-card-caption .profile-card-location svg{flex:0 0 auto;color:#f3b5cf}
 .eros-card-caption .profile-card-location span{font-size:inherit;color:inherit}
 @media(max-width:600px){.eros-card-caption .profile-card-location{font-size:10px}}
+
+
+/* Improve location-label readability on Explore escort cards. */
+.eros-card-caption .profile-card-location{font-size:12px}
+.eros-card-caption .profile-card-location span{font-size:inherit}
+@media(max-width:600px){.eros-card-caption .profile-card-location{font-size:11px}}
