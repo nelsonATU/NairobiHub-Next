@@ -181,6 +181,7 @@ export default function AdminDashboardPage() {
       <nav className="nh-admin-nav" aria-label="Admin navigation">
         <span className="nh-admin-nav-label">WORKSPACE</span>
         {sections.map(([id, label, icon]) => <button key={id} className={section === id ? "active" : ""} onClick={() => { setSection(id); setQuery(""); }}><i>{icon}</i>{label}{id === "listings" && metrics.pendingListings > 0 && <em>{metrics.pendingListings}</em>}</button>)}
+        <Link href="/admin/trending" className="nh-admin-trending-link"><i>▶</i>Trending videos</Link>
       </nav>
       <div className="nh-admin-sidebar-bottom"><Link href="/" className="nh-admin-back">← View public website</Link><button onClick={() => act("logout", () => apiRequest("/v1/auth/logout", { method: "POST" }), "Signed out.")}>Sign out</button></div>
     </aside>
