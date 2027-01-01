@@ -166,3 +166,6 @@ body:has(.nh-admin-shell){background:#f7f7f9}
 .nh-admin-plan-card-actions button:disabled{opacity:.5;cursor:wait}
 .nh-admin-plan-card .nh-admin-plan-head{gap:8px;flex-wrap:wrap}
 @media(max-width:560px){.nh-admin-plan-filters{gap:6px}.nh-admin-plan-filters button{padding:0 8px;font-size:9px}.nh-admin-plan-filters button.nh-admin-agency-create{margin-left:0}.nh-admin-plan-wide textarea{font-size:12px}}
+
+.nh-admin-nav .nh-admin-trending-link{display:flex;align-items:center;gap:11px;min-height:42px;padding:0 13px;border-radius:7px;color:inherit;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap}.nh-admin-nav .nh-admin-trending-link:hover{background:#fff0f5;color:#a3154d}.nh-admin-nav .nh-admin-trending-link i{display:grid;place-items:center;width:20px;font-style:normal}
+@media(max-width:800px){.nh-admin-nav .nh-admin-trending-link{min-height:38px;padding:0 10px;font-size:10px}}
