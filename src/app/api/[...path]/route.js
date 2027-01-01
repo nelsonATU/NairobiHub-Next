@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-// Use the stable backend production alias so this proxy receives the latest deployed API routes.
+const configuredApiUrl = (process.env.BACKEND_API_URL || "https://nairobihub-backend.vercel.app").replace(/\/+$/, "");
 const configuredApiUrl = (process.env.BACKEND_API_URL || "https://nairobihub-backend.vercel.app").replace(/\\/+$/, "");
 const API_BASE_URL = /\/api\/v1$/i.test(configuredApiUrl)
   ? configuredApiUrl
