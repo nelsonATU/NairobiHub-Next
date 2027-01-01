@@ -2,7 +2,7 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {Eye,ArrowLeft} from "lucide-react";
 import TrendingPostView from "@/components/TrendingPostView";
-import "./trending.css";
+import "../trending.css";
 const configuredApiUrl=(process.env.BACKEND_API_URL||"https://nairobihub-backend.vercel.app").replace(/\/+$/,"");
 const API_BASE_URL=/\/api\/v1$/i.test(configuredApiUrl)?configuredApiUrl:`${configuredApiUrl}/api/v1`;
 async function getPost(slug){try{const r=await fetch(`${API_BASE_URL}/trending/post/${encodeURIComponent(slug)}`,{cache:"no-store"});if(!r.ok)return null;return await r.json();}catch{return null;}}
