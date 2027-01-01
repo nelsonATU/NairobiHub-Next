@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { upload } from "@vercel/blob/client";
 import { apiRequest } from "@/lib/api";
-import "./trending.css";
+import "../../trending-short-nudes-and-sexy-videos-in-kenya/trending.css";
 const empty = { title:"", description:"", priority:"0", videoUrl:"", thumbnailUrl:"" };
 export default function AdminTrendingPage() {
   const [user,setUser]=useState(null), [items,setItems]=useState([]), [form,setForm]=useState(empty), [editId,setEditId]=useState("");
